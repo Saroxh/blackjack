@@ -160,7 +160,7 @@ function render(){
   const v=V,me=v.ps[v.me],my=v.ph==='play'&&v.cur.p===v.me;if(!me)return;
   const alone=v.ps.length===1,T=v.tour,over=v.ph==='over',out=T&&me.bank<5;
   $('n-dealer').hidden=$('n-seats').hidden=over;$('game').classList.toggle('over',over);
-  if(over){let last=0;const R=ranks(v);$('n-me').className='hand';$('n-me').innerHTML=`<ol class="rank">${R.map(({p,i},k)=>{if(!k||p.bank!==R[k-1].p.bank||p.on!==R[k-1].p.on)last=k+1;return`<li><b>${last}</b><span>${esc(p.name)}${i===v.me?' (toi)':p.on?'':' (parti)'}</span><b>${B.fmt(p.bank)}</b></li>`}).join('')}</ol>`;
+  if(over){$('n-time').textContent='';let last=0;const R=ranks(v);$('n-me').className='hand';$('n-me').innerHTML=`<ol class="rank">${R.map(({p,i},k)=>{if(!k||p.bank!==R[k-1].p.bank||p.on!==R[k-1].p.on)last=k+1;return`<li><b>${last}</b><span>${esc(p.name)}${i===v.me?' (toi)':p.on?'':' (parti)'}</span><b>${B.fmt(p.bank)}</b></li>`}).join('')}</ol>`;
     $('n-msg').textContent=R[0].i===v.me?'Tu gagnes le tournoi!':R[0].p.name+' gagne le tournoi';$('n-foot').innerHTML=v.host===v.me?btn('again','Nouveau tournoi','p'):'<p style="text-align:center;margin:0">L\'hôte peut lancer un nouveau tournoi.</p>';return}
   $('n-dealer').innerHTML=v.d.length?`${row(v.d,'d/')}<div class="tag">Croupier <b>${B.show(v.open?v.d:v.d.slice(0,1),v.open&&total(v.d).t>16)}</b></div>`:`<div class="row">${B.back('',0)}${B.back('',0)}</div><div class="tag">Croupier</div>`;
   $('n-seats').innerHTML=v.ps.map((p,i)=>i===v.me?'':`<div class="seat ${v.ph==='play'&&v.cur.p===i?'act':''} ${p.on?'':'off'} ${p.hands.length>1?'many':''}">${bub(i)}<strong>${esc(p.name)}</strong><span>${B.fmt(p.bank)}</span>${
