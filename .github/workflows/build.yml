@@ -39,6 +39,8 @@ jobs:
       - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: 21 }
       - run: npm ci
+      - name: Table 3D
+        run: npm run build && test -s www/lib/table3d.js
       - run: npx cap sync android
       - name: APK
         working-directory: android
@@ -53,6 +55,7 @@ jobs:
           ./gradlew assembleRelease --no-daemon
           cp app/build/outputs/apk/release/app-release.apk ../Blackjack.apk
           "$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs --verbose ../Blackjack.apk
+          unzip -l ../Blackjack.apk | grep -E "lib/table3d.js|voix/en9.js"
       - uses: actions/upload-artifact@v7
         with: { name: apk, path: Blackjack.apk, if-no-files-found: error }
 
@@ -63,6 +66,8 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
       - run: npm ci
+      - name: Table 3D
+        run: npm run build && test -s www/lib/table3d.js
       - run: npx cap sync ios
       - name: IPA non signé
         run: |
@@ -90,6 +95,9 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
+      - name: Table 3D
+        working-directory: .
+        run: npm ci && npm run build && test -s www/lib/table3d.js
       - run: npm ci
       - run: npm run ${{ matrix.cible }} -- -c.extraMetadata.version=$(node -p "require('../package.json').version")
       - name: Essai de lancement (Windows)
@@ -128,7 +136,7 @@ jobs:
           TAG="v$(node -p "require('./package.json').version")"
           if gh release view "$TAG" >/dev/null 2>&1; then echo "$TAG existe déjà"; exit 0; fi
           gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "Blackjack $TAG" \
-            --notes "Windows: l'installateur ou la version portable. Linux: l'AppImage. Android: l'APK. iPhone: l'IPA s'ajoute dès qu'il est compilé. Il n'est pas signé: installe-le avec AltStore ou Sideloadly."
+            --notes-file NOTES.md
 
   release-ios:
     needs: [ios, release]

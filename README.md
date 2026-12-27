@@ -1,6 +1,6 @@
 # Blackjack
 
-Un blackjack dans une rave de yōkai: un renard DJ distribue, les cartes sont des estampes fluo, et la musique gagne une couche à chaque victoire. L'ancien style casino reste dans les réglages.
+Un blackjack dans une rave de yōkai: un renard DJ distribue, les cartes sont des estampes fluo, et la musique gagne une couche à chaque victoire. La table, les cartes et les jetons sont en 3D. L'ancien style casino et la table en 2D restent dans les réglages.
 
 Jeu de blackjack en français contre le croupier, avec des jetons fictifs. Le solo fonctionne hors ligne, et le mode en ligne réunit jusqu'à 5 joueurs à la même table.
 
@@ -17,7 +17,7 @@ Les fichiers sont dans les [Releases](../../releases).
 
 ## Jouer en ligne
 
-Touche **En ligne**, crée une table et envoie le code à tes amis. Android, iPhone, Windows et Linux jouent ensemble.
+Touche **Jouer en ligne**, crée une table et envoie le code à tes amis. Android, iPhone, Windows et Linux jouent ensemble.
 
 - **Inviter** affiche un code QR; **Scanner un code** le lit.
 - Partie libre, ou tournoi de 10 manches avec classement.
@@ -35,22 +35,24 @@ Tous les jetons sont fictifs. Il n'y a rien à acheter et rien à gagner en arge
 
 ## Langues
 
-Français et anglais, avec les boutons FR et EN du menu. Le français est la langue source; les traductions sont dans `www/i18n.js`. Un test échoue si un texte n'est pas traduit.
+Français et anglais, dans les réglages. Le français est la langue source; les traductions sont dans `www/i18n.js`. Un test échoue si un texte n'est pas traduit.
 
 ## Modifier
 
-Dans `www/`: `index.html` (interface et solo), `logic.js` (règles et numéro de version), `extras.js` (défis, boutique, comptage), `sound.js` et `samples.js` (sons), `art.js` (dessins des cartes et du croupier), `croupier.js` (ses gestes), `free.js` (jetons gratuits), `arcade.js` (salle de jeux), `stage.js` (jetons, sabot, gestes, effets), `voices.js` (voix et ambiance), `yokai.js` (dessins de la rave), `clans.js` (les douze figures), `anim.js` (grands moments et transitions), `music.js` (musique jouée en direct), `transfer.js` (transfert de sauvegarde), `table.js` (table à plusieurs), `online.js` (connexion). Ouvre `index.html` dans un navigateur pour l'essayer.
+Dans `www/`: `index.html` (interface et solo), `logic.js` (règles et numéro de version), `extras.js` (défis, boutique, comptage), `sound.js` et `samples.js` (sons), `art.js` (dessins des cartes et du croupier), `croupier.js` (ses gestes), `free.js` (jetons gratuits), `arcade.js` (salle de jeux), `stage.js` (jetons, sabot, gestes, effets), `voices.js` (voix et ambiance), `yokai.js` (dessins de la rave), `clans.js` (les douze figures), `anim.js` (grands moments et transitions), `music.js` (musique jouée en direct), `transfer.js` (transfert de sauvegarde), `table.js` (table à plusieurs), `online.js` (connexion). `ui.js` et `ui.css` (icônes et interface), `voix/` (voix des croupiers). La table 3D (Three.js et Rapier) est dans `src3d/`: `npm install && npm run build` l'assemble dans `www/lib/table3d.js`; sans ce fichier, le jeu reste en 2D. Ouvre `index.html` dans un navigateur pour l'essayer.
 
-Chaque push sur `main` recompile toutes les versions avec GitHub Actions. Pour créer une nouvelle Release, change le numéro au même moment dans `www/logic.js`, `package.json` et `desktop/package.json` (avec `npm version X.Y.Z --no-git-tag-version` dans les deux dossiers); un test vérifie qu'ils concordent.
+Chaque push sur `main` recompile toutes les versions avec GitHub Actions. Pour créer une nouvelle Release, change le numéro au même moment dans `www/logic.js`, `package.json` et `desktop/package.json` (avec `npm version X.Y.Z --no-git-tag-version` dans les deux dossiers); un test vérifie qu'ils concordent. Mets aussi à jour `NOTES.md`, le texte de la Release.
 
 En local (Node 22, puis Android Studio ou Xcode):
 
     npm install
+    npm run build
     npx cap sync
     npx cap open android   # ou ios
 
 Version PC (Electron), dans `desktop/`:
 
+    npm install && npm run build
     cd desktop
     npm install
     npm start              # ou npm run win / npm run linux
@@ -61,7 +63,7 @@ Au clavier: T tirer, R rester, D doubler, S séparer, C conseil, Entrée distrib
 
 Voix des dix croupiers générées avec [ElevenLabs](https://elevenlabs.io) (`www/voix/`, un fichier par croupier et par langue). Ambiance de casino montée à partir de voix [Piper](https://github.com/OHF-Voice/piper1-gpl): données UPMC Pierre et Jessica (CC BY-SA 4.0; `voices.js` suit la même licence), Joe (CC0) et LJSpeech (domaine public).
 
-Sons de cartes et de jetons: [Kenney](https://kenney.nl), CC0, par le paquet `game-sound-effects`. Polices Figtree, Yeseva One, Dela Gothic One et Zen Kaku Gothic New, licence OFL. Bibliothèques dans `www/lib/`.
+Sons de cartes et de jetons: [Kenney](https://kenney.nl), CC0, par le paquet `game-sound-effects`. Polices Figtree, Yeseva One, Dela Gothic One et Zen Kaku Gothic New, licence OFL. Bibliothèques dans `www/lib/`: Three.js (MIT) et Rapier (Apache 2.0) pour la 3D.
 
 ## Signature Android
 
