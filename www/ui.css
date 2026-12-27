@@ -93,7 +93,7 @@ header .ib,#n-say .ib{font-size:18px}.yokai header button{box-shadow:none;backgr
 #hud{position:absolute;left:10px;top:2px;z-index:3;min-height:34px;padding:6px 12px;font-size:14px;background:#0d0812c9;color:var(--ink);display:grid;gap:5px;text-align:left}#hud b{color:var(--hot)}#hud i{display:block;height:5px;width:110px;border-radius:9px;background:#ffffff2e;overflow:hidden}#hud u{display:block;height:100%;background:var(--hot);transition:width .5s}main:has(#hud:not([hidden])) #lvl{top:50px}
 .path{list-style:none;display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px!important;margin:0 0 10px!important;scrollbar-width:none;position:relative}.path li{flex:0 0 66px;text-align:center;margin:0}.path .pv{height:70px;border-radius:12px;overflow:hidden;display:grid;place-items:center;opacity:.5}.path .pv svg{height:100%}.path small{font-size:12px}.path .ok .pv{opacity:1;box-shadow:inset 0 0 0 2px var(--acc)}.path .now .pv{opacity:1;box-shadow:0 0 0 3px var(--hot)}.path .now small{font-weight:800}
 .rule{display:grid;gap:6px;background:rgb(var(--tint)/.07);border-radius:12px;padding:12px;margin-bottom:12px;font-size:15px}.rule>b{font-size:17px}
-#modes .full,#duel .full{text-align:center;display:flex;justify-content:center;align-items:center;gap:8px}#modes .card h3{font-size:19px}#modes p{font-size:15px}
+#modes .full,#pret .full,#duel .full{text-align:center;display:flex;justify-content:center;align-items:center;gap:8px}#modes .card h3{font-size:19px}#modes p{font-size:15px}
 .rk,.best{list-style:none;padding:0;margin:0 0 12px}.rk li{display:flex;gap:10px;padding:9px 12px;border-radius:10px;background:rgb(var(--tint)/.06);margin-bottom:5px}.rk span{flex:1}.rk .me{box-shadow:inset 0 0 0 2px var(--acc)}
 .best li{display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:rgb(var(--tint)/.06)}.best li>b{color:var(--acc);min-width:76px;font-size:18px}.best small{display:block;opacity:.7}
 .nm{display:grid;gap:5px;font-weight:700;font-size:14px;margin-bottom:10px}#modes input{font:700 16px/1 var(--fb);min-height:48px;width:100%;border-radius:10px;border:2px solid rgb(var(--tint)/.25);background:rgb(var(--tint)/.06);color:inherit;padding:0 12px;user-select:text;-webkit-user-select:text}.add{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:8px}#d-msg{min-height:1.4em;font-weight:700;margin:0!important}
@@ -113,3 +113,8 @@ header .ib,#n-say .ib{font-size:18px}.yokai header button{box-shadow:none;backgr
 @media(max-height:480px){.av{grid-column:1/-1;display:none}}
 #hud{top:calc(var(--st) + 60px)}.yokai main:has(#hud:not([hidden])) #lvl{top:calc(var(--st) + 112px)}
 @media(max-height:480px){.yokai main:has(#hud:not([hidden])) #lvl{display:none}}
+/* prêt et rédemption */
+.who{display:flex;gap:12px;align-items:center;margin-bottom:10px}.who .pv{flex:0 0 84px;height:90px;border-radius:12px;overflow:hidden;background:#150a22}.who .pv svg{width:100%;height:100%}.who h3{margin:0 0 4px!important;font-size:19px}.who p,#pret p{margin:0 0 6px;font-size:15px}
+.loans{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.loans button{display:grid;gap:2px;padding:10px 4px;text-align:center}.loans b{font-size:18px}.loans small{font-size:12.5px;font-weight:600}
+.slow #n-dealer .flip{animation:slowflip .55s cubic-bezier(.2,.7,.3,1)}
+.v3d #n-seats .seat,.v3d #n-me .hs{transition:opacity .3s}.v3d .slow #n-seats .seat,.v3d .slow #n-me .hs{opacity:0}

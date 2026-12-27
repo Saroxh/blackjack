@@ -52,7 +52,7 @@ BJ.modeEnd=()=>{const s=S();if(s.mode==='career'){const c=s.career,R=CAREER[c.i]
 $('duel').addEventListener('cancel',e=>e.preventDefault());
 $('duel').addEventListener('click',e=>{e.stopPropagation();const k=e.target.closest('[data-u]')?.dataset.u;if(!k)return;$('duel').close();if(k==='next'){newDuel();BJ.enter();setTimeout(()=>BJ.solo.line('defi'),900)}else Anim.doors(()=>{BJ.home();if(k==='board')$('advBtn').click()})},true);
 /* bandeau: où en est le duel, le défi ou la nuit */
-BJ.hud=()=>{const s=S(),h=$('hud');h.hidden=s.mode==='solo';if(h.hidden)return;if(s.mode==='career'){const R=CAREER[s.career.i],l=left();h.innerHTML=`<span>${T('Réserve')} <b>${fmt(l)}</b></span><i><u style="width:${Math.min(100,l/R.res*100)}%"></u></i>`}
+BJ.hud=()=>{const s=S(),h=$('hud');h.hidden=s.mode==='solo';if(h.hidden||s.mode==='redemption')return;if(s.mode==='career'){const R=CAREER[s.career.i],l=left();h.innerHTML=`<span>${T('Réserve')} <b>${fmt(l)}</b></span><i><u style="width:${Math.min(100,l/R.res*100)}%"></u></i>`}
   else if(s.mode==='daily')h.innerHTML=`<span>${T(`Manche ${Math.max(1,Math.min(10,s.ph==='bet'?s.rd+1:s.rd))} sur 10`)}</span>`;else h.innerHTML=`<span>${T('Record')} <b>${fmt(s.power.top)}</b></span>`};
 $('hud').onclick=()=>{const s=S();BJ.toast(s.mode==='career'?T(CAREER[s.career.i].r):s.mode==='daily'?T('Les mêmes cartes pour tout le monde.'):T('Trois pouvoirs yōkai à chaque manche.'),true)};
 const home=BJ.home;BJ.home=()=>{if(S().mode!=='solo')BJ.toMode('solo');home()};

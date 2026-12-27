@@ -18,6 +18,7 @@ const ACH=[
   ['daily1','Rendez-vous','Termine un défi du jour',1,()=>C('daily'),1],['daily7','Une semaine de rave','Termine 7 défis du jour',7,()=>C('daily'),4],['daily2k','Journée parfaite','Finis un défi du jour avec 2 000 jetons',2000,()=>C('dailyTop'),3],
   ['pow25','Sorcier','Utilise 25 pouvoirs',25,()=>C('powers'),2],['pow5k','Nuit blanche','Atteins 5 000 jetons dans la Nuit des pouvoirs',5000,()=>C('powTop'),3],
   ['on10','Entre amis','Joue 10 manches en ligne',10,()=>C('online'),2],['tour','Champion','Gagne un tournoi en ligne',1,()=>C('tour'),3],['duo','Face à face','Gagne un duel en ligne',1,()=>C('duo'),3],
+  ['phenix','Phénix','Gagne une main de la rédemption',1,()=>C('phenix'),2],['debt','Parole tenue','Rembourse un prêt',1,()=>C('debt'),2],
   ['skins','Collectionneur','Possède 25 skins',25,()=>S().own.length,3]];
 BJ.ACH=ACH;const need=n=>75*n*(n-1); // expérience totale pour atteindre le niveau n
 const level=()=>{let n=1;while(S().xp>=need(n+1))n++;return n};BJ.lvl=level;
@@ -30,9 +31,9 @@ const check=()=>{for(const[id,n,,goal,v,st]of ACH)if(!S().ach.includes(id)&&v()>
 BJ.count=(k,n=1)=>{if(!n)return;S().cnt[k]=C(k)+n};BJ.top=(k,v)=>{if(v>C(k))S().cnt[k]=v};
 const old=BJ.round;BJ.round=o=>{old(o);const{hands,d,net,online,mode,risk,spec}=o,s=S(),c=BJ.count,win=hands.filter(h=>h.res==='win');
   c('rounds');if(net>0)c('wins');c('bj',hands.filter(natural).length);c('dbl',win.filter(h=>h.dbl).length);if(hands.length>3)c('split4');if(hands.some(h=>h.c.length>4&&total(h.c).t===21))c('five');if(online)c('online');
-  if(net>0){c('cur');BJ.top('streakTop',C('cur'));BJ.top('bigTop',net);if(risk&&mode!=='daily')c('risk')}else if(net<0)s.cnt.cur=0;
-  if(mode==='solo'){BJ.top('bankTop',s.bank);s.hist.push(s.bank);if(s.hist.length>240)s.hist=s.hist.filter((_,i)=>i%2);}
-  if(net>0){s.best.push({n:net,b:hands.reduce((a,h)=>a+h.bet,0),t:Date.now(),p:hands.map(h=>total(h.c).t).slice(0,4),d:total(d).t,m:online?'online':mode});s.best.sort((a,b)=>b.n-a.n);s.best.length=Math.min(8,s.best.length)}
+  if(net>0){c('cur');BJ.top('streakTop',C('cur'));BJ.top('bigTop',net);if(risk&&mode!=='daily'&&mode!=='redemption')c('risk')}else if(net<0)s.cnt.cur=0;
+  if(mode==='solo'){BJ.top('bankTop',s.bank-(s.debt||0));s.hist.push(s.bank);if(s.hist.length>240)s.hist=s.hist.filter((_,i)=>i%2);}
+  if(net>0&&mode!=='redemption'){s.best.push({n:net,b:hands.reduce((a,h)=>a+h.bet,0),t:Date.now(),p:hands.map(h=>total(h.c).t).slice(0,4),d:total(d).t,m:online?'online':mode});s.best.sort((a,b)=>b.n-a.n);s.best.length=Math.min(8,s.best.length)}
   xp(10+(net>0?5:0)+(hands.some(natural)?15:0));check()};
 /* écran Profil */
 let tab='r';const pc=(a,b)=>Math.max(0,Math.min(100,a/b*100));

@@ -1,7 +1,7 @@
 // Table à plusieurs. Seul l'appareil de l'hôte exécute ce moteur; les autres reçoivent view().
 // Si l'hôte part, un invité reprend la table avec Table.restore() à partir de sa dernière view().
 'use strict';
-const DELAY={bet:25000,ins:15000,turn:30000,dealer:1000,done:6000,away:120000,grace:15000};
+const DELAY={bet:25000,ins:15000,turn:30000,dealer:1000,sus:3300,done:6000,away:120000,grace:15000};
 class Table{
   constructor(code,tour=0){Object.assign(this,{code,shuf:false,players:[],d:[],shoe:newShoe(),open:false,ph:'bet',at:0,cur:null,host:null,grace:0,tour:tour?{n:Math.abs(tour),r:0,...(tour<0?{duel:true}:{})}:null})} // tour négatif: duel à deux
   get max(){return this.tour?.duel?2:5}
@@ -42,7 +42,7 @@ class Table{
   insCheck(now){if(this.players.every(p=>p.asked||!this.present(p,now)))this.peek(now)}
   peek(now){
     for(const p of this.players)p.asked=true;
-    if(bj(this.d)){this.cur=null;this.ph='dealer';this.at=now+3200}else{this.ph='play';this.advance(now)}
+    if(bj(this.d)){this.cur=null;this.ph='dealer';this.sus=this.tense();this.at=now+3200}else{this.ph='play';this.advance(now)}
   }
   advance(now){
     for(let i=0;i<this.players.length;i++){const p=this.players[i];
@@ -50,8 +50,10 @@ class Table{
         if(h.c.length===1)h.c.push(this.shoe.pop());
         if(h.ace||!this.present(p,now)||total(h.c).t>=21)h.done=true;
         if(!h.done){this.cur={p:i,h:j};this.at=now+DELAY.turn;return}}}
-    this.cur=null;this.ph='dealer';this.at=now+1400;
+    this.cur=null;this.ph='dealer';this.sus=this.tense();this.at=now+1400;
   }
+  // Grosse mise encore en jeu: toute la table a droit au suspense, et l'hôte attend que chaque carte soit retournée.
+  tense(){return this.players.some(p=>{const put=p.hands.reduce((a,h)=>a+h.bet,0);return put&&put>=.15*(p.bank+put)&&p.hands.some(h=>total(h.c).t<=21&&!natural(h))})}
   can(p,h){const two=h.c.length===2&&p.bank>=h.bet;return{double:two,split:two&&val(h.c[0])===val(h.c[1])&&p.hands.length<4}}
   act(id,k,now){
     if(this.ph!=='play')return;const p=this.players[this.cur.p];if(p.id!==id)return;
@@ -96,19 +98,19 @@ class Table{
     else if(this.ph==='dealer'){
       const live=this.players.some(p=>p.hands.some(h=>total(h.c).t<=21&&!natural(h)));
       if(!this.open)this.open=true;else if(live&&total(this.d).t<17)this.d.push(this.shoe.pop());else{this.settle(now);return true}
-      this.at=now+DELAY.dealer}
+      this.at=now+(this.sus?DELAY.sus:DELAY.dealer)}
     else this.clear(now);
     return true;
   }
   view(id,now){ // la carte cachée, le sabot et les identifiants ne quittent jamais l'hôte
-    return{ph:this.ph,left:this.at?Math.max(0,this.at-now):0,open:this.open,cur:this.cur,tour:this.tour,ver:VERSION,shuf:!!this.shuf,deck:this.shoe.length,
+    return{ph:this.ph,sus:!!this.sus&&this.ph==='dealer',left:this.at?Math.max(0,this.at-now):0,open:this.open,cur:this.cur,tour:this.tour,ver:VERSION,shuf:!!this.shuf,deck:this.shoe.length,
       me:this.players.findIndex(p=>p.id===id),host:this.players.findIndex(p=>p.id===this.host),
       d:this.d.map((n,i)=>i===1&&!this.open?-1:n),
       ps:this.players.map(({tag,name,bank,bet,ready,on,hands,ins,asked,net,av})=>({tag,name,av,bank,bet,ready,on,ins,asked,net,
         hands:hands.map(({c,bet,done,res,split,ace,dbl})=>({c,bet,done,res,split,ace,dbl}))}))}}
   static restore(v,code,id,now){
     v=JSON.parse(JSON.stringify(v));const t=new Table(code);
-    Object.assign(t,{ph:v.ph,open:v.open,cur:v.cur,tour:v.tour,d:v.d,host:id,grace:now+DELAY.grace});
+    Object.assign(t,{ph:v.ph,sus:!!v.sus,open:v.open,cur:v.cur,tour:v.tour,d:v.d,host:id,grace:now+DELAY.grace});
     t.players=v.ps.map((p,i)=>({...p,ready:false,id:i===v.me?id:null,on:i===v.me,off:i===v.me?0:now}));
     const used=new Set([...v.d,...v.ps.flatMap(p=>p.hands.flatMap(h=>h.c))]);t.shoe=t.shoe.filter(n=>!used.has(n));
     // La carte cachée est retirée au hasard, en respectant ce que la table sait déjà.

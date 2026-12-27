@@ -1,11 +1,14 @@
-**Blackjack 3.0: tout le jeu passe en 3D**
+**Blackjack 3.1: l'aventure**
 
-- Table, cartes et jetons en 3D, en solo et en ligne, avec une caméra qui suit la partie. Huit décors, avec pluie et neige.
-- En ligne: jusqu'à cinq joueurs autour de la table. Compatible avec la 2.2.
-- Une vraie voix pour chacun des dix croupiers, en français et en anglais.
-- Nouvelle interface: menu, réglages, boutique, défis et statistiques.
-- Un achat dans la boutique et la remise à zéro demandent maintenant une confirmation.
-- L'ancienne table en 2D reste disponible dans les réglages.
+- Carrière: dix duels contre les croupiers, chacun avec sa règle.
+- Défi du jour: les mêmes cartes pour tout le monde, et un code pour se comparer.
+- Nuit des pouvoirs: voir la carte cachée, échanger une carte, annuler un coup.
+- Mises spéciales: Paire et 21+3.
+- Profil: niveaux, 37 succès, skins exclusifs, courbe des jetons et meilleures manches.
+- En ligne: masques, duel à deux et spectateurs.
+- Suspense en ligne corrigé: le total et le résultat attendent que la carte soit retournée, pour toute la table.
+- Plus de jetons: une main de la rédemption ou un prêt.
+- Dix nouvelles répliques par croupier, en français et en anglais.
 
 Ta progression est gardée: installe par-dessus la version précédente.
 
