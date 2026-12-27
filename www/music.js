@@ -34,5 +34,5 @@ const MUSIC=(()=>{
   api.setVol=()=>{if(!api.vol())return api.stop();if(!timer){on=true;return api.start()}bus.gain.setTargetAtTime(api.vol()*.5,SFX.ctx(1).currentTime,.15)};
   const veil=(f,ms)=>{if(!timer)return;const t=SFX.ctx(1).currentTime;lp.frequency.cancelScheduledValues(t);lp.frequency.setTargetAtTime(f,t,.08);lp.frequency.setTargetAtTime(5000,t+ms/1000,.5)};
   api.win=()=>{level=Math.min(4,level+1)};api.lose=bust=>{level=Math.max(0,level-(bust?2:1));drop=0;if(bust)veil(260,2400)};
-  api.drop=()=>{level=Math.max(level,3);veil(320,900);setTimeout(()=>drop=8,900)};api.reset=()=>{level=0;drop=0};Object.defineProperty(api,'level',{get:()=>drop>0?5:level});
+  api.drop=now=>{level=Math.max(level,3);if(now){drop=8;if(timer){const t=SFX.ctx(1).currentTime;lp.frequency.cancelScheduledValues(t);lp.frequency.setTargetAtTime(5000,t,.12)}return}veil(320,900);setTimeout(()=>drop=8,900)};api.hush=ms=>veil(240,ms);api.reset=()=>{level=0;drop=0};Object.defineProperty(api,'level',{get:()=>drop>0?5:level});
   return api})();

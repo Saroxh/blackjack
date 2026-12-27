@@ -77,7 +77,7 @@ const askTilt=()=>{if(asked)return;asked=true;try{DeviceOrientationEvent.request
 
 /* décors vivants */
 const R=(a,b)=>(a+Math.random()*(b-a)).toFixed(1),many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
-const folk=()=>{const man=(x,s,o)=>`<path transform="translate(${x} 160) scale(${s})" opacity="${o}" d="M-34 0q-2-46 20-54-8-6-8-20 0-22 22-22t22 22q0 14-8 20 22 8 20 54z"/>`;
+const folk=()=>{const man=(x,s,o)=>`<g class="man"><g transform="translate(${x} 160) scale(${s})"><path opacity="${o}" d="M-34 40V0q-2-46 20-54-8-6-8-20 0-22 22-22t22 22q0 14-8 20 22 8 20 54v40z"/><path class="stick" d="M${x%4?30:-30}-56l${x%4?9:-9}-42" stroke="${x%3?'#c8ff2e':'#ff3d8b'}"/></g></g>`;
   return`<svg class="folk a" viewBox="0 0 900 160" preserveAspectRatio="xMidYMax slice">${[60,210,330,585,700,850].map((x,i)=>man(x,[1.05,.9,1.12,1,1.15,.92][i],.34)).join('')}</svg><svg class="folk b" viewBox="0 0 900 160" preserveAspectRatio="xMidYMax slice">${[130,275,640,790].map((x,i)=>man(x,[1.3,1.18,1.28,1.2][i],.42)).join('')}</svg>`};
 const DECOR=[()=>'<i class="lamp" style="left:14%"></i><i class="lamp" style="left:86%"></i>',()=>many(7,()=>`<i class="glint" style="left:${R(4,96)}%;top:${R(6,62)}%;animation-delay:${R(-6,0)}s"></i>`),
   ()=>many(3,i=>`<i class="gull" style="top:${12+i*11}%;animation-delay:${-i*7-3}s;animation-duration:${22+i*6}s"></i>`),()=>'<b class="neon" style="left:15%">21</b><b class="neon two" style="left:86%">★</b>',

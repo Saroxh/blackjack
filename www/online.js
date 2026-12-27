@@ -48,16 +48,16 @@ BJ.scan=async use=>{const dlg=$('n-cdlg'),v=$('n-cam');$('n-cmsg').textContent=T
 /* lien blackjack://table/CODE ouvert depuis l'appareil photo du téléphone */
 if(typeof capacitorExports!=='undefined'&&window.Capacitor?.isNativePlatform?.()){const app=capacitorExports.registerPlugin('App'),go=u=>{const c=readCode(u);if(c)enterBy(c)};
   app.addListener('appUrlOpen',e=>go(e.url));app.addListener('backButton',()=>{ // bouton Retour d'Android
-    const d=document.querySelector('dialog[open]');if(d)return d.close();if(role)return BJ.toast('Touche Quitter pour partir.');if(!$('net').hidden)return $('n-back').click();if($('home').hidden)return BJ.home();app.minimizeApp()});
+    const d=document.querySelector('dialog[open]');if(d)return d.close();if(role)return BJ.toast('Touche Quitter pour partir.');if(!$('net').hidden)return $('n-back').click();if($('home').hidden)return Anim.doors(BJ.home);app.minimizeApp()});
   app.getLaunchUrl().then(r=>r?.url&&go(r.url)).catch(()=>{})}
 
 function begin(){stop();store('bj-name',name());busy(true);say('Connexion…')}
 function kill(){clearInterval(loop);clearInterval(beat);clearTimeout(opening);const p=peer;peer=conn=null;links.clear();return p}
 function stop(msg){
   try{if(role==='guest'&&conn?.open)conn.send({t:'bye'});for(const c of links.keys())c.send({t:'end'})}catch(e){}
-  session++;const p=kill();setTimeout(()=>p?.destroy(),150);C.stop();Stage.stopPay();SFX.ambience(false);MUSIC.stop();MUSIC.reset();$('n-rit').hidden=true;tbl=V=role=null;ended=away=false;bubs={};seen.clear();
+  session++;const p=kill();setTimeout(()=>p?.destroy(),150);C.stop();Stage.stopPay();Anim.still($('n-scene'));Anim.light(document.querySelector('#game main'));SFX.ambience(false);MUSIC.stop();MUSIC.reset();$('n-rit').hidden=true;tbl=V=role=null;ended=away=false;bubs={};seen.clear();
   lock?.release?.().catch(()=>{});lock=null;busy(false);for(const d of['n-dlg','n-rdlg'])$(d).close();$('game').hidden=true;$('lobby').hidden=false;if(msg!==undefined)say(msg)}
-function enter(){SFX.ambience(B.S.theme==='casino');MUSIC.start();busy(false);say('');$('lobby').hidden=true;$('game').hidden=false;$('n-title').textContent='Table '+code;awake()}
+function enter(){SFX.ambience(B.S.theme==='casino');MUSIC.start();busy(false);say('');$('lobby').hidden=true;$('game').hidden=false;Anim.doors();BJ.level();$('n-title').textContent='Table '+code;awake()}
 const awake=async()=>{try{lock=await navigator.wakeLock?.request('screen')}catch(e){}};
 /* Un téléphone fige l'app en arrière-plan: l'hôte passe alors la table à un invité, puis se rassoit à son retour. */
 const mobile=window.BJ_MOBILE||!!window.Capacitor?.isNativePlatform?.();let away=false;
@@ -147,7 +147,7 @@ function update(v){
   $('game').dataset.role=role;
   const old=V;V=v;until=v.left?Date.now()+v.left:0;const me=v.ps[v.me];
   if(!old||old.ph!==v.ph){if(v.ph==='bet'){bet=me?.bet||0;seen.clear()}
-    if(v.ph==='done'&&me?.hands.length&&old){if(me.net>0)me.hands.some(natural)?MUSIC.drop():MUSIC.win();else if(me.net<0)MUSIC.lose(me.hands.every(h=>total(h.c).t>21));if(me.net>0){SFX.buzz(true);if(me.hands.some(natural)){SFX.big();Stage.party(document.querySelector('#game main'))}}else if(me.net<0&&me.hands.every(h=>total(h.c).t>21))Stage.shake(document.querySelector('#game main'));B.round({hands:me.hands,d:v.d,net:me.net,online:true})}
+    if(v.ph==='done'&&me?.hands.length&&old){if(me.net>0)me.hands.some(natural)?0:MUSIC.win();else if(me.net<0)MUSIC.lose(me.hands.every(h=>total(h.c).t>21));B.level();if(me.net>0){SFX.buzz(true);if(me.hands.some(natural)){const M=document.querySelector('#game main');MUSIC.hush(500);Anim.flash(M,()=>{MUSIC.drop(true);B.level();SFX.big();Stage.party(M)})}}else if(me.net<0&&me.hands.every(h=>total(h.c).t>21))Stage.shake(document.querySelector('#game main'));B.round({hands:me.hands,d:v.d,net:me.net,online:true})}
     if(v.ph==='over'&&old&&ranks(v)[0].i===v.me)SFX.big()}
   if(old&&v.ps[v.host]&&old.ps[old.host]&&v.ps[v.host].tag!==old.ps[old.host].tag)B.toast(v.host===v.me?'L\'hôte est parti. Tu tiens maintenant la table.':T('{0} tient maintenant la table.',v.ps[v.host].name),v.host!==v.me);
   if(old&&v.ps.length>old.ps.length&&v.me!==v.ps.length-1)SFX.pop();
@@ -156,7 +156,8 @@ function update(v){
   if(v.shuf&&!old?.shuf)Stage.shuffle($('n-scene'),C,{cut:false,host:$('n-rit')});
   Stage.rack($('n-scene'),v.deck||312,312);if(old&&old.ph==='done'&&v.ph==='bet')Stage.sweep($('n-scene'),[$('n-dealer'),$('n-seats'),$('n-me')]);if(old&&old.ph==='done'&&v.ph!=='done')Stage.stopPay();
   if(v.open&&old&&!old.open)setTimeout(C.reveal,30);
-  if(v.ph==='done'&&enters&&old){const t=total(v.d).t;C.look(0,.6);if(t>21){C.mood('joy',3000);C.say('Je dépasse!')}else C.say(bj(v.d)?'Blackjack!':t+' pour la banque')}
+  {const m=me?.hands.reduce((a,h)=>a+h.bet,0)||0;Anim.still($('n-scene'),v.ph==='dealer'&&m>=.15*((me?.bank||0)+m))}
+  if(v.ph==='done'&&enters&&old){const t=total(v.d).t;setTimeout(()=>C.react(me?.hands.some(natural)&&me.net>0?'bj':t>21?'bust':me?.net>0?'win':me?.net<0?'lose':'nod'),120);C.look(0,.6);if(t>21){C.mood('joy',3000);C.say('Je dépasse!')}else C.say(bj(v.d)?'Blackjack!':t+' pour la banque')}
   if(v.ph==='play'){const q=(v.ps.length+v.cur.p-v.me)%v.ps.length;C.look(q?(v.cur.p<v.me?-1.8:1.8):0,1.6)}
   const my=v.ph==='play'&&v.cur.p===v.me,was=old&&old.ph==='play'&&old.cur.p===old.me;if(my&&!was){SFX.turn();SFX.buzz()}
   if(dealing)$('game').style.setProperty('--ld',(v.ps.length+1)*2*.23+.35+'s');

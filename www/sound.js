@@ -13,6 +13,7 @@ const SFX=(()=>{
     const s=a.createBufferSource(),v=a.createGain();s.buffer=L[Math.random()*L.length|0];s.playbackRate.value=rate*(.95+Math.random()*.1);v.gain.value=g*(.85+Math.random()*.15);s.connect(v).connect(out);s.start(Math.max(t,a.currentTime))})};
   const note=(f,at)=>{const a=ctx();if(!a||a.state!=='running')return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+at;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035,t+.04);g.gain.exponentialRampToValueAtTime(.0004,t+.5);o.connect(g).connect(out);o.start(t);o.stop(t+.55)};
   api.card=play('slide');api.place=play('place',.8);api.flip=play('place',1);api.chip=play('chip',.9);api.win=play('win',.9);api.shuffle=play('shuffle',.9);
+  api.thump=(f=62,g=.16,at=0)=>{const a=ctx();if(!a||a.state!=='running')return;for(const d of[0,.26]){const o=a.createOscillator(),v=a.createGain(),t=a.currentTime+at+d;o.frequency.setValueAtTime(f*1.35,t);o.frequency.exponentialRampToValueAtTime(f,t+.07);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(d?g*.6:g,t+.015);v.gain.exponentialRampToValueAtTime(.0004,t+.24);o.connect(v).connect(out);o.start(t);o.stop(t+.26)}};
   api.big=()=>{play('win')();play('stack')(.35)};api.lose=()=>{};api.pop=play('chip',.5,.9);api.turn=()=>{note(392,0);note(523,.13)};
   const bytes=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0)).buffer,clips={};let cur=null,amb=null,ambOn=false;
   api.voice=()=>true;api.who=()=>0;api.amb=()=>true;

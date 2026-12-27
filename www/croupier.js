@@ -31,6 +31,19 @@ const Croupier=(root,id)=>{
   const wink=()=>{svg.dataset.wink=1;setTimeout(()=>delete svg.dataset.wink,480)};
   const tap=()=>{go(q('.foreL'),rot([0,0],[-7,.17],[0,.33],[-7,.5],[0,.66],[-7,.83],[0,1]),{duration:900});go(q('.brows'),[{transform:'none'},{transform:'translateY(-4px)',offset:.3},{transform:'translateY(-4px)',offset:.8},{transform:'none'}],{duration:1300})};
   const nod=()=>go(q('.head'),[{transform:'none'},{transform:'translateY(4px) rotate(1.5deg)'},{transform:'none'}],{duration:420,easing:'ease-in-out'});
+  // Réactions: chaque yōkai a les siennes; les croupiers du casino applaudissent.
+  const both=(l,r,ms,n=1)=>{go(q('.foreL'),rot(...l),{duration:ms,iterations:n,easing:'ease-in-out'});go(q('.foreR'),rot(...r),{duration:ms,iterations:n,easing:'ease-in-out'})};
+  const head=(d,ms,n=1)=>go(q('.head'),rot([0,0],[d,.25],[-d,.75],[0,1]),{duration:ms,iterations:n,easing:'ease-in-out'});
+  const droop=()=>go(q('.head'),[{transform:'none'},{transform:'translateY(5px) rotate(-5deg)',offset:.3},{transform:'translateY(5px) rotate(-5deg)',offset:.75},{transform:'none'}],{duration:1300,easing:'ease-in-out'});
+  const spin=(ms,n)=>svg.querySelectorAll('.vinyl').forEach(v=>go(v,rot([0,0],[-70,.3],[40,.6],[0,1]),{duration:ms,iterations:n,easing:'ease-in-out'}));
+  const all=(f,o)=>svg.querySelectorAll('.body,.armL,.armR').forEach(e=>go(e,f,o));
+  const REACT={
+    6:{win:()=>{go(q('.foreL'),rot([0,0],[-6,.25],[5,.5],[-6,.75],[0,1]),{duration:420,iterations:3});go(q('.armR'),[{transform:'none'},{transform:'translateY(-9px) rotate(-4deg)',offset:.2},{transform:'translateY(-9px) rotate(-4deg)',offset:.8},{transform:'none'}],{duration:1260});spin(420,3);head(5,420,3)},lose:droop,bust:()=>{head(8,260,3);spin(900,1)}},
+    7:{win:()=>{both([[0,0],[-52,.2],[-40,.35],[-52,.5],[-40,.65],[-52,.8],[0,1]],[[0,0],[42,.2],[54,.35],[42,.5],[54,.65],[42,.8],[0,1]],1300);[.33,.6,.86].forEach(t=>SFX.thump(84,.11,t));go(q('.body'),[0,.35,.5,.65,.8,1].map((o,i)=>({offset:o,transform:i%2?'scale(1.025,.985)':'none'})),{duration:1300})},lose:droop,bust:()=>{go(q('.feuille'),[{transform:'none'},{transform:'translateY(-46px) rotate(200deg)',offset:.45},{transform:'rotate(360deg)'}],{duration:950,easing:'ease-out'});head(6,300,2)}},
+    8:{win:()=>{go(q('.tailL'),rot([0,0],[13,.25],[-9,.6],[0,1]),{duration:460,iterations:3,easing:'ease-in-out'});go(q('.tailR'),rot([0,0],[-13,.25],[9,.6],[0,1]),{duration:460,iterations:3,easing:'ease-in-out'});head(4,690,2)},lose:()=>{for(const[c,d]of[['.tailL',-24],['.tailR',24]])go(q(c),rot([0,0],[d,.3],[d,.75],[0,1]),{duration:1500,easing:'ease-in-out'});droop()},bust:()=>{for(const c of['.tailL','.tailR'])go(q(c),[{transform:'none'},{transform:'scale(1.12,1.16)',offset:.2},{transform:'scale(1.12,1.16)',offset:.7},{transform:'none'}],{duration:1000});head(5,240,3)}},
+    9:{win:()=>all([{transform:'none'},{transform:'translateY(-13px)',offset:.45},{transform:'none'}],{duration:1700,easing:'ease-in-out'}),lose:droop,bust:()=>{all([{opacity:1},{opacity:.12,offset:.3},{opacity:.12,offset:.65},{opacity:1}],{duration:2300,easing:'ease-in-out'});head(3,1100,2)}}};
+  const CLAP={win:()=>both([[0,0],[-24,.3],[-12,.5],[-24,.7],[0,1]],[[0,0],[26,.3],[14,.5],[26,.7],[0,1]],760),lose:nod,bust:shrug};
+  const react=k=>{const R=REACT[skin]||CLAP;if(k==='bj'){R.win();setTimeout(()=>svg.isConnected&&R.win(),1350)}else(R[k]||nod)()};
   Croupier.all.push(dress);
-  return{launch,reveal,shrug,wink,tap,look,mood,say,nod,stop,toss}};
+  return{react,launch,reveal,shrug,wink,tap,look,mood,say,nod,stop,toss}};
 Croupier.all=[];
