@@ -22,7 +22,7 @@ const step=(m,t)=>console.log(m,t?`(${Math.round((Date.now()-t)/100)/10} s)`:'')
   await joinT(C,'ZZZZZ');await has(C,'#n-err','Aucune table');
   for(const p of[B,C]){await joinT(p,code.toLowerCase());await inGame(p)}
   await A.waitForFunction(()=>document.querySelectorAll('.seat strong').length===2);
-  assert.equal(await A.locator('.seat strong').first().innerText(),'<b>Léa</b>');step('3 joueurs connectés');
+  assert.equal(await A.locator('.seat strong').first().innerText(),'<b>Léa</b>');step('3 joueurs connectés');assert(await B.evaluate(()=>document.querySelector('#n-scene .folk')),'décor absent en ligne');
   await A.click('[data-n=react]');await A.click('[data-re="0"]');await has(B,'.bub','Bien joué');step('réaction reçue');await shot(B,'react');
 
   await A.click('#n-invite');await A.waitForTimeout(200);await shot(A,'qr');

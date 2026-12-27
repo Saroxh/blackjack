@@ -27,6 +27,8 @@ Touche **En ligne**, crée une table et envoie le code à tes amis. Android, iPh
 
 Au menu de départ: entraîneur de stratégie, comptage Hi-Lo, défis quotidiens, jetons gratuits (roue, bonus, tirelire), salle de jeux (machine à sous, carte à gratter, plus ou moins) et boutique d'habillages pour les cartes, le croupier, la table et les jetons.
 
+Quatre tables, de 5 à 50 000 jetons, avec leurs propres règles (`node tests/avantage.js` mesure l'avantage de la maison). Le croupier mélange, te fait couper, brûle la première carte, paie et ramasse les mises, et parle. On peut toucher le tapis pour tirer et glisser pour rester.
+
 Tous les jetons sont fictifs. Il n'y a rien à acheter et rien à gagner en argent.
 
 ## Langues
@@ -35,7 +37,7 @@ Français et anglais, avec les boutons FR et EN du menu. Le français est la lan
 
 ## Modifier
 
-Dans `www/`: `index.html` (interface et solo), `logic.js` (règles et numéro de version), `extras.js` (défis, boutique, comptage), `sound.js` et `samples.js` (sons), `art.js` (dessins des cartes et du croupier), `croupier.js` (ses gestes), `free.js` (jetons gratuits), `arcade.js` (salle de jeux), `table.js` (table à plusieurs), `online.js` (connexion). Ouvre `index.html` dans un navigateur pour l'essayer.
+Dans `www/`: `index.html` (interface et solo), `logic.js` (règles et numéro de version), `extras.js` (défis, boutique, comptage), `sound.js` et `samples.js` (sons), `art.js` (dessins des cartes et du croupier), `croupier.js` (ses gestes), `free.js` (jetons gratuits), `arcade.js` (salle de jeux), `stage.js` (jetons, sabot, gestes, effets), `voices.js` (voix et ambiance), `table.js` (table à plusieurs), `online.js` (connexion). Ouvre `index.html` dans un navigateur pour l'essayer.
 
 Chaque push sur `main` recompile toutes les versions avec GitHub Actions. Pour créer une nouvelle Release, change le numéro au même moment dans `www/logic.js`, `package.json` et `desktop/package.json` (avec `npm version X.Y.Z --no-git-tag-version` dans les deux dossiers); un test vérifie qu'ils concordent.
 
@@ -54,6 +56,8 @@ Version PC (Electron), dans `desktop/`:
 Au clavier: T tirer, R rester, D doubler, S séparer, C conseil, Entrée distribuer, F11 plein écran.
 
 ## Crédits
+
+Voix du croupier générées avec [Piper](https://github.com/OHF-Voice/piper1-gpl): données UPMC Pierre et Jessica (CC BY-SA 4.0, les extraits français de `voices.js` suivent la même licence), Joe (CC0) et LJSpeech (domaine public).
 
 Sons de cartes et de jetons: [Kenney](https://kenney.nl), CC0, par le paquet `game-sound-effects`. Polices Figtree et Yeseva One, licence OFL. Bibliothèques dans `www/lib/`.
 

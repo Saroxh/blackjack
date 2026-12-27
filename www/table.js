@@ -3,7 +3,7 @@
 'use strict';
 const DELAY={bet:25000,ins:15000,turn:30000,dealer:1000,done:6000,away:120000,grace:15000};
 class Table{
-  constructor(code,tour=0){Object.assign(this,{code,players:[],d:[],shoe:newShoe(),open:false,ph:'bet',at:0,cur:null,host:null,grace:0,tour:tour?{n:tour,r:0}:null})}
+  constructor(code,tour=0){Object.assign(this,{code,shuf:false,players:[],d:[],shoe:newShoe(),open:false,ph:'bet',at:0,cur:null,host:null,grace:0,tour:tour?{n:tour,r:0}:null})}
   tag(id){return sha256(this.code+':'+id).slice(0,24)}
   find(id){return this.players.find(p=>p.id===id)}
   present(p,now){return p.on||(!p.id&&now<this.grace)} // après une reprise, on laisse le temps de revenir
@@ -21,13 +21,15 @@ class Table{
   drop(id,now,bye){const p=this.find(id);if(!p)return;p.on=false;p.off=bye?-Infinity:now;if(this.ph==='bet'){p.ready=false;this.check(now)}}
   bet(id,v){const p=this.find(id);if(!p||this.ph!=='bet'||p.ready||!Number.isInteger(v)||v<0||v%5||v>p.bank)return;p.bet=v}
   refill(id){const p=this.find(id);if(p&&!this.tour&&this.ph==='bet'&&p.bank<5){p.bank=1000;p.bet=25}}
-  ready(id,now){const p=this.find(id);if(!p||this.ph!=='bet'||p.bet<5||p.bet>p.bank)return;p.ready=!p.ready;this.check(now)}
+  ready(id,now){const p=this.find(id);if(!p||this.shuf||this.ph!=='bet'||p.bet<5||p.bet>p.bank)return;p.ready=!p.ready;this.check(now)}
   check(now){ // départ quand tout le monde est prêt, sinon au bout du délai
+    if(this.shuf)return;
     const on=this.players.filter(p=>p.on&&(!this.tour||p.bank>=5)),r=on.filter(p=>p.ready).length;
     if(r&&r===on.length)this.deal(now);else if(!r&&!(this.tour&&this.tour.r))this.at=0;else if(!this.at)this.at=now+DELAY.bet;
   }
   deal(now){
-    if(this.shoe.length<110)this.shoe=newShoe();
+    if(this.shoe.length<110&&!this.shuf){this.shuf=true;this.at=now+3000;return} // le croupier mélange, puis donne
+    if(this.shuf){this.shuf=false;this.shoe=newShoe();this.shoe.pop()}
     const n=()=>this.shoe.pop();this.d=[n(),n()];this.open=false;if(this.tour)this.tour.r++;
     for(const p of this.players){p.ins=0;p.net=0;p.asked=true;p.hands=[];
       if(p.ready){p.bank-=p.bet;p.hands=[{c:[n(),n()],bet:p.bet}]}p.ready=false}
@@ -83,7 +85,7 @@ class Table{
       if(!this.tour||!this.tour.r)this.players=this.players.filter(p=>p.on||now-p.off<DELAY.away);
       if(!this.at||now<this.at)return n!==this.players.length;
       if(this.tour)for(const p of this.players)if(p.on&&p.bank>=5&&!p.ready){p.bet=Math.max(5,p.bet);p.ready=true} // en tournoi, personne ne saute une manche
-      if(this.players.some(p=>p.ready))this.deal(now);else if(this.tour&&this.players.some(p=>p.bank>=5&&now-p.off<DELAY.away))this.at=now+3000;else if(this.tour)this.ph='over';else this.at=0;
+      if(this.players.some(p=>p.ready)){this.deal(now);return true}this.shuf=false;if(this.tour&&this.players.some(p=>p.bank>=5&&now-p.off<DELAY.away))this.at=now+3000;else if(this.tour)this.ph='over';else this.at=0;
       return true}
     if(this.ph==='play'&&!this.present(this.players[this.cur.p],now)){this.advance(now);return true}
     if(now<this.at)return false;
@@ -97,7 +99,7 @@ class Table{
     return true;
   }
   view(id,now){ // la carte cachée, le sabot et les identifiants ne quittent jamais l'hôte
-    return{ph:this.ph,left:this.at?Math.max(0,this.at-now):0,open:this.open,cur:this.cur,tour:this.tour,ver:VERSION,
+    return{ph:this.ph,left:this.at?Math.max(0,this.at-now):0,open:this.open,cur:this.cur,tour:this.tour,ver:VERSION,shuf:!!this.shuf,deck:this.shoe.length,
       me:this.players.findIndex(p=>p.id===id),host:this.players.findIndex(p=>p.id===this.host),
       d:this.d.map((n,i)=>i===1&&!this.open?-1:n),
       ps:this.players.map(({tag,name,bank,bet,ready,on,hands,ins,asked,net})=>({tag,name,bank,bet,ready,on,ins,asked,net,

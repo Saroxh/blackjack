@@ -27,14 +27,18 @@ const sets=()=>{document.querySelectorAll('[data-set]').forEach(b=>{const on=!!B
 BJ.homeInfo=()=>{const S=BJ.S,d=day();$('h-bank').textContent=T(['play','ins','dealer'].includes(S.ph)?'Main en cours':BJ.fmt(S.bank)+' jetons');
   $('goalsBtn').textContent=T(`Défis: ${d.c.filter(c=>c.n>=GOALS[c.k][0]).length} sur ${d.c.length}`);{const n=BJ.freeReady();$('freeBtn').textContent=T(n?`Jetons gratuits (${n})`:'Jetons gratuits');$('freeBtn').classList.toggle('ready',!!n)}document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===LANG))};
 let fan=0;
-BJ.home=()=>{$('home').hidden=false;$('net').hidden=true;BJ.homeInfo();H.mood('joy',2600);H.say('Bienvenue!');H.look(0,.4);
+BJ.home=()=>{SFX.ambience(false);$('home').hidden=false;$('net').hidden=true;BJ.homeInfo();H.mood('joy',2600);H.say('Bienvenue!');setTimeout(H.wink,1500);H.look(0,.4);
   const p=[[0,24],[13,49],[39,11],[26,50]][fan++%4];$('h-cards').innerHTML=`<div class="row">${BJ.cardSvg(p[0],'new',350)}${BJ.cardSvg(p[1],'new',850)}</div>`;H.launch([$('h-cards')])};
 const leave=()=>{H.stop();$('home').hidden=true};BJ.leaveHome=leave;
-$('h-solo').onclick=()=>{leave();BJ.render();BJ.enter()};
+const sit=()=>{leave();BJ.render();BJ.enter()};
+$('h-solo').onclick=()=>['play','ins','dealer'].includes(BJ.S.ph)?sit():BJ.tables();
+BJ.tables=()=>{const S=BJ.S;$('t-bank').innerHTML=`<b>${BJ.fmt(S.bank)}</b> ${T('jetons')}`;
+  $('t-list').innerHTML=RULES.map((R,i)=>`<button data-sit="${i}" aria-pressed="${S.tbl===i}"${S.bank<R.min&&!(i===0)?' disabled':''}><b>${T(R.n)}</b><b>${T(`${BJ.fmt(R.min)} à ${BJ.fmt(R.max)}`)}</b><small>${[T(R.decks+' paquets'),T(R.h17?'Le croupier tire sur 17 souple':'Le croupier reste sur 17'),R.enhc?T('Sans carte cachée, double sur 9 à 11'):'',T('Avantage de la maison: '+BJ.fmt(R.edge)+' %')].filter(Boolean).join(' · ')}</small></button>`).join('');$('tables').showModal()};
+$('tables').addEventListener('click',e=>{const b=e.target.closest('[data-sit]');if(!b||b.disabled)return;$('tables').close();BJ.sit(+b.dataset.sit);sit()});
 $('menuBtn').onclick=BJ.home;
 $('lg').onclick=e=>{const l=e.target.dataset.lang;if(!l||l===LANG)return;I18N.set(l);version();BJ.render();BJ.home()};
 $('setBtn').onclick=()=>{sets();$('settings').showModal()};
-$('settings').addEventListener('click',e=>{const k=e.target.dataset?.set;if(!k)return;BJ.S[k]=!BJ.S[k];BJ.save();sets();if(k==='vib')SFX.buzz(true)});
+$('settings').addEventListener('click',e=>{const k=e.target.dataset?.set;if(!k)return;BJ.S[k]=!BJ.S[k];BJ.save();sets();if(k==='vib')SFX.buzz(true);if(k==='persp')BJ.dress();if(k==='voice')SFX.speak('Bienvenue!')});
 $('count').addEventListener('close',BJ.homeInfo);
 const VOL=[[0,'Aucun'],[.3,'Faible'],[.6,'Moyen'],[1,'Fort']],volL=()=>$('volBtn').dataset.l=T((VOL.find(v=>v[0]===BJ.S.vol)||VOL[2])[1]);
 $('volBtn').onclick=()=>{BJ.S.vol=VOL[(VOL.findIndex(v=>v[0]===BJ.S.vol)+1)%4][0];BJ.save();volL();SFX.card();SFX.chip(.35)};
@@ -61,7 +65,7 @@ $('shopBtn').onclick=()=>{$('shopMsg').textContent='';shop();$('shop').showModal
 $('shop').addEventListener('click',e=>{const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;$('shopMsg').textContent='';return shop()}
   const b=e.target.closest('[data-buy]');if(!b)return;const S=BJ.S,id=b.dataset.buy,i=+id.slice(1),[key,,star,list]=SHOP[id[0]],it=list()[i],cur=star?'stars':'bank';$('shopMsg').textContent='';
   if(!S.own.includes(id)){if(S[cur]<it[1]){$('shopMsg').textContent=T('Il te manque {0} pour {1}.',star?pl(it[1]-S.stars,'étoile'):T(BJ.fmt(it[1]-S.bank)+' jetons'),T(it[0]));return}
-    S[cur]-=it[1];S.own.push(id);SFX.win();$('shopMsg').textContent=T('{0} débloqué!',T(it[0]))}else SFX.flip();
+    S[cur]-=it[1];S.own.push(id);SFX.win();$('shopMsg').textContent=T('{0} débloqué!',T(it[0]))}else SFX.flip();if(id[0]==='c'&&ART.shiny(i))Stage.askTilt();
   S[key]=i;BJ.dress();BJ.save();BJ.render();shop()});
 
 /* comptage */

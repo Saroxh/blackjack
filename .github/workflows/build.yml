@@ -19,6 +19,7 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
       - run: node tests/table.test.js
+      - run: node tests/avantage.js 4
       - name: Partie en ligne à plusieurs, par le service public
         run: |
           npm install --no-save --no-package-lock playwright@1.66.1
