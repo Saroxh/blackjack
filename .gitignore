@@ -5,3 +5,6 @@ desktop/dist/
 *.p12
 *.keystore
 *.jks
+www/lib/table3d.js
+www/lib/LICENCE-three.txt
+www/lib/LICENCE-rapier.txt

@@ -59,7 +59,7 @@ Au clavier: T tirer, R rester, D doubler, S séparer, C conseil, Entrée distrib
 
 ## Crédits
 
-Voix du croupier générées avec [Piper](https://github.com/OHF-Voice/piper1-gpl): données UPMC Pierre et Jessica (CC BY-SA 4.0, les extraits français de `voices.js` suivent la même licence), Joe (CC0) et LJSpeech (domaine public).
+Voix des dix croupiers générées avec [ElevenLabs](https://elevenlabs.io) (`www/voix/`, un fichier par croupier et par langue). Ambiance de casino montée à partir de voix [Piper](https://github.com/OHF-Voice/piper1-gpl): données UPMC Pierre et Jessica (CC BY-SA 4.0; `voices.js` suit la même licence), Joe (CC0) et LJSpeech (domaine public).
 
 Sons de cartes et de jetons: [Kenney](https://kenney.nl), CC0, par le paquet `game-sound-effects`. Polices Figtree, Yeseva One, Dela Gothic One et Zen Kaku Gothic New, licence OFL. Bibliothèques dans `www/lib/`.
 

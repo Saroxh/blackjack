@@ -11,7 +11,7 @@ const slotPay=r=>r[0]===r[1]&&r[1]===r[2]?SYM[r[0]][2]:r.filter(x=>x===0).length
 BJ.slotRTP=()=>{let e=0;for(let a=0;a<6;a++)for(let b=0;b<6;b++)for(let c=0;c<6;c++)e+=SYM[a][1]*SYM[b][1]*SYM[c][1]*slotPay([a,b,c]);return e/8000};
 let tab='s',busy=false,bet=25,reels=[4,5,4],scr=null,hl=null;
 const EVERY=2*36e5,PRIZE=[[25,35],[50,30],[100,20],[250,10],[500,4],[2000,1]];
-const bank=()=>$('a-bank').textContent=`${fmt(BJ.S.bank)} ${T('jetons')}`,out=t=>$('a-out').textContent=t;
+const bank=()=>$('a-bank').innerHTML=window.ic('chip')+fmt(BJ.S.bank),out=t=>$('a-out').textContent=t;
 const won=(n,big)=>{BJ.S.bank+=n;BJ.save();bank();big?SFX.big():SFX.win();SFX.buzz(true);out(`+${fmt(n)} ${T('jetons')}`)};
 const take=()=>{if(BJ.S.bank<bet){out(T('Il te manque des jetons.'));return false}BJ.S.bank-=bet;BJ.save();bank();SFX.chip();return true};
 const bets=()=>`<div class="bets">${[25,100,500,1000].map(v=>`<button data-bet="${v}" class="${v===bet?'x':''}"${hl?' disabled':''}>${fmt(v)}</button>`).join('')}</div>`;

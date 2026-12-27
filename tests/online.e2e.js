@@ -1,13 +1,13 @@
 // Plusieurs appareils simulés. LOCAL_BROKER=1: serveur PeerJS local. SLOW=1: ajoute l'hôte figé puis réveillé.
 const {chromium}=require('playwright'),path=require('path'),assert=require('assert'),fs=require('fs'),os=require('os');
-const url='file://'+path.join(__dirname,'../www/index.html'),shots=process.env.SHOTS,exe={executablePath:process.env.CHROME||undefined};
+const url='file://'+path.join(__dirname,'../www/index.html'),shots=process.env.SHOTS,D3=process.env.D3,exe={executablePath:process.env.CHROME||undefined,args:D3?['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']:[]}; // D3=nom: ce joueur est en 3D
 const step=(m,t)=>console.log(m,t?`(${Math.round((Date.now()-t)/100)/10} s)`:'');
 (async()=>{
   const b=await chromium.launch(exe),errs=[];
-  const open=async(n,w=360,h=740,br=b)=>{const p=await(await br.newContext({locale:'fr-CA',viewport:{width:w,height:h},permissions:br===b?[]:['camera']})).newPage();
+  const open=async(n,w=360,h=740,br=b)=>{const p=await(await br.newContext({locale:'fr-CA',viewport:{width:w,height:h},permissions:br===b?[]:['camera']})).newPage();if(!D3||!n.includes(D3))await p.addInitScript(()=>{window.BJ_2D=true});
     p.on('pageerror',e=>errs.push(n+': '+e.stack));p.nom=n;
     await p.addInitScript(l=>{window.BJ_MOBILE=true;const f=window.fetch;window.fetch=(u,...a)=>/api\.github/.test(u)?Promise.reject(0):f(u,...a);if(l)window.BJ_PEER={host:'127.0.0.1',port:9000,path:'/',secure:false,config:{iceServers:[]}}},!!process.env.LOCAL_BROKER);
-    await p.goto(url);await p.click('#netBtn');await p.fill('#n-name',n);return p};
+    await p.goto(url);if(D3&&n.includes(D3))await p.waitForFunction(()=>window.V3?.on());await p.click('#netBtn');await p.fill('#n-name',n);return p};
   const shot=(p,n)=>shots?p.screenshot({path:`${shots}/${n}.png`}):0;
   const joinT=async(p,c)=>{await p.fill('#n-code',c);await p.click('#n-join')},inGame=p=>p.waitForSelector('#game:not([hidden])',{timeout:30000});
   const create=async(p,m=0)=>{await p.click(`[data-mode="${m}"]`);await p.click('#n-create');await inGame(p);return(await p.innerText('#n-title')).split(' ')[1]};
