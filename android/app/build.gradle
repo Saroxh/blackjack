@@ -17,17 +17,21 @@ android {
         }
     }
     signingConfigs {
-        // Clé de test partagée: suffit pour installer hors Play Store, pas pour publier.
         release {
-            storeFile file("debug.keystore")
-            storePassword "android"
-            keyAlias "androiddebugkey"
-            keyPassword "android"
+            // Clé fournie par le secret ANDROID_KEYSTORE de GitHub. Sans elle, l'APK n'est pas signé.
+            if (System.getenv("KEYSTORE_FILE")) {
+                storeFile file(System.getenv("KEYSTORE_FILE"))
+                storePassword "blackjack"
+                keyAlias "blackjack"
+                keyPassword "blackjack"
+            }
         }
     }
     buildTypes {
         release {
-            signingConfig signingConfigs.release
+            if (System.getenv("KEYSTORE_FILE")) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

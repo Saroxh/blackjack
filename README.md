@@ -49,4 +49,6 @@ Au clavier: T tirer, R rester, D doubler, S séparer, C conseil, Entrée distrib
 
 ## Signature Android
 
-`android/app/debug.keystore` est une clé de test au mot de passe connu. Elle permet d'installer les mises à jour par-dessus l'ancienne version, mais ne convient pas au Play Store. Remplace-la avant toute publication.
+La clé n'est pas dans le dépôt: elle vient du secret `ANDROID_KEYSTORE` (fichier PKCS12 en base64, alias et mot de passe `blackjack`). Garde-en une copie: sans la même clé, les mises à jour ne s'installent plus par-dessus l'ancienne version.
+
+Les versions 1.3.0 et antérieures utilisaient une clé de test. Il faut les désinstaller une fois avant d'installer la 1.3.1.

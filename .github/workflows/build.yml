@@ -37,12 +37,17 @@ jobs:
       - run: npx cap sync android
       - name: APK
         working-directory: android
+        env:
+          ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
         run: |
+          if [ -z "$ANDROID_KEYSTORE" ]; then echo "::error::Ajoute le secret ANDROID_KEYSTORE dans les réglages du dépôt."; exit 1; fi
+          export KEYSTORE_FILE="$RUNNER_TEMP/cle.p12"
+          printf %s "$ANDROID_KEYSTORE" | base64 -d > "$KEYSTORE_FILE"
           export APP_VERSION=$(node -p "require('../package.json').version")
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon
           cp app/build/outputs/apk/release/app-release.apk ../Blackjack.apk
-          "$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/apksigner" verify --verbose ../Blackjack.apk
+          "$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs --verbose ../Blackjack.apk
       - uses: actions/upload-artifact@v7
         with: { name: apk, path: Blackjack.apk, if-no-files-found: error }
 
