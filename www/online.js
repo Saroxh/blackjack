@@ -27,7 +27,7 @@ const name=()=>clean($('n-name').value);
 function begin(){stop();store('bj-name',name());busy(true);say('Connexion…');tries=0}
 function stop(msg){
   session++;clearInterval(loop);clearInterval(beat);clearTimeout(opening);
-  try{if(role==='guest')conn?.send({t:'bye'})}catch(e){}
+  try{if(role==='guest')conn?.send({t:'bye'});for(const c of links.keys())c.send({t:'end'})}catch(e){}
   const p=peer;peer=conn=tbl=V=null;role=null;links.clear();seen.clear();setTimeout(()=>p?.destroy(),150);
   lock?.release?.().catch(()=>{});lock=null;busy(false);$('game').hidden=true;$('lobby').hidden=false;if(msg!==undefined)say(msg)}
 function enter(){busy(false);say('');$('lobby').hidden=true;$('game').hidden=false;$('n-title').textContent='Table '+code;awake()}
@@ -76,13 +76,14 @@ function join(){
   const s=session;peer=new Peer(window.BJ_PEER||{});const p=peer,mine=()=>s===session&&p===peer;let ended=false;
   const lost=t=>{if(!mine()||ended)return;ended=true;clearTimeout(opening);clearInterval(beat);p.destroy();
     if(role!=='guest')return stop(t);
-    if(++tries>6)return stop('La table est fermée ou l\'hôte est parti.');
+    if(++tries>4)return stop('La table est fermée ou l\'hôte est parti.');
     $('n-msg').textContent='Reconnexion…';until=0;setTimeout(()=>{if(s===session)join()},2500)};
-  opening=setTimeout(()=>lost('Connexion impossible. Essaie un autre réseau.'),20000);
+  opening=setTimeout(()=>lost('Connexion impossible. Essaie un autre réseau.'),role==='guest'?8000:20000);
   p.on('open',()=>{if(!mine())return;const c=conn=p.connect(PRE+code,{reliable:true});
     c.on('open',()=>{heard=Date.now();c.send({t:'hi',v:PROTO,id:myId,name:name()});
       beat=setInterval(()=>{if(Date.now()-heard>15000)return lost();try{c.send({t:'p'})}catch(e){}},4000)});
     c.on('data',m=>{if(!mine())return;heard=Date.now();
+      if(m?.t==='end')return stop('L\'hôte a fermé la table.');
       if(m?.t==='no')return stop(String(m.m));
       if(m?.t==='st'&&m.s){clearTimeout(opening);tries=0;if(role!=='guest'){role='guest';enter()}update(m.s)}});
     c.on('close',()=>lost('La table s\'est fermée.'))});

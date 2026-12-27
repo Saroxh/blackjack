@@ -30,6 +30,10 @@ const url='file://'+path.join(__dirname,'../www/index.html'),shots=process.env.S
   const bank=await C.innerText('#n-me div:last-child b');await C.reload();await C.click('#netBtn');await joinT(C,code);
   await C.waitForSelector('#game:not([hidden])',{timeout:30000});assert.equal(await C.innerText('#n-me div:last-child b'),bank);console.log('retour à la table, jetons gardés');
   assert.equal(await A.evaluate(()=>document.documentElement.scrollWidth),360);
-  await A.click('#n-quit');await B.waitForFunction(()=>/fermée|parti/.test(document.querySelector('#n-err').textContent),null,{timeout:90000});console.log('départ de l\'hôte annoncé');
+  const err=(p,re,ms)=>p.waitForFunction(r=>new RegExp(r).test(document.querySelector('#n-err').textContent),re,{timeout:ms});
+  await A.click('#n-quit');await Promise.all([err(B,'a fermé la table',5000),err(C,'a fermé la table',5000)]);console.log('départ de l\'hôte annoncé tout de suite');
+  await B.click('#n-create');await B.waitForSelector('#game:not([hidden])',{timeout:30000});
+  await joinT(C,(await B.innerText('#n-title')).split(' ')[1]);await C.waitForSelector('#game:not([hidden])',{timeout:30000});
+  const t0=Date.now();await B.context().setOffline(true);await B.close({runBeforeUnload:false});await err(C,'hôte est parti',80000);console.log('hôte disparu: annoncé après',Math.round((Date.now()-t0)/1000),'s');
   assert.deepEqual(errs,[]);await b.close();console.log('OK');
 })().catch(e=>{console.error(e);process.exit(1)});
