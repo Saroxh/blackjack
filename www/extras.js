@@ -27,7 +27,7 @@ const sets=()=>{document.querySelectorAll('[data-set]').forEach(b=>{const on=!!B
 BJ.homeInfo=()=>{const S=BJ.S,d=day();$('h-bank').textContent=T(['play','ins','dealer'].includes(S.ph)?'Main en cours':BJ.fmt(S.bank)+' jetons');
   $('goalsBtn').textContent=T(`Défis: ${d.c.filter(c=>c.n>=GOALS[c.k][0]).length} sur ${d.c.length}`);{const n=BJ.freeReady();$('freeBtn').textContent=T(n?`Jetons gratuits (${n})`:'Jetons gratuits');$('freeBtn').classList.toggle('ready',!!n)}document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===LANG))};
 let fan=0;
-BJ.home=()=>{SFX.ambience(false);MUSIC.stop();MUSIC.reset();$('home').hidden=false;$('net').hidden=true;BJ.homeInfo();H.mood('joy',2600);H.say('Bienvenue!');setTimeout(H.wink,1500);H.look(0,.4);
+BJ.home=()=>{SFX.preload();SFX.ambience(false);MUSIC.stop();MUSIC.reset();$('home').hidden=false;$('net').hidden=true;BJ.homeInfo();H.mood('joy',2600);H.say('Bienvenue!');setTimeout(H.wink,1500);H.look(0,.4);
   if(BJ.S.hello){delete BJ.S.hello;BJ.save();setTimeout(()=>BJ.toast('Nouveau style: la rave de yōkai! Le casino est dans les réglages.'),900)}
   const p=[[0,24],[13,49],[39,11],[26,50]][fan++%4];$('h-cards').innerHTML=`<div class="row">${BJ.cardSvg(p[0],'new',350)}${BJ.cardSvg(p[1],'new',850)}</div>`;H.launch([$('h-cards')])};
 const leave=()=>{H.stop();$('home').hidden=true};BJ.leaveHome=leave;
@@ -79,7 +79,7 @@ $('shop').addEventListener('click',e=>{const tb=e.target.closest('[data-tab]');i
   const b=e.target.closest('[data-buy]');if(!b)return;const S=BJ.S,id=b.dataset.buy,i=+id.slice(1),[key,,star,list]=SHOP[id[0]],it=list()[i],cur=star?'stars':'bank';$('shopMsg').textContent='';
   if(!S.own.includes(id)){if(S[cur]<it[1]){$('shopMsg').textContent=T('Il te manque {0} pour {1}.',star?pl(it[1]-S.stars,'étoile'):T(BJ.fmt(it[1]-S.bank)+' jetons'),T(it[0]));return}
     S[cur]-=it[1];S.own.push(id);SFX.win();$('shopMsg').textContent=T('{0} débloqué!',T(it[0]))}else SFX.flip();if(id[0]==='c'&&ART.shiny(i))Stage.askTilt();
-  S[key]=i;BJ.dress();BJ.save();BJ.render();shop()});
+  S[key]=i;BJ.dress();BJ.save();BJ.render();shop();if(id[0]==='d')SFX.speak('Bienvenue!')});
 
 /* comptage */
 let cT,cfg={n:20,ms:1100},sum=0;

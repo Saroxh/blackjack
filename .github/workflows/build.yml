@@ -27,6 +27,8 @@ jobs:
           timeout 540 node tests/online.e2e.js
       - name: Tous les écrans, en français et en anglais
         run: timeout 500 node tests/ecrans.e2e.js
+      - name: Voix des croupiers
+        run: node tests/voix.e2e.js
 
   android:
     runs-on: ubuntu-latest
