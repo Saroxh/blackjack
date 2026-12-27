@@ -22,7 +22,7 @@ Object.assign(HEAD,CLANS({INK,CREAM,RED,PINK,ACID,SHADE,phones}));
 // Valet, dame et roi de pique, cœur, trèfle et carreau.
 const COURT=[['karakasa','yurei','gasha'],['tanuki','chat','kitsune'],['karasu','yamauba','tengu'],['kappa','ningyo','umibozu']];
 // Masques des joueurs en ligne: les douze yōkai des figures.
-const MASKS=COURT.flat(),mask=(i,cls='mk')=>`<svg class="${cls}" viewBox="104 78 182 200" aria-hidden="true">${HEAD[MASKS[i%12]]().replace(/<(path|ellipse) class="mouth (joy|sad|talk)"[^>]*>/g,'').replace(/(\.\d*?[1-9])0+(?=\D)/g,'$1')}</svg>`;
+const MASKS=COURT.flat(),mask=(i,cls='mk')=>`<svg class="${cls}" viewBox="104 78 182 200" aria-hidden="true">${HEAD[MASKS[i%12]]().replace(/<(path|ellipse) class="mouth (joy|sad|talk)"[^>]*>/g,'').replace(/(\.\d*?[1-9])0+(?=\D)/g,'$1')}</svg>`.replace(/>\s+</g,'><');
 const sei=(id,c,bg)=>`<pattern id="${id}" width="16" height="8" patternUnits="userSpaceOnUse"><path d="M0 0h16v8H0z" fill="${bg}"/><g fill="none" stroke="${c}" stroke-width=".9"><circle cx="8" cy="8" r="7.400"/><circle cx="8" cy="8" r="4.800"/><circle cx="8" cy="8" r="2.200"/><circle cx="0" cy="12" r="7.400" fill="${bg}"/><circle cx="0" cy="12" r="4.800"/><circle cx="16" cy="12" r="7.400" fill="${bg}"/><circle cx="16" cy="12" r="4.800"/></g></pattern>`;
 const groove=x=>`<g transform="translate(${x} 182) scale(1 .3)"><g class="vinyl"><path d="M13-6a14.300 14.300 0 0 1 0 12L28 13a31 31 0 0 0 0-26zM-13 6a14.300 14.300 0 0 1 0-12L-28-13a31 31 0 0 0 0 26z" fill="#fff4e6" opacity=".2"/><circle cx="0" cy="0" r="2.500" fill="${INK}"/></g></g>`;
 // Silhouettes imprimées en décalé derrière le croupier, comme une couleur mal calée sur la planche.

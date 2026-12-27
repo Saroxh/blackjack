@@ -551,6 +551,7 @@ $('foot').onclick=$('hands').onclick=e=>{const t=e.target.closest('button');if(!
   if(e.detail===0)document.getElementById(t.id)?.focus()};
 addEventListener('keydown',e=>{if(document.querySelector('dialog[open],#net:not([hidden]),#home:not([hidden])')||e.ctrlKey||e.metaKey||e.repeat)return;const k={t:'hit',r:'stand',d:'double',s:'split',c:'hint'}[e.key.toLowerCase()];
   if(k)play(k);else if(e.key==='Enter'&&!e.target.closest('button'))S.ph==='bet'?deal():S.ph==='done'&&($('again')||$('change')).click()});
+BJ.bankText=()=>{$('bank').textContent=fmt(S.bank-(S.ph==='bet'?S.bet+sideSum():0))}; // après un bonus de niveau, sans toucher aux animations
 BJ.reset=()=>{run++;calmDown();const k=['vol','vib','coach','stars','own','back','felt','card','dealer','table','chips','day','free','voice','amb','gest','persp','scratch','theme','outfit','mus','fx','fast','view','cam','sideOn','career','daily','power','cnt','ach','xp','slots'],o={};for(const x of k)o[x]=S[x];S={...fresh(),...o};note='';seen.clear();render();BJ.homeInfo()};
 document.querySelectorAll('dialog').forEach(d=>d.onclick=e=>{if(e.target===d||e.target.closest('[data-x]'))d.close()});
 

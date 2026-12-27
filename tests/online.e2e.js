@@ -67,15 +67,15 @@ const step=(m,t)=>console.log(m,t?`(${Math.round((Date.now()-t)/100)/10} s)`:'')
   const T=await create(A,10);await joinT(C,T);await inGame(C);await A.waitForFunction(()=>document.querySelectorAll('.seat strong').length===1&&!document.querySelector('.alone'));
   const L=await open('Tard');let gone=false;t=Date.now();
   for(let i=0;;i++){assert(i<4000,'tournoi bloqué: '+await msg(C));
-    if(!gone&&/Manche 4/.test(await msg(C))){await joinT(L,T);await has(L,'#n-err','déjà commencé');await A.click('#n-quit');gone=true}
+    if(!gone&&/Manche 4/.test(await msg(C))){await joinT(L,T);await has(L,'#toast','déjà commencé: tu regardes');assert.equal(await L.locator('#n-foot button').count(),0);await L.click('#n-quit');await A.click('#n-quit');gone=true}
     for(const p of gone?[C]:[A,C])for(const a of['ready_','insNo','stand']){
       if(a==='ready_')await p.evaluate(()=>{const x=document.querySelector('#n-foot [data-n=ready]');if(x&&/Prêt|Jouer|Commencer/.test(x.textContent)){for(let k=0;k<4;k++)document.querySelector('[data-chip="25"]:not(:disabled)')?.click();document.querySelector('#n-foot [data-n=ready]')?.click()}});else await click(p,a)}
     const m=await msg(C);if(/gagne/.test(m))break;
     await new Promise(r=>setTimeout(r,80))}
   assert.equal(await msg(C),'Tu gagnes le tournoi!');step('tournoi de 10 manches terminé, l\'absent classé dernier',t);await shot(C,'rang');assert(gone,'hôte jamais parti');await C.click('[data-n=again]');await has(C,'#n-msg','Manche 1 sur 10');step('nouveau tournoi lancé');
   { // transfert de sauvegarde
-    for(const p of[A,L]){if(await p.isVisible('#n-back'))await p.click('#n-back')}await A.evaluate(()=>{BJ.S.bank=98765;BJ.S.own.push('d8');BJ.S.dealer=8});
+    for(const p of[A,L]){if(await p.isVisible('#n-back'))await p.click('#n-back')}await A.evaluate(()=>{BJ.S.bank=98765;BJ.S.own.push('d8','b99','f'+BJ.FELTS.findIndex(x=>x[1]?.a==='c3'),'b'+BJ.BACKS.findIndex(x=>x[1]?.a==='c5'));BJ.S.dealer=8;Object.assign(BJ.S,{ach:['first','c3','<b>'],xp:4321,career:{i:3,from:900,won:0,done:false},hist:[1000,1100,'x'],best:[{n:100,b:50,t:5,p:[21],d:20,m:'<i>'}]});BJ.S.cnt.stage=3;BJ.S.cnt['<b>']=1});
     for(const p of[A,L]){await p.click('#setBtn');await p.click('#xferBtn')}await A.click('[data-xf=send]');const c=(await A.locator('#x-body .code').innerText({timeout:30000})).trim();await L.fill('#x-code',c);await L.click('[data-xf=get]');await L.click('[data-xf=yes]',{timeout:30000});
-    assert.deepEqual(await L.evaluate(()=>[BJ.S.bank,BJ.S.dealer,BJ.S.own.includes('d8')]),[98765,8,true]);await has(A,'#x-msg','Sauvegarde envoyée');step('sauvegarde transférée d\'un appareil à l\'autre')}
+    assert.deepEqual(await L.evaluate(()=>[BJ.S.bank,BJ.S.dealer,BJ.S.own.includes('d8')]),[98765,8,true]);assert.deepEqual(await L.evaluate(()=>[BJ.S.ach,BJ.S.xp,BJ.S.career.i,BJ.S.career.from,BJ.S.hist,BJ.S.best[0].m,BJ.S.cnt.stage,BJ.S.cnt['<b>']??0,BJ.S.own.includes('f'+BJ.FELTS.findIndex(x=>x[1]?.a==='c3')),BJ.S.own.includes('b'+BJ.BACKS.findIndex(x=>x[1]?.a==='c5'))]),[['first','c3'],4321,3,900,[1000,1100],'solo',3,0,true,false]);await has(A,'#x-msg','Sauvegarde envoyée');step('sauvegarde transférée d\'un appareil à l\'autre')}
   assert.deepEqual(errs,[]);await b.close();console.log('OK');
 })().catch(e=>{console.error(e);process.exit(1)});

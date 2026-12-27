@@ -153,7 +153,7 @@ function bubble(p,k){const me=bubs[p]={k};SFX.pop();render();setTimeout(()=>{if(
 function update(v){
   $('game').dataset.role=role;if(!v.ps.length)return;
   // Spectateur: on voit la table depuis la place du premier joueur, sans y toucher.
-  v.sp=v.me<0;if(v.sp)v.me=0;const old=V;if(v.sp&&!old?.sp)BJ.toast('La table est pleine: tu regardes la partie.');V=v;until=v.left?Date.now()+v.left:0;const me=v.sp?null:v.ps[v.me];
+  v.sp=v.me<0;if(v.sp)v.me=0;const old=V;if(v.sp&&!old?.sp)BJ.toast(v.tour?.r?'Le tournoi est déjà commencé: tu regardes la partie.':'La table est pleine: tu regardes la partie.');V=v;until=v.left?Date.now()+v.left:0;const me=v.sp?null:v.ps[v.me];
   if(!old||old.ph!==v.ph){if(v.ph==='bet'){bet=me?.bet||0;seen.clear()}
     if(v.ph==='done'&&me?.hands.length&&old){if(me.net>0)me.hands.some(natural)?0:MUSIC.win();else if(me.net<0)MUSIC.lose(me.hands.every(h=>total(h.c).t>21));B.level();if(me.net>0){SFX.buzz(true);if(me.hands.some(natural)){const M=document.querySelector('#game main');MUSIC.hush(500);Anim.flash(M,()=>{MUSIC.drop(true);B.level();SFX.big();Stage.party(M);Anim.paint(M,'bj')})}else if(total(v.d).t>21)Anim.paint(document.querySelector('#game main'),'dbust')}else if(me.net<0&&me.hands.every(h=>total(h.c).t>21)){const M=document.querySelector('#game main');Stage.shake(M);Anim.paint(M,'bust')}B.round({hands:me.hands,d:v.d,net:me.net,online:true})}
     if(v.ph==='over'&&old&&!v.sp&&ranks(v)[0].i===v.me){SFX.big();if(v.ps.length>1){BJ.count(v.tour?.duel?'duo':'tour');BJ.xp(100);BJ.check()}}}

@@ -24,7 +24,7 @@ const level=()=>{let n=1;while(S().xp>=need(n+1))n++;return n};BJ.lvl=level;
 const RANK=[[1,'Novice'],[3,'Joueur du soir'],[6,'Habitué des ruelles'],[10,'Main sûre'],[15,'Dompteur de renards'],[20,'Esprit de la table'],[30,'Légende yōkai']],rank=n=>[...RANK].reverse().find(r=>n>=r[0])[1];
 let queue=[],busy=false;const next=()=>{const m=queue.shift();if(!m){busy=false;return}busy=true;BJ.toast(m,true);SFX.win();setTimeout(next,3300)};
 const tell=m=>{queue.push(m);if(!busy)setTimeout(next,busy=true&&1200)};BJ.tell=tell;
-const xp=n=>{const a=level();S().xp+=n;const b=level();if(b>a){const g=b*100;S().mode==='solo'?S().bank+=g:S().slots.solo&&(S().slots.solo.bank+=g);tell(`${T('Niveau '+b)}! ${T(rank(b))}. +${T(fmt(g)+' jetons')}`)}};BJ.xp=xp;
+const xp=n=>{const a=level();S().xp+=n;const b=level();if(b>a){const g=b*100;S().mode==='solo'?S().bank+=g:S().slots.solo&&(S().slots.solo.bank+=g);setTimeout(()=>{if(S().ph==='done'||S().ph==='bet')BJ.bankText()},2200);tell(`${T('Niveau '+b)}! ${T(rank(b))}. +${T(fmt(g)+' jetons')}`)}};BJ.xp=xp;
 const EXCL=()=>[['b',BJ.BACKS],['f',BJ.FELTS],['j',BJ.CHIPS]].flatMap(([k,L])=>L.map((x,i)=>[k+i,x[0],x[1]?.a])).filter(x=>x[2]);
 const check=()=>{for(const[id,n,,goal,v,st]of ACH)if(!S().ach.includes(id)&&v()>=goal){S().ach.push(id);S().stars+=st;const sk=EXCL().find(x=>x[2]===id);if(sk&&!S().own.includes(sk[0]))S().own.push(sk[0]);tell(`${T('Succès')}: ${T(n)}. +${BJ.pl(st,'étoile')}${sk?`, ${T('skin')}: ${T(sk[1])}`:''}`);xp(100)}BJ.save()};BJ.check=check;
 BJ.count=(k,n=1)=>{if(!n)return;S().cnt[k]=C(k)+n};BJ.top=(k,v)=>{if(v>C(k))S().cnt[k]=v};

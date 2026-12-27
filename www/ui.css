@@ -111,3 +111,5 @@ header .ib,#n-say .ib{font-size:18px}.yokai header button{box-shadow:none;backgr
 #lobby .seg button{font-size:13px;line-height:1.15}.sp{display:inline-flex;align-items:center;gap:5px;font-weight:800;font-size:14px}
 .v3d #game .seat strong .mk{display:none}
 @media(max-height:480px){.av{grid-column:1/-1;display:none}}
+#hud{top:calc(var(--st) + 60px)}.yokai main:has(#hud:not([hidden])) #lvl{top:calc(var(--st) + 112px)}
+@media(max-height:480px){.yokai main:has(#hud:not([hidden])) #lvl{display:none}}
