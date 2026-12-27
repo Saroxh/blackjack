@@ -22,14 +22,14 @@ BJ.round=({hands,d,net,online})=>{const w=hands.filter(h=>h.res==='win');
   if(net>0)BJ.event('streak');else if(net<0)BJ.event('streak',-9)};
 
 /* accueil et réglages */
-const H=Croupier($('h-scene'),'c0');
+const H=Croupier($('h-scene'),'c0');BJ.homeDealer=H;
 const sets=()=>{document.querySelectorAll('[data-set]').forEach(b=>{const on=!!BJ.S[b.dataset.set];b.setAttribute('aria-pressed',on);b.dataset.l=T(on?'Oui':'Non')});volL();cyc()};
 BJ.homeInfo=()=>{const S=BJ.S,d=day();$('h-bank').textContent=T(['play','ins','dealer'].includes(S.ph)?'Main en cours':BJ.fmt(S.bank)+' jetons');
   $('goalsBtn').textContent=T(`Défis: ${d.c.filter(c=>c.n>=GOALS[c.k][0]).length} sur ${d.c.length}`);{const n=BJ.freeReady();$('freeBtn').textContent=T(n?`Jetons gratuits (${n})`:'Jetons gratuits');$('freeBtn').classList.toggle('ready',!!n)}document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===LANG))};
 let fan=0;
 BJ.home=()=>{SFX.preload();SFX.ambience(false);MUSIC.stop();MUSIC.reset();$('home').hidden=false;$('net').hidden=true;BJ.homeInfo();H.mood('joy',2600);H.say('Bienvenue!');setTimeout(H.wink,1500);H.look(0,.4);
   if(BJ.S.hello){delete BJ.S.hello;BJ.save();setTimeout(()=>BJ.toast('Nouveau style: la rave de yōkai! Le casino est dans les réglages.'),900)}
-  const p=[[0,24],[13,49],[39,11],[26,50]][fan++%4];$('h-cards').innerHTML=`<div class="row">${BJ.cardSvg(p[0],'new',350)}${BJ.cardSvg(p[1],'new',850)}</div>`;H.launch([$('h-cards')])};
+  const p=[[0,24],[13,49],[39,11],[26,50]][fan++%4];$('h-cards').innerHTML=`<div class="row">${BJ.cardSvg(p[0],'new',350)}${BJ.cardSvg(p[1],'new',850)}</div>`;if(!window.V3?.live('home'))H.launch([$('h-cards')])};
 const leave=()=>{H.stop();$('home').hidden=true};BJ.leaveHome=leave;
 const sit=()=>{leave();BJ.render();BJ.enter()};
 $('h-solo').onclick=()=>['play','ins','dealer'].includes(BJ.S.ph)?Anim.doors(sit):BJ.tables();

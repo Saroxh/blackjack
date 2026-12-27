@@ -8,7 +8,7 @@ const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localSto
 const myId=store('bj-id')||(()=>{const v=rnd(16).map(b=>b.toString(16).padStart(2,'0')).join('');store('bj-id',v);return v})();
 const clean=n=>String(n).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u206f]/g,'').trim().slice(0,14)||T('Joueur');
 const available=typeof Peer==='function'&&BJ.online;
-const C=Croupier($('n-scene'),'c2');
+const C=Croupier($('n-scene'),'c2');window.V3?.dealer(C,'net');
 const REACT=['Bien joué!','Ouch…','Chanceux!','Allez!','Haha!','Bonne partie'];
 let peer,conn,tbl,links=new Map(),V=null,role=null,code='',loop,beat,heard=0,until=0,bet=0,tip='',seen=new Set(),lock,session=0,opening,mode=0,bubs={},dealing=false,lastSay=0,ended=false;
 
@@ -138,7 +138,7 @@ function recover(){
     serve(()=>Table.restore(V,code,myId,Date.now()),()=>setTimeout(step,1200))};
   step();
 }
-Stage.gestures(document.querySelector('#game main'),()=>B.S.gest&&V?.ph==='play'&&V.cur.p===V.me&&!document.querySelector('dialog[open]'),k=>press(k));
+Stage.gestures(document.querySelector('#game main'),e=>(!e||!window.V3?.live('net')||e.clientY>innerHeight*.42)&&B.S.gest&&V?.ph==='play'&&V.cur.p===V.me&&!document.querySelector('dialog[open]'),k=>press(k));
 const send=m=>{if(role==='host'&&tbl)apply(myId,m,Date.now());else if(conn?.open)conn.send(m)};
 function bubble(p,k){const me=bubs[p]={k};SFX.pop();render();setTimeout(()=>{if(bubs[p]===me){delete bubs[p];if(V)render()}},2600)}
 
@@ -177,7 +177,7 @@ function render(){
   const v=V,me=v.ps[v.me],my=v.ph==='play'&&v.cur.p===v.me;if(!me)return;
   const alone=v.ps.length===1,tour=v.tour,over=v.ph==='over',out=tour&&me.bank<5;
   $('n-dealer').hidden=$('n-seats').hidden=over;$('game').classList.toggle('over',over);
-  if(over){$('n-time').textContent='';let last=0;const R=ranks(v);$('n-me').className='hand';$('n-me').innerHTML=`<ol class="rank">${R.map(({p,i},k)=>{if(!k||p.bank!==R[k-1].p.bank||p.on!==R[k-1].p.on)last=k+1;return`<li><b>${last}</b><span>${esc(p.name)}${i===v.me?' '+T('(toi)'):p.on?'':' '+T('(parti)')}</span><b>${B.fmt(p.bank)}</b></li>`}).join('')}</ol>`;
+  if(over){window.V3?.net({v,bet:0});$('n-time').textContent='';let last=0;const R=ranks(v);$('n-me').className='hand';$('n-me').innerHTML=`<ol class="rank">${R.map(({p,i},k)=>{if(!k||p.bank!==R[k-1].p.bank||p.on!==R[k-1].p.on)last=k+1;return`<li><b>${last}</b><span>${esc(p.name)}${i===v.me?' '+T('(toi)'):p.on?'':' '+T('(parti)')}</span><b>${B.fmt(p.bank)}</b></li>`}).join('')}</ol>`;
     $('n-msg').textContent=R[0].i===v.me?T('Tu gagnes le tournoi!'):T('{0} gagne le tournoi',R[0].p.name);$('n-foot').innerHTML=v.host===v.me?btn('again','Nouveau tournoi','p'):`<p style="text-align:center;margin:0">${T('L\'hôte peut lancer un nouveau tournoi.')}</p>`;return}
   $('n-dealer').innerHTML=v.d.length?`${row(v.d,'d/',v.ps.length)}<div class="tag ${dealing?'late':''}">${T('Croupier')} <b>${B.show(v.open?v.d:v.d.slice(0,1),v.open&&total(v.d).t>16)}</b></div>`:`<div class="row">${B.back('ph',0)}${B.back('ph',0)}</div><div class="tag">${T('Croupier')}</div>`;
   $('n-seats').innerHTML=v.ps.map((p,i)=>i===v.me?'':`<div class="seat ${v.ph==='play'&&v.cur.p===i?'act':''} ${p.on?'':'off'} ${p.hands.length>1?'many':''}">${bub(i)}<strong>${esc(p.name)}</strong><span>${B.fmt(p.bank)}</span>${
@@ -194,7 +194,7 @@ function render(){
   else if(v.ph==='ins'&&!me.asked)f=`<div class="g">${btn('insNo','Non merci')}${btn('insYes','Assurer pour '+B.fmt(me.hands[0].bet/2),'p')}</div>`;
   else if(my){const h=me.hands[v.cur.h],two=h.c.length===2&&me.bank>=h.bet;
     f=`<div class="g">${btn('hit','Tirer','p')}${btn('stand','Rester','p')}</div><div class="g">${btn('double','Doubler','a',!two)}${btn('split','Séparer','a',!canSplit(h,me))}${btn('hint',tip||'Conseil',tip?'a tip':'a')}</div>`}
-  if(v.shuf)f='';$('n-foot').innerHTML=f;clock();C.launch([$('n-dealer'),$('n-seats'),$('n-me')]);
+  if(v.shuf)f='';$('n-foot').innerHTML=f;clock();window.V3?.net({v,bet,dealing});if(!window.V3?.live('net'))C.launch([$('n-dealer'),$('n-seats'),$('n-me')]);
 }
 const canSplit=(h,me)=>h.c.length===2&&me.bank>=h.bet&&val(h.c[0])===val(h.c[1])&&me.hands.length<4;
 const clock=()=>{const s=until&&V&&['bet','ins','play'].includes(V.ph)?Math.ceil((until-Date.now())/1000):0;$('n-time').textContent=s>0?s+' s':''};
