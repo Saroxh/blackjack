@@ -109,7 +109,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    needs: [essais, android, ios, pc]
+    needs: [essais, android, pc] # sans attendre l'iPhone: les Mac de GitHub sont parfois saturés
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -119,10 +119,28 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
-        with: { path: dist, merge-multiple: true }
+        with: { path: dist, merge-multiple: true, pattern: '{apk,pc-*}' }
       - name: Publier si la version est nouvelle
         run: |
           TAG="v$(node -p "require('./package.json').version")"
           if gh release view "$TAG" >/dev/null 2>&1; then echo "$TAG existe déjà"; exit 0; fi
           gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "Blackjack $TAG" \
-            --notes "Windows: l'installateur ou la version portable. Linux: l'AppImage. Android: l'APK. iPhone: l'IPA n'est pas signé: installe-le avec AltStore ou Sideloadly."
+            --notes "Windows: l'installateur ou la version portable. Linux: l'AppImage. Android: l'APK. iPhone: l'IPA s'ajoute dès qu'il est compilé. Il n'est pas signé: installe-le avec AltStore ou Sideloadly."
+
+  release-ios:
+    needs: [ios, release]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { path: dist, name: ipa }
+      - name: Ajouter l'IPA s'il manque
+        run: |
+          TAG="v$(node -p "require('./package.json').version")"
+          if gh release view "$TAG" --json assets --jq '.assets[].name' | grep -q '\.ipa$'; then echo "déjà là"; exit 0; fi
+          gh release upload "$TAG" dist/*.ipa
