@@ -1,0 +1,53 @@
+{
+  "name": "blackjack",
+  "productName": "Blackjack",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Jeu de blackjack avec jetons fictifs",
+  "author": "Saroxh <105607509+Saroxh@users.noreply.github.com>",
+  "homepage": "https://github.com/Saroxh/blackjack",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "win": "electron-builder --win --publish never",
+    "linux": "electron-builder --linux --publish never"
+  },
+  "build": {
+    "appId": "io.github.saroxh.blackjack",
+    "files": [
+      "main.js",
+      "build/icon.png",
+      {
+        "from": "../www",
+        "to": "www"
+      }
+    ],
+    "electronLanguages": [
+      "fr",
+      "en-US"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "artifactName": "Blackjack-Windows-Installateur.exe"
+    },
+    "portable": {
+      "artifactName": "Blackjack-Windows-Portable.exe"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Game",
+      "artifactName": "Blackjack-Linux.AppImage"
+    }
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  }
+}

@@ -54,8 +54,42 @@ jobs:
       - uses: actions/upload-artifact@v7
         with: { name: ipa, path: Blackjack-non-signe.ipa, if-no-files-found: error }
 
+  pc:
+    strategy:
+      matrix:
+        include:
+          - { os: windows-latest, cible: win }
+          - { os: ubuntu-latest, cible: linux }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run: { shell: bash, working-directory: desktop }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm run ${{ matrix.cible }} -- -c.extraMetadata.version=$(node -p "require('../package.json').version")
+      - name: Essai de lancement (Windows)
+        if: matrix.cible == 'win'
+        shell: pwsh
+        run: |
+          $p = Start-Process dist/win-unpacked/Blackjack.exe -PassThru
+          Start-Sleep 12
+          $p.Refresh()
+          if ($p.HasExited) { throw "L'app s'est fermée (code $($p.ExitCode))" }
+          "Fenêtre: '$($p.MainWindowTitle)'"
+          if ($p.MainWindowTitle -ne 'Blackjack') { throw "Fenêtre absente" }
+          Stop-Process $p
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pc-${{ matrix.cible }}
+          path: |
+            desktop/dist/Blackjack-*.exe
+            desktop/dist/Blackjack-*.AppImage
+          if-no-files-found: error
+
   release:
-    needs: [android, ios]
+    needs: [android, ios, pc]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -71,4 +105,4 @@ jobs:
           TAG="v$(node -p "require('./package.json').version")"
           if gh release view "$TAG" >/dev/null 2>&1; then echo "$TAG existe déjà"; exit 0; fi
           gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "Blackjack $TAG" \
-            --notes "APK pour Android. L'IPA n'est pas signé: installe-le avec AltStore ou Sideloadly."
+            --notes "Windows: l'installateur ou la version portable. Linux: l'AppImage. Android: l'APK. iPhone: l'IPA n'est pas signé: installe-le avec AltStore ou Sideloadly."

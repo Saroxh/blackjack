@@ -1,0 +1,31 @@
+const { app, BrowserWindow, Menu } = require('electron');
+const path = require('path');
+
+const page = path.join(__dirname, app.isPackaged ? 'www' : '../www', 'index.html');
+let win;
+
+function open() {
+  win = new BrowserWindow({
+    width: 1000, height: 820, minWidth: 380, minHeight: 600,
+    title: 'Blackjack', backgroundColor: '#2e0510', show: false,
+    icon: path.join(__dirname, 'build', 'icon.png'),
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true }
+  });
+  win.on('page-title-updated', e => e.preventDefault());
+  win.once('ready-to-show', () => win.show());
+  // Le jeu est entièrement local: aucune navigation ni fenêtre externe.
+  win.webContents.on('will-navigate', e => e.preventDefault());
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  win.webContents.on('before-input-event', (e, k) => {
+    if (k.type === 'keyDown' && k.key === 'F11') { win.setFullScreen(!win.isFullScreen()); e.preventDefault(); }
+  });
+  win.loadFile(page);
+}
+
+// Une seule fenêtre à la fois, pour ne pas abîmer la sauvegarde.
+if (!app.requestSingleInstanceLock()) app.quit();
+else {
+  app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+  app.whenReady().then(() => { if (process.platform !== 'darwin') Menu.setApplicationMenu(null); open(); });
+  app.on('window-all-closed', () => app.quit());
+}
