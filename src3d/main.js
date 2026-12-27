@@ -92,7 +92,7 @@ const physics=()=>{let hard=false;for(const c of chips)if(c.b)c.vy=c.b.linvel().
 const SHOT={base:[[0,.35,-1.85],50,0,4.9,8.8],deal:[[0,.3,-1.8],53,0,4.9,8.7],toi:[[0,.3,-1.65],52,0,4.5,8.4],sus:[[0,1.6,-3.5],33,-13,3.6,5.7],bj:[[0,.2,1.2],42,15,3.4,4.6],win:[[0,.8,-2.2],38,0,5.6,9.4],mise:[[0,.35,-2.1],47,-5,4.6,8.5],coupe:[[0,.5,-1.9],46,0,4.9,8.4],quatre:[[0,.3,-1.5],54,0,4.9,9.6],
   nbase:[[0,.2,-.95],58,0,4.9,9.1],nmise:[[0,.3,-1.45],53,0,4.9,9],ntoi:[[0,.2,-.7],59,0,4.7,8.7],nlui:[[0,.2,-.85],57,0,4.3,8.4],home:[[0,2,-3.9],19,0,4.8,5.5]};
 // Hauteur prise en bas par les boutons et les messages: la table se cadre au-dessus.
-let botTo=200;const under=()=>{if(mo==='home'){const h=$('home').querySelector('h1').getBoundingClientRect(),n=$('home').querySelector('nav').getBoundingClientRect();if(h.top<H*.25){top=h.bottom-20;return H-n.top+10}return H-h.top}if(mo==='net'){const t=(H<480?[$('n-foot')]:[$('n-foot'),$('n-mid'),$('n-say')]).map(e=>e?.getBoundingClientRect()).filter(r=>r&&r.height>4).map(r=>r.top);return Math.min(H*.62,Math.max(H<480?60:90,H-Math.min(H,...t)+(H<480?4:20)))}const f=$('foot').getBoundingClientRect(),m=$('mid').getBoundingClientRect();return Math.min(H*.62,Math.max(90,H-Math.min(f.top,m.height>4?m.top:H))+(H<480?8:48))};
+let botTo=200;const under=()=>{if(mo==='home'&&!$('net').hidden){top=20;return H-document.querySelector('.lb').getBoundingClientRect().top-10}if(mo==='home'){top=60;const h=$('home').querySelector('h1').getBoundingClientRect(),n=$('home').querySelector('nav').getBoundingClientRect();if(h.top<H*.25){top=h.bottom-20;return H-n.top+10}return H-h.top}if(mo==='net'){const t=(H<480?[$('n-foot')]:[$('n-foot'),$('n-mid'),$('n-say')]).map(e=>e?.getBoundingClientRect()).filter(r=>r&&r.height>4).map(r=>r.top);return Math.min(H*.62,Math.max(H<480?60:90,H-Math.min(H,...t)+(H<480?4:20)))}const f=$('foot').getBoundingClientRect(),m=$('mid').getBoundingClientRect();return Math.min(H*.62,Math.max(90,H-Math.min(f.top,m.height>4?m.top:H))+(H<480?26:48))};
 let shot='base',over='',sus=false,st=null,cur=null,W=1,H=1,top=60,bot=200,quake=0,gx=0,gy=0,px=0,py=0,ox=0,oy=0;const T3=new THREE.Vector3();
 const aim=()=>{ // le plan dépend de l'état de la partie
   if(mo==='home')return'home';if(mo==='net')return netAim();if(!cfg.cam)return'base';if(over)return over;const p=st?.ph;if(st?.hands.length>2&&!sus)return'quatre';return p==='bet'?'mise':p==='cut'?'coupe':p==='dealer'?sus?'sus':'deal':p==='done'?'base':'toi'};
@@ -103,7 +103,7 @@ const ray=new THREE.Raycaster();let drag=null;
 for(const m of[MAIN,NM])m.addEventListener('pointerdown',e=>{if(!live_()||e.target.closest('button,input')||!canTurn(e))return;drag={x:e.clientX,y:e.clientY,ox,oy,m:0}});
 addEventListener('pointermove',e=>{if(!drag){if(e.pointerType==='mouse'){gx=.5-e.clientX/W;gy=(e.clientY/H-.5)*.6}return}const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.m=Math.max(drag.m,Math.hypot(dx,dy));if(drag.m>8){ox=Math.max(-3,Math.min(3,drag.ox-dx/W*4));oy=Math.max(-2.6,Math.min(3,drag.oy+dy/H*6))}});
 const up=e=>{if(!drag)return;const d=drag;drag=null;if(d.m<9&&e.type==='pointerup'){ray.setFromCamera(new THREE.Vector2(e.clientX/W*2-1,1-e.clientY/H*2),cam);const h=ray.intersectObjects(chips.map(c=>c.m))[0];if(h&&st?.ph!=='play'&&mo!=='home')knock(h.point)}};addEventListener('pointerup',up);addEventListener('pointercancel',up);
-const resize=()=>{W=innerWidth;H=innerHeight;top=mo==='net'&&H<480?8:60;for(const[i,b]of walls.entries())b.setTranslation({x:(i?1:-1)*(mo==='net'&&H<480?5.6:3.4),y:2,z:0});const hi=cfg.q==='haute';gl.setPixelRatio(Math.min(devicePixelRatio,hi?2:1.25));table.m.getRenderTarget().setSize(hi?1536:16,hi?1536:16);gl.setSize(W,H,false);cam.aspect=W/H;botTo=under();bot=botTo;mr=host_().getBoundingClientRect();cam.setViewOffset(W,H,0,(bot-top)/2,W,H);cam.updateProjectionMatrix();table.u.refl.value=hi?1:0;gl.shadowMap.enabled=hi;sun.castShadow=hi;
+const resize=()=>{W=innerWidth;H=innerHeight;top=mo!=='home'&&H<480?8:60;for(const[i,b]of walls.entries())b.setTranslation({x:(i?1:-1)*(mo==='net'&&H<480?5.6:3.4),y:2,z:0});const hi=cfg.q==='haute';gl.setPixelRatio(Math.min(devicePixelRatio,hi?2:1.25));table.m.getRenderTarget().setSize(hi?1536:16,hi?1536:16);gl.setSize(W,H,false);cam.aspect=W/H;botTo=under();bot=botTo;mr=host_().getBoundingClientRect();cam.setViewOffset(W,H,0,(bot-top)/2,W,H);cam.updateProjectionMatrix();table.u.refl.value=hi?1:0;gl.shadowMap.enabled=hi;sun.castShadow=hi;
   if(hi)table.m.onBeforeRender=table.obr;else table.m.onBeforeRender=()=>{}};table.obr=table.m.onBeforeRender;
 
 
@@ -114,7 +114,7 @@ const dimming=dt=>{if(Math.abs(dimK-dimTo)<.002)return;dimK=lerp(dimK,dimTo,1-Ma
 /* ---- la table suit la partie ---- */
 let ready=false,fail=false,running=false;const ents=new Map(),leaving=new Set(),piles=new Map();let payId=0,insState='';
 // Trois écrans en 3D: le menu, la table du solo et la table en ligne. Un seul à la fois.
-const on=()=>ready&&!fail&&BJ.S?.view!=='2d',mode=()=>!$('home').hidden?'home':$('net').hidden?'solo':$('game').hidden?'':'net',live_=m=>on()&&(m?mode()===m:!!mode()),host_=()=>mo==='net'?NM:MAIN;
+const on=()=>ready&&!fail&&BJ.S?.view!=='2d',mode=()=>!$('home').hidden?'home':$('net').hidden?'solo':$('game').hidden?'home':'net',live_=m=>on()&&(m?mode()===m:!!mode()),host_=()=>mo==='net'?NM:MAIN;
 let mo='',net=null;const STS={home:{ph:'home',d:[],hands:[]}};
 const canTurn=e=>st?.ph!=='play'||mo==='net'&&st.cur?.p!==st.me||!BJ.S.gest||e.clientY<H*.42;
 const V3=new THREE.Vector3();
@@ -257,7 +257,7 @@ const frame=ms=>{const real=Math.min(.4,(ms-last)/1000||.016),dt=Math.min(.05,re
   if(deck)deck.visible=mo!=='home';if(marker)marker.visible=mo!=='home';extra(dt);camera(dt);gl.render(scene,cam);pins()};let last3=0;
 // Menu ouvert ou écran caché: on ne dessine plus rien, mais les animations en cours se terminent.
 const bare=()=>{payId++;for(const c of ents.values()){c.gone=true;drop(c)}ents.clear();for(const c of[...leaving])drop(c);for(const c of[...chips])kill(c);piles.clear();insS={};insState='';over='';sus=false;dimTo=1};
-const check=()=>{const m=on()?mode():'',v=!!m&&!document.hidden;if(m!==mo){bare();mo=m;st=STS[m]||null;if(m){resize();poster(m==='home');if(m==='solo'&&st)sync({...st,dealt:false});if(m==='net'&&st)netSync({...st,dealing:false})}else poster(false);seats()}
+let sub='';const check=()=>{const m=on()?mode():'',u=m+$('net').hidden;if(u!==sub){sub=u;resizeSoon()}v=!!m&&!document.hidden;if(m!==mo){bare();mo=m;st=STS[m]||null;if(m){resize();poster(m==='home');if(m==='solo'&&st)sync({...st,dealt:false});if(m==='net'&&st)netSync({...st,dealing:false})}else poster(false);seats()}
   if(v!==running){running=v;if(v){resize();last=performance.now();cur=null}gl.setAnimationLoop(v?frame:null);if(!v)for(const c of[...leaving])drop(c)}};
 setInterval(()=>{check();if(!running&&jobs.size)step(.12)},100);
 let rz=0;const resizeSoon=()=>{if(!rz)rz=requestAnimationFrame(()=>{rz=0;botTo=under()})};

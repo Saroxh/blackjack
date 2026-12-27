@@ -16,7 +16,7 @@ if(!available)$('netBtn').hidden=true;
 const lobby=()=>{BJ.leaveHome();$('net').hidden=false;$('n-name').value||=store('bj-name')||'';say('')};
 $('netBtn').onclick=lobby;
 $('n-back').onclick=()=>{stop();BJ.home()};
-$('lobby').addEventListener('click',e=>{const m=e.target.dataset?.mode;if(m===undefined)return;mode=+m;document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.mode===mode))});
+$('lobby').addEventListener('click',e=>{const m=e.target.dataset?.mode;if(m===undefined)return;mode=+m;document.querySelectorAll('#lobby [data-mode]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.mode===mode))});
 $('n-create').onclick=()=>{begin();host()};
 const goJoin=()=>{const c=$('n-code').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==5)return say('Le code a 5 caractères.');begin();code=c;join(20000,why=>stop(why))};
 $('n-join').onclick=goJoin;$('n-code').onkeydown=e=>{if(e.key==='Enter')goJoin()};
@@ -184,7 +184,7 @@ function render(){
     p.hands.length?`<div class="hs">${p.hands.map((h,j)=>hand(h,i,j)).join('')}</div>`:`<div class="tag">${T(!p.on?'Déconnecté':tour&&p.bank<5?'Éliminé':v.ph==='bet'?p.ready?'Prêt, '+B.fmt(p.bet):'Mise…':'Attend')}</div>`}</div>`).join('')||`<div class="seat alone" style="max-width:320px;align-content:center;min-height:72px"><strong>${T('Personne d\'autre pour l\'instant')}</strong><span>${T('Touche Inviter pour partager la table')}</span></div>`;
   $('n-me').className='hand'+(me.hands.length>1?' many':'');
   $('n-me').innerHTML=(me.hands.length?`<div class="hs">${me.hands.map((h,j)=>hand(h,v.me,j,1)).join('')}</div>`:v.ph==='bet'&&!out?`<button id="spot" style="width:118px;height:118px" data-n="undo" aria-label="${T(`Mise ${bet}, toucher pour retirer un jeton`)}"><div id="pile">${B.pile(bet)}</div><span>${bet?B.fmt(bet):T('Mise')}</span></button>`:'')+
-    `<div id="n-say">${bub(v.me)||`<span>${esc(me.name)}: <b id="n-bank">${B.fmt(me.bank-(v.ph==='bet'?bet:0))}</b></span>`}${alone?'':btn('react','Réagir','')}</div>`;
+    `<div id="n-say">${bub(v.me)||`<span>${esc(me.name)}: <b id="n-bank">${B.fmt(me.bank-(v.ph==='bet'?bet:0))}</b></span>`}${alone?'':`<button class="ib" data-n="react" aria-label="${T('Réagir')}">${ic('smile')}</button>`}</div>`;
   $('n-msg').textContent=T(v.shuf?'Le croupier mélange':v.ph==='bet'?out?'Tu es éliminé':me.ready?'En attente des autres':tour?`Manche ${tour.r+1} sur ${tour.n}: ta mise`:'Place ta mise':v.ph==='ins'?me.asked?'Les autres décident':'Une assurance?':
     v.ph==='play'?my?me.hands.length>1?`À toi, main ${v.cur.h+1} sur ${me.hands.length}`:'À toi de jouer':T('Au tour de {0}',v.ps[v.cur.p].name):
     v.ph==='dealer'?'Le croupier joue':!me.hands.length?'Manche terminée':me.net>0?'Gagné! +'+B.fmt(me.net):me.net<0?'Perdu, −'+B.fmt(-me.net):'Égalité, mise rendue');

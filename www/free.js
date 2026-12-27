@@ -16,7 +16,7 @@ const pt=(a,r)=>`${100+r*Math.sin(a)} ${100-r*Math.cos(a)}`,seg=Math.PI*2/WHEEL.
 $('f-wheel').innerHTML=`<svg viewBox="0 0 200 212" aria-hidden="true"><g transform="translate(0 12)"><circle cx="100" cy="100" r="99" fill="#c98a16"/><circle cx="100" cy="100" r="95" fill="#f0b93a"/><g id="f-rot" style="transform-box:view-box;transform-origin:100px 100px">${WHEEL.map((v,i)=>`<path d="M100 100L${pt(i*seg-seg/2,90)}A90 90 0 0 1 ${pt(i*seg+seg/2,90)}z" fill="${COL[i]}"/><text x="100" y="32" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="19" fill="${i===3||i===7?'#2e0510':'#fff'}" transform="rotate(${i*45} 100 100)">${v}</text>`).join('')}</g><circle cx="100" cy="100" r="19" fill="#c98a16"/><circle cx="100" cy="100" r="15" fill="#f0b93a"/></g><path d="M86 0h28l-14 28z" fill="#fff" stroke="#2e0510" stroke-width="2" stroke-linejoin="round"/></svg>`;
 function draw(){
   const f=F(),done=f.last===today(),k=done?(f.n-1)%7:f.n%7,p=pig(),w=spinIn(),b=(id,t,on)=>{$(id).textContent=T(t);$(id).disabled=!on||busy};
-  $('f-bank').textContent=`${fmt(BJ.S.bank)} ${T('jetons')}`;
+  $('f-bank').innerHTML=ic('chip')+fmt(BJ.S.bank);
   b('f-spin',w?dur(w):'Tourner la roue',!w);
   $('f-days').innerHTML=DAILY.map((v,i)=>`<li class="${i===k&&!done?'now':i<k||i===k&&done?'got':''}"><small>${T('Jour '+(i+1))}</small><b>${fmt(v)}</b></li>`).join('');
   b('f-day',done?'Reviens demain':'Prendre le bonus',!done);

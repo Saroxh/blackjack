@@ -29,7 +29,7 @@ header button{background:#ffffff1a;padding:0 12px;min-height:44px;font-size:14px
 </style>
 <i class="beam"></i><i class="beam b"></i><div id="grain" aria-hidden="true"></div>
 <header><h1>Blackjack</h1><div class="bk" aria-label="Jetons restants"><i></i><span id="bank"></span></div>
-<button id="menuBtn">Menu</button></header>
+<button class="ib" id="menuBtn" aria-label="Menu"><i class="ic" data-i="menu"></i></button></header>
 
 <style>
 main{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:0 10px 10px;background:var(--felts);border-radius:22px 22px 0 0;overflow-x:clip}
@@ -291,64 +291,51 @@ body.lite #grain,body.lite .beam,body.lite .scene::after,body.lite .live::after{
 .v3d #home{background:none!important}.v3d #home::after,.v3d #home .scene::before,.v3d #home .scene::after{display:none!important}.v3d #home .scene{background:none!important}.v3d #home .scene>.live,.v3d #home .scene>.dealer,.v3d #home #h-cards{visibility:hidden}.v3d #home::before{display:block!important;content:'';position:fixed;inset:auto 0 0;height:62%;z-index:-1;opacity:1;transform:none;background:linear-gradient(#0d081200,#0d0812a0 40%,#0d0812e8)!important;pointer-events:none}
 .v3d>header button,.v3d #net header button,.v3d #home .bar button:not([aria-pressed=true]){background-color:#0d0812a6}.v3d header h1{text-shadow:0 1px 5px #000}
 @keyframes appear{from{opacity:0}}.v3d.glide>main,.v3d.glide>header,.v3d.glide>footer,.v3d.glide #home>*{animation:appear .7s .1s both}
-</style>
+</style><link rel="stylesheet" href="ui.css">
 <svg id="sheens" width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="sh-gold" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="120" y2="60" spreadMethod="repeat"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fffbe6" stop-opacity=".75"/><stop offset=".58" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="sh-holo" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="120" y2="60" spreadMethod="repeat"><stop offset="0" stop-color="#ff5fa8" stop-opacity=".34"/><stop offset=".2" stop-color="#ffd23f" stop-opacity=".3"/><stop offset=".4" stop-color="#4bf0b0" stop-opacity=".32"/><stop offset=".52" stop-color="#fff" stop-opacity=".62"/><stop offset=".64" stop-color="#38c8ff" stop-opacity=".34"/><stop offset=".82" stop-color="#a06bff" stop-opacity=".36"/><stop offset="1" stop-color="#ff5fa8" stop-opacity=".34"/></linearGradient></defs></svg>
-<div id="home"><div class="bar"><div id="lang"><button id="setBtn">Réglages</button><button id="rulesBtn">Règles</button></div><div id="lg" data-raw><button data-lang="fr">FR</button><button data-lang="en">EN</button></div></div>
+<div id="home"><div class="bar"><button id="h-wallet" aria-label="Mes jetons et mes étoiles" data-raw></button><div><button class="ib" id="rulesBtn" aria-label="Règles"><i class="ic" data-i="help"></i></button><button class="ib" id="setBtn" aria-label="Réglages"><i class="ic" data-i="gear"></i></button></div></div>
 <h1 data-raw>Blackjack</h1><p id="h-sub">Ce soir, toute la nuit</p><div class="scene" id="h-scene"></div><div id="h-cards"></div>
-<nav><button class="big" id="h-solo"><span>Jouer seul</span><small id="h-bank" data-raw></small></button><button class="big" id="netBtn"><span>Jouer en ligne</span><small>Jusqu'à 5 joueurs</small></button>
-<button id="freeBtn">Jetons gratuits</button><button id="arcBtn">Salle de jeux</button><button id="shopBtn">Boutique</button><button id="goalsBtn">Défis</button><button id="countBtn">Compter les cartes</button><button id="statsBtn">Statistiques</button></nav></div>
+<nav><div class="two"><button class="big" id="h-solo"><span>Jouer seul</span><small id="h-bank" data-raw></small></button><button class="big" id="netBtn"><span>Jouer en ligne</span><small>Jusqu'à 5 joueurs</small></button></div>
+<div class="dock"><button id="shopBtn"><i class="ic" data-i="shop"></i><span>Boutique</span></button><button id="arcBtn"><i class="ic" data-i="arcade"></i><span>Salle de jeux</span></button><button id="freeBtn"><i class="ic" data-i="gift"></i><span>Bonus</span><b class="nb" id="b-free" data-raw></b></button><button id="goalsBtn"><i class="ic" data-i="trophy"></i><span>Défis</span><b class="nb" id="b-goals" data-raw></b></button></div>
+<div class="dock2"><button id="countBtn"><i class="ic" data-i="cards"></i><span>Compter les cartes</span></button><button id="statsBtn"><i class="ic" data-i="stats"></i><span>Statistiques</span></button></div></nav></div>
 
 <div id="net" hidden><i class="beam"></i><i class="beam b"></i>
-<div id="lobby"><h2>Jouer en ligne</h2><p>Jusqu'à 5 joueurs à la même table contre le croupier. Chacun reçoit 1 000 jetons.</p>
+<div id="lobby"><div class="lb"><div class="top"><button class="ib" id="n-back" aria-label="Retour au menu"><i class="ic" data-i="back"></i></button><h2>Jouer en ligne</h2></div>
 <label>Ton nom<input id="n-name" maxlength="14" autocomplete="off" enterkeyhint="done"></label>
-<div class="g"><button class="a" data-mode="0" aria-pressed="true">Partie libre</button><button class="a" data-mode="10" aria-pressed="false">Tournoi, 10 manches</button></div>
-<button class="p" id="n-create">Créer une table</button><hr>
-<label>Code reçu d'un ami<input id="n-code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"></label>
-<div class="g"><button class="a" id="n-scan">Scanner un code</button><button class="a" id="n-join">Rejoindre</button></div>
-<div class="err" id="n-err" role="status"></div><button class="a" id="n-back">Retour au menu</button></div>
-<div id="game" hidden><header><h1 id="n-title"></h1><button id="n-invite">Inviter</button><button id="n-quit">Quitter</button></header>
+<div class="seg"><button data-mode="0" aria-pressed="true">Partie libre</button><button data-mode="10" aria-pressed="false">Tournoi, 10 manches</button></div>
+<button class="p" id="n-create">Créer une table</button><div class="or"><span>ou rejoins un ami</span></div>
+<div class="join"><input id="n-code" aria-label="Code reçu d'un ami" placeholder="CODE" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"><button class="a ib" id="n-scan" aria-label="Scanner un code"><i class="ic" data-i="scan"></i></button><button class="a" id="n-join">Rejoindre</button></div>
+<div class="err" id="n-err" role="status"></div></div></div>
+<div id="game" hidden><header><h1 id="n-title"></h1><button id="n-invite"><i class="ic" data-i="plus"></i><span>Inviter</span></button><button class="ib" id="n-quit" aria-label="Quitter"><i class="ic" data-i="x"></i></button></header>
 <main><div id="n-rit" hidden></div><div id="n-top"><div class="scene" id="n-scene"></div><div id="n-mid"><p id="n-msg" role="status"></p><span id="n-time"></span></div></div><section class="hand" id="n-dealer" aria-label="Main du croupier"></section>
 <section id="n-seats" aria-label="Autres joueurs"></section><section class="hand" id="n-me" aria-label="Ta main"></section></main>
 <footer id="n-foot"></footer></div></div>
 
-<dialog id="n-dlg"><h2>Inviter des amis</h2><div id="n-qr"></div><p id="n-big"></p><p>Dans l'app: Jouer en ligne, puis Scanner un code. Le code tapé à la main marche aussi.</p><div class="g"><button id="n-copy">Copier le code</button><button class="x" data-x>Fermer</button></div></dialog>
-<dialog id="n-cdlg"><h2>Scanner un code</h2><video id="n-cam" playsinline muted></video><p id="n-cmsg" role="status"></p><button class="x full" data-x style="text-align:center">Fermer</button></dialog>
-<dialog id="n-rdlg"><h2>Réagir</h2><div id="n-pick"></div></dialog>
+<dialog id="n-dlg"><div class="dh"><h2>Inviter des amis</h2><button class="ib" data-x aria-label="Fermer"><i class="ic" data-i="x"></i></button></div><div class="db"><div id="n-qr"></div><p id="n-big"></p><p>Dans l'app: Jouer en ligne, puis Scanner un code. Le code tapé à la main marche aussi.</p><button class="x full" id="n-copy" style="text-align:center">Copier le code</button></div></dialog>
+<dialog id="n-cdlg"><div class="dh"><h2>Scanner un code</h2><button class="ib" data-x aria-label="Fermer"><i class="ic" data-i="x"></i></button></div><div class="db"><video id="n-cam" playsinline muted></video><p id="n-cmsg" role="status"></p></div></dialog>
+<dialog id="n-rdlg"><div class="dh"><h2>Réagir</h2><button class="ib" data-x aria-label="Fermer"><i class="ic" data-i="x"></i></button></div><div class="db"><div id="n-pick"></div></div></dialog>
 
-<dialog id="stats"><h2>Tes statistiques</h2><dl id="dl"></dl><div class="g"><button id="reset">Tout remettre à zéro</button><button class="x" data-x>Fermer</button></div></dialog>
-<dialog id="rules"><h2>Règles de la table</h2><ul>
-<li>Approche-toi de 21 plus que le croupier, sans dépasser. Les figures valent 10, l'as vaut 1 ou 11.</li>
-<li>Le croupier tire jusqu'à 16. La limite et ses règles dépendent de la table, et sont indiquées avant de t'asseoir. En ligne, il reste sur tous les 17.</li>
-<li>Un as et une carte de 10 dès la donne: blackjack, payé 3 pour 2.</li>
-<li>Doubler: ta mise double et tu reçois une seule carte.</li>
-<li>Séparer: deux cartes de même valeur deviennent deux mains, jusqu'à quatre. Des as séparés reçoivent une seule carte chacun.</li>
-<li>Assurance: si le croupier montre un as, une demi-mise payée 2 pour 1 s'il a un blackjack.</li>
-<li>Le croupier mélange quand il reste environ le quart du sabot. Tu coupes, puis il écarte la première carte.</li>
-<li>Conseil indique le coup de la stratégie de base. L'entraîneur, dans les réglages, juge chacun de tes coups.</li><li>Les jetons sont fictifs.</li></ul>
-<p>Clavier: T tirer, R rester, D doubler, S séparer, C conseil, Entrée distribuer.</p>
-<button class="x full" data-x style="text-align:center">Fermer</button></dialog>
-<dialog id="settings"><h2>Réglages</h2><button class="tog" data-cyc="theme">Style du jeu</button><button class="tog" data-cyc="view">Table</button><button class="tog" data-cyc="cam">Caméra 3D</button><button class="tog" data-cyc="mus">Musique</button>
-<button class="tog" data-set="coach">Entraîneur de stratégie</button><button class="tog" id="volBtn">Volume des sons</button><button class="tog" data-set="voice">Voix du croupier</button><button class="tog" data-set="amb">Ambiance de casino</button><button class="tog" data-set="vib">Vibrations</button><button class="tog" data-set="gest">Gestes sur le tapis</button><button class="tog" data-set="persp">Table en perspective</button><button class="tog" data-cyc="fx">Animations</button><button class="tog" data-cyc="fast">Vitesse du jeu</button><button class="full" id="xferBtn">Transférer ma sauvegarde</button>
-<p style="font-size:14px;margin:8px 0 4px">Gestes: touche le tapis pour tirer, glisse de côté pour rester.</p><p id="ver" style="font-size:14px;margin:0 0 4px"></p><p style="font-size:13px;margin:0 0 12px" data-raw>ElevenLabs · Piper · UPMC Pierre &amp; Jessica (CC BY-SA 4.0), Joe, LJSpeech · Kenney (CC0)</p><button class="x full" data-x style="text-align:center">Fermer</button></dialog>
-<dialog id="goals"><h2>Défis du jour</h2><p id="stars"></p><div id="goalList" style="margin-bottom:16px"></div><button class="x full" data-x style="text-align:center">Fermer</button></dialog>
+<dialog id="stats"><div class="dh"><h2>Tes statistiques</h2><button class="ib" data-x aria-label="Fermer"><i class="ic" data-i="x"></i></button></div><div class="db"><dl id="dl"></dl><button id="reset">Tout remettre à zéro</button></div></dialog>
+<dialog id="rules"><div class="dh"><h2>Règles</h2><button class="ib" data-x aria-label="Fermer"><i class="ic" data-i="x"></i></button></div><div class="db"><ul><li><b>Le but</b><span>Approche-toi de 21 plus que le croupier, sans dépasser. Les figures valent 10, l'as vaut 1 ou 11.</span></li><li><b>Blackjack</b><span>Un as et une carte de 10 dès la donne: blackjack, payé 3 pour 2.</span></li><li><b>Doubler</b><span>Ta mise double et tu reçois une seule carte.</span></li><li><b>Séparer</b><span>Deux cartes de même valeur deviennent deux mains, jusqu'à quatre. Des as séparés reçoivent une seule carte chacun.</span></li><li><b>Assurance</b><span>Si le croupier montre un as, une demi-mise payée 2 pour 1 s'il a un blackjack.</span></li><li><b>Le croupier</b><span>Le croupier tire jusqu'à 16. La limite et ses règles dépendent de la table, et sont indiquées avant de t'asseoir. En ligne, il reste sur tous les 17.</span></li><li><b>Le mélange</b><span>Le croupier mélange quand il reste environ le quart du sabot. Tu coupes, puis il écarte la première carte.</span></li><li><b>Conseil</b><span>Conseil indique le coup de la stratégie de base. L'entraîneur, dans les réglages, juge chacun de tes coups.</span></li><li><b>Les jetons</b><span>Les jetons sont fictifs.</span></li></ul><p class="fine">Clavier: T tirer, R rester, D doubler, S séparer, C conseil, Entrée distribuer.</p></div></dialog>
+<dialog id="settings"><div class="dh"><h2>Réglages</h2><button class="ib" data-x aria-label="Fermer"><i class="ic" data-i="x"></i></button></div><div class="db"><h3>Apparence</h3><div class="set"><div class="opt" id="o-theme"><span>Style du jeu</span><div class="seg" data-seg="theme" data-raw></div></div><div class="opt" id="o-view"><span>Table</span><div class="seg" data-seg="view" data-raw></div></div><div class="opt" id="o-cam"><span>Caméra 3D</span><div class="seg" data-seg="cam" data-raw></div></div><div class="opt" id="o-fx"><span>Animations</span><div class="seg" data-seg="fx" data-raw></div></div><button class="tog" data-set="persp">Table en perspective</button></div><h3>Son</h3><div class="set"><div class="opt" id="o-mus"><span>Musique</span><div class="seg" data-seg="mus" data-raw></div></div><div class="opt" id="o-vol"><span>Volume des sons</span><div class="seg" data-seg="vol" data-raw></div></div><button class="tog" data-set="voice">Voix du croupier</button><button class="tog" data-set="amb">Ambiance de casino</button></div><h3>Jeu</h3><div class="set"><div class="opt" id="o-fast"><span>Vitesse du jeu</span><div class="seg" data-seg="fast" data-raw></div></div><button class="tog" data-set="coach">Entraîneur de stratégie</button><button class="tog" data-set="gest">Gestes sur le tapis</button><button class="tog" data-set="vib">Vibrations</button></div><p class="fine">Gestes: touche le tapis pour tirer, glisse de côté pour rester.</p><h3>Langue</h3><div class="seg" id="lg" data-raw><button data-lang="fr">Français</button><button data-lang="en">English</button></div><h3>Sauvegarde</h3><button class="full" id="xferBtn" style="text-align:center">Transférer ma sauvegarde</button><p id="ver" class="fine"></p><p class="fine" data-raw>ElevenLabs · Piper · UPMC Pierre &amp; Jessica (CC BY-SA 4.0), Joe, LJSpeech · Kenney (CC0)</p></div></dialog>
+<dialog id="goals"><div class="dh"><h2>Défis du jour</h2><p class="pill" id="g-bank" data-raw></p><button class="ib" data-x aria-label="Fermer"><i class="ic" data-i="x"></i></button></div><div class="db"><p id="stars"></p><div id="goalList" style="margin-bottom:16px"></div></div></dialog>
 <style>
-#free h3{margin-bottom:4px}#free section p{font-size:15px;margin:0 0 10px}#free button{min-height:50px}#f-bank{font-weight:800;font-size:20px;margin:0 0 2px!important}
+#free h3{margin-bottom:4px}#free section p{font-size:15px;margin:0 0 10px}#free button{min-height:50px}
 #f-msg{position:sticky;top:0;z-index:2;text-align:center;font:400 24px/1.2 var(--fd);color:var(--acc);min-height:30px;margin:0;background:var(--dlg)}
 #f-wheel svg{display:block;width:min(74%,250px);margin:0 auto 12px}
 #f-days{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:0!important;margin:0 0 10px!important}#f-days li{background:rgb(var(--tint)/.07);border-radius:10px;padding:8px 2px;text-align:center;margin:0;display:grid;font-size:16px}#f-days li:last-child{grid-column:span 2}#f-days small{font-size:13px}#f-days .now{background:var(--hot)}#f-days .got{opacity:.45;text-decoration:line-through}
 .jar{height:34px;border-radius:12px;background:rgb(var(--tint)/.1);overflow:hidden;position:relative;margin-bottom:10px}.jar i{display:block;height:100%;background:var(--hot)}.jar b{position:absolute;inset:0;display:grid;place-items:center}
 </style>
-<dialog id="free"><h2>Jetons gratuits</h2><p id="f-bank" data-raw></p><p>Pour le solo seulement. Rien à acheter, jamais.</p><p id="f-msg" role="status"></p>
-<section><h3>Roue gratuite</h3><p>Un tour toutes les 4 heures.</p><div id="f-wheel" data-raw></div><button class="x full" id="f-spin" data-raw style="text-align:center"></button></section>
-<section><h3>Bonus du jour</h3><ul id="f-days"></ul><button class="x full" id="f-day" data-raw style="text-align:center"></button></section>
-<section><h3>Tirelire</h3><p>Elle se remplit de 100 jetons par heure, même app fermée.</p><div class="jar"><i id="f-fill"></i><b id="f-pig" data-raw></b></div><button class="x full" id="f-take" data-raw style="text-align:center"></button></section>
-<section><h3>Échanger des étoiles</h3><p id="f-star" data-raw></p><button class="x full" id="f-swap" data-raw style="text-align:center"></button></section>
-<button class="full" data-x style="text-align:center;margin-top:6px">Fermer</button></dialog>
-<dialog id="tables"><h2>Choisis ta table</h2><p id="t-bank" data-raw></p><div class="tbl" id="t-list" data-raw></div><button class="full" data-x style="text-align:center;margin-top:12px">Fermer</button></dialog>
-<dialog id="transfer"><h2>Transférer ma sauvegarde</h2><p id="x-msg" role="status" data-raw style="font-weight:700;min-height:1.4em"></p><div id="x-body" data-raw></div><button class="full" data-x style="text-align:center;margin-top:12px">Fermer</button></dialog>
-<dialog id="shop"><h2>Boutique</h2><p id="s-bank" data-raw></p><div id="s-tabs" data-raw></div><p id="shopMsg" role="status" style="margin:10px 0 8px;font-weight:700;min-height:1.4em"></p><div class="shop" id="s-list"></div><button class="x full" data-x style="text-align:center;margin-top:16px">Fermer</button></dialog>
+<dialog id="free"><div class="dh"><h2>Bonus</h2><p class="pill" id="f-bank" data-raw></p><button class="ib" data-x aria-label="Fermer"><i class="ic" data-i="x"></i></button></div><div class="db"><p>Pour le solo seulement. Rien à acheter, jamais.</p><p id="f-msg" role="status"></p>
+<section class="card"><h3>Bonus du jour</h3><ul id="f-days"></ul><button class="x full" id="f-day" data-raw style="text-align:center"></button></section>
+<section class="card"><h3>Tirelire</h3><p>Elle se remplit de 100 jetons par heure, même app fermée.</p><div class="jar"><i id="f-fill"></i><b id="f-pig" data-raw></b></div><button class="x full" id="f-take" data-raw style="text-align:center"></button></section>
+<section class="card"><h3>Roue gratuite</h3><p>Un tour toutes les 4 heures.</p><div id="f-wheel" data-raw></div><button class="x full" id="f-spin" data-raw style="text-align:center"></button></section>
+<section class="card"><h3>Échanger des étoiles</h3><p id="f-star" data-raw></p><button class="x full" id="f-swap" data-raw style="text-align:center"></button></section></div></dialog>
+<dialog id="tables"><div class="dh"><h2>Choisis ta table</h2><p class="pill" id="t-bank" data-raw></p><button class="ib" data-x aria-label="Fermer"><i class="ic" data-i="x"></i></button></div><div class="db"><div class="tbl" id="t-list" data-raw></div></div></dialog>
+<dialog id="transfer"><div class="dh"><h2>Transférer ma sauvegarde</h2><button class="ib" data-x aria-label="Fermer"><i class="ic" data-i="x"></i></button></div><div class="db"><p id="x-msg" role="status" data-raw style="font-weight:700;min-height:1.4em"></p><div id="x-body" data-raw></div></div></dialog>
+<dialog id="shop"><div class="dh"><h2>Boutique</h2><p class="pill" id="s-bank" data-raw></p><button class="ib" data-x aria-label="Fermer"><i class="ic" data-i="x"></i></button></div><div class="db"><div id="s-tabs" data-raw></div><p id="shopMsg" role="status" style="margin:10px 0 8px;font-weight:700;min-height:1.4em"></p><div class="shop" id="s-list"></div></div></dialog>
 <style>
-#arcade p{font-size:15px}#a-bank{font-weight:800;font-size:20px!important;margin:0 0 10px!important}#a-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:14px}#a-tabs button{padding:0 4px;font-size:14px;min-height:46px}
+#arcade p{font-size:15px}#a-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:14px}#a-tabs button{padding:0 4px;font-size:14px;min-height:46px}
 #a-out{text-align:center;font:400 23px/1.2 var(--fd);color:var(--acc);min-height:30px;margin:10px 0!important}
 .slot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:linear-gradient(#c4162f,#7d0f20);padding:14px;border-radius:18px;box-shadow:inset 0 0 0 4px #f0b93a}
 .reel{height:104px;overflow:hidden;border-radius:10px;background:linear-gradient(#d9d2c8,#fff 30% 70%,#d9d2c8)}.reel div{display:flex;flex-direction:column}.reel svg{height:104px;padding:18px 0;flex:none}.slot.win .reel{box-shadow:0 0 0 4px #ffd23f}
@@ -357,10 +344,11 @@ body.lite #grain,body.lite .beam,body.lite .scene::after,body.lite .live::after{
 .hl{display:grid;place-items:center;gap:6px;background:var(--felt);border-radius:16px;padding:14px;color:#fff5ec}.hl svg{height:176px;width:auto}
 .bets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}.bets button{padding:0;min-height:46px}#arcade .p{background:var(--acc);color:var(--onacc)}
 </style>
-<dialog id="arcade"><h2>Salle de jeux</h2><p id="a-bank" data-raw></p><div id="a-tabs" data-raw></div><div id="a-body" data-raw></div><button class="full" data-x style="text-align:center;margin-top:14px">Fermer</button></dialog>
-<dialog id="count"><h2>Compter les cartes</h2><div id="cbody" data-raw></div></dialog>
+<dialog id="arcade"><div class="dh"><h2>Salle de jeux</h2><p class="pill" id="a-bank" data-raw></p><button class="ib" data-x aria-label="Fermer"><i class="ic" data-i="x"></i></button></div><div class="db"><div id="a-tabs" data-raw></div><div id="a-body" data-raw></div></div></dialog>
+<dialog id="count"><div class="dh"><h2>Compter les cartes</h2><button class="ib" data-x aria-label="Fermer"><i class="ic" data-i="x"></i></button></div><div class="db"><div id="cbody" data-raw></div></div></dialog>
 <output id="toast" popover="manual"></output>
 
+<script src="ui.js"></script>
 <script src="i18n.js"></script>
 <script src="lib/capacitor.js"></script>
 <script src="logic.js"></script>
@@ -533,8 +521,8 @@ $('foot').onclick=$('hands').onclick=e=>{const t=e.target.closest('button');if(!
   if(e.detail===0)document.getElementById(t.id)?.focus()};
 addEventListener('keydown',e=>{if(document.querySelector('dialog[open],#net:not([hidden]),#home:not([hidden])')||e.ctrlKey||e.metaKey||e.repeat)return;const k={t:'hit',r:'stand',d:'double',s:'split',c:'hint'}[e.key.toLowerCase()];
   if(k)play(k);else if(e.key==='Enter'&&!e.target.closest('button'))S.ph==='bet'?deal():S.ph==='done'&&($('again')||$('change')).click()});
-$('statsBtn').onclick=()=>{const s=S.st;$('dl').innerHTML=[['Manches jouées',s.n],['Gagnées',s.n?`${s.w} (${Math.round(s.w/s.n*100)}${LANG==='en'?'':' '}%)`:0],['Perdues',s.l],['Égalités',s.p],['Blackjacks',s.bj],['Record de jetons',fmt(s.top)],['Bons coups (entraîneur)',s.cn?T(`${Math.round((s.cok||0)/s.cn*100)} % sur ${s.cn}`):'—']].map(([x,y])=>`<dt>${T(x)}</dt><dd>${y}</dd>`).join('');$('stats').showModal()};
-$('reset').onclick=()=>{run++;calmDown();const{vol,vib,coach,stars,own,back,felt,card,dealer,table,chips,day,free,voice,amb,gest,persp,scratch,theme,outfit,mus,fx,fast,view,cam}=S;S={...fresh(),vol,vib,coach,stars,own,back,felt,card,dealer,table,chips,day,free,voice,amb,gest,persp,scratch,theme,outfit,mus,fx,fast,view,cam};note='';seen.clear();$('stats').close();render();BJ.homeInfo()};
+$('statsBtn').onclick=()=>{const s=S.st;$('dl').innerHTML=[['Manches jouées',s.n],['Gagnées',s.n?`${s.w} (${Math.round(s.w/s.n*100)}${LANG==='en'?'':' '}%)`:0],['Perdues',s.l],['Égalités',s.p],['Blackjacks',s.bj],['Record de jetons',fmt(s.top)],['Bons coups (entraîneur)',s.cn?T(`${Math.round((s.cok||0)/s.cn*100)} % sur ${s.cn}`):'—']].map(([x,y])=>`<div><dt>${T(x)}</dt><dd>${y}</dd></div>`).join('');{const r=$('reset');r.className='';r.textContent=T('Tout remettre à zéro')}$('stats').showModal()};
+$('reset').onclick=e=>{const r=e.currentTarget;if(!r.classList.contains('sure')){r.className='sure';r.textContent=T('Touche encore pour tout effacer');return}run++;calmDown();const{vol,vib,coach,stars,own,back,felt,card,dealer,table,chips,day,free,voice,amb,gest,persp,scratch,theme,outfit,mus,fx,fast,view,cam}=S;S={...fresh(),vol,vib,coach,stars,own,back,felt,card,dealer,table,chips,day,free,voice,amb,gest,persp,scratch,theme,outfit,mus,fx,fast,view,cam};note='';seen.clear();$('stats').close();render();BJ.homeInfo()};
 document.querySelectorAll('dialog').forEach(d=>d.onclick=e=>{if(e.target===d||e.target.closest('[data-x]'))d.close()});
 
 const start=()=>{let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}

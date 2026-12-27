@@ -23,9 +23,9 @@ BJ.round=({hands,d,net,online})=>{const w=hands.filter(h=>h.res==='win');
 
 /* accueil et réglages */
 const H=Croupier($('h-scene'),'c0');BJ.homeDealer=H;
-const sets=()=>{document.querySelectorAll('[data-set]').forEach(b=>{const on=!!BJ.S[b.dataset.set];b.setAttribute('aria-pressed',on);b.dataset.l=T(on?'Oui':'Non')});volL();cyc()};
-BJ.homeInfo=()=>{const S=BJ.S,d=day();$('h-bank').textContent=T(['play','ins','dealer'].includes(S.ph)?'Main en cours':BJ.fmt(S.bank)+' jetons');
-  $('goalsBtn').textContent=T(`Défis: ${d.c.filter(c=>c.n>=GOALS[c.k][0]).length} sur ${d.c.length}`);{const n=BJ.freeReady();$('freeBtn').textContent=T(n?`Jetons gratuits (${n})`:'Jetons gratuits');$('freeBtn').classList.toggle('ready',!!n)}document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===LANG))};
+const sets=()=>{document.querySelectorAll('[data-set]').forEach(b=>{const on=!!BJ.S[b.dataset.set];b.setAttribute('aria-pressed',on)});cyc()};
+BJ.homeInfo=()=>{const S=BJ.S,d=day();$('h-bank').textContent=T(['play','ins','dealer'].includes(S.ph)?'Main en cours':RULES[S.tbl].n);$('h-wallet').innerHTML=ic('chip')+BJ.fmt(S.bank)+ic('star')+S.stars;
+  $('b-goals').textContent=d.c.filter(c=>c.n>=GOALS[c.k][0]).length+'/'+d.c.length;{const n=BJ.freeReady();$('b-free').textContent=n||'';$('freeBtn').classList.toggle('ready',!!n)}document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===LANG))};
 let fan=0;
 BJ.home=()=>{SFX.preload();SFX.ambience(false);MUSIC.stop();MUSIC.reset();$('home').hidden=false;$('net').hidden=true;BJ.homeInfo();H.mood('joy',2600);H.say('Bienvenue!');setTimeout(H.wink,1500);H.look(0,.4);
   if(BJ.S.hello){delete BJ.S.hello;BJ.save();setTimeout(()=>BJ.toast('Nouveau style: la rave de yōkai! Le casino est dans les réglages.'),900)}
@@ -33,18 +33,19 @@ BJ.home=()=>{SFX.preload();SFX.ambience(false);MUSIC.stop();MUSIC.reset();$('hom
 const leave=()=>{H.stop();$('home').hidden=true};BJ.leaveHome=leave;
 const sit=()=>{leave();BJ.render();BJ.enter()};
 $('h-solo').onclick=()=>['play','ins','dealer'].includes(BJ.S.ph)?Anim.doors(sit):BJ.tables();
-BJ.tables=()=>{const S=BJ.S;$('t-bank').innerHTML=`<b>${BJ.fmt(S.bank)}</b> ${T('jetons')}`;
+BJ.tables=()=>{const S=BJ.S;$('t-bank').innerHTML=ic('chip')+BJ.fmt(S.bank);
   $('t-list').innerHTML=RULES.map((R,i)=>`<button data-sit="${i}" aria-pressed="${S.tbl===i}"${S.bank<R.min&&!(i===0)?' disabled':''}><b>${T(R.n)}</b><b>${T(`${BJ.fmt(R.min)} à ${BJ.fmt(R.max)}`)}</b><small>${[T(R.decks+' paquets'),T(R.h17?'Le croupier tire sur 17 souple':'Le croupier reste sur 17'),R.enhc?T('Sans carte cachée, double sur 9 à 11'):'',T('Avantage de la maison: '+BJ.fmt(R.edge)+' %')].filter(Boolean).join(' · ')}</small></button>`).join('');$('tables').showModal()};
 $('tables').addEventListener('click',e=>{const b=e.target.closest('[data-sit]');if(!b||b.disabled)return;$('tables').close();Anim.doors(()=>{BJ.sit(+b.dataset.sit);sit()})});
 $('menuBtn').onclick=()=>Anim.doors(BJ.home);
-$('lg').onclick=e=>{const l=e.target.dataset.lang;if(!l||l===LANG)return;I18N.set(l);version();BJ.render();BJ.home()};
+$('lg').onclick=e=>{const l=e.target.dataset.lang;if(!l||l===LANG)return;I18N.set(l);version();sets();BJ.render();BJ.homeInfo()};$('h-wallet').onclick=()=>BJ.free();
 $('setBtn').onclick=()=>{sets();$('settings').showModal()};
 $('settings').addEventListener('click',e=>{const k=e.target.dataset?.set;if(!k)return;BJ.S[k]=!BJ.S[k];BJ.save();sets();if(k==='vib')SFX.buzz(true);if(k==='persp')BJ.dress();if(k==='voice')SFX.speak('Bienvenue!')});
 $('count').addEventListener('close',BJ.homeInfo);
 // Réglages à plusieurs choix
-const CYC={theme:[['yokai','Rave de yōkai'],['casino','Casino']],mus:[[0,'Aucune'],[.2,'Faible'],[.4,'Moyenne'],[.8,'Forte']],fx:[['auto','Automatiques'],['full','Complètes'],['lite','Allégées']],fast:[[false,'Normale'],[true,'Rapide']],view:[['3d','3D'],['2d','2D']],cam:[[true,'Mobile'],[false,'Fixe']]};
-const cyc=()=>document.querySelectorAll('[data-cyc]').forEach(b=>{const L=CYC[b.dataset.cyc];b.dataset.l=T((L.find(x=>x[0]===BJ.S[b.dataset.cyc])||L[0])[1])});
-$('settings').addEventListener('click',e=>{const k=e.target.dataset?.cyc;if(!k)return;const L=CYC[k],v=L[(L.findIndex(x=>x[0]===BJ.S[k])+1)%L.length][0];if(k==='theme'){BJ.setTheme(v);if(v==='casino')MUSIC.stop()}else BJ.S[k]=v;BJ.save();if(k==='mus'){v?(MUSIC.start(),MUSIC.setVol()):MUSIC.stop()}if(k==='fx'){autoLite=false;BJ.setLite()}if(k==='view')window.V3?.dress();cyc()});
+const CYC={theme:[['yokai','Rave de yōkai'],['casino','Casino']],mus:[[0,'Aucune'],[.2,'Faible'],[.4,'Moyenne'],[.8,'Forte']],fx:[['auto','Auto'],['full','Complètes'],['lite','Allégées']],fast:[[false,'Normale'],[true,'Rapide']],view:[['3d','3D'],['2d','2D']],cam:[[true,'Mobile'],[false,'Fixe']]};
+const VOL=[[0,'Aucun'],[.3,'Faible'],[.6,'Moyen'],[1,'Fort']];CYC.vol=VOL;
+const cyc=()=>{const S=BJ.S;document.querySelectorAll('[data-seg]').forEach(d=>{const k=d.dataset.seg,L=CYC[k],on=L.findIndex(x=>x[0]===S[k]);d.innerHTML=L.map(([,t],i)=>`<button data-cyc="${k}" data-v="${i}" aria-pressed="${i===Math.max(0,on)}">${T(t)}</button>`).join('')});const td=window.V3?.on();$('o-view').hidden=!window.V3;$('o-cam').hidden=!td;document.querySelector('[data-set=persp]').hidden=!!td};
+$('settings').addEventListener('click',e=>{const k=e.target.dataset?.cyc;if(!k)return;const v=CYC[k][+e.target.dataset.v][0];if(k==='theme'){BJ.setTheme(v);if(v==='casino')MUSIC.stop()}else BJ.S[k]=v;BJ.save();if(k==='vol'){SFX.card();SFX.chip(.35)}if(k==='mus'){v?(MUSIC.start(),MUSIC.setVol()):MUSIC.stop()}if(k==='fx'){autoLite=false;BJ.setLite()}if(k==='view')window.V3?.dress();cyc()});
 $('settings').addEventListener('close',()=>{if(!$('home').hidden){MUSIC.stop();BJ.home()}});
 /* rythme, mode allégé automatique, lever du jour */
 let autoLite=false,slow=0;BJ.pace=()=>BJ.S?.fast?.5:1;BJ.lite=false;
@@ -53,17 +54,15 @@ BJ.watch=()=>{if(BJ.S.fx!=='auto'||autoLite)return;const L=[];let p=0;const f=t=
 BJ.dawn=()=>document.documentElement.style.setProperty('--dawn',Math.min(1,(BJ.S.night||0)/40).toFixed(2));
 BJ.level=()=>{const k=MUSIC.level;document.querySelectorAll('#lvl i').forEach((x,i)=>x.classList.toggle('on',i<=Math.min(4,k)));$('lvl').classList.toggle('max',k>=4);$('lvl').hidden=!MUSIC.vol();Anim.hype(Math.min(5,k))};
 MUSIC.beat=()=>{Anim.jump();if(BJ.lite||document.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const r=document.querySelector($('net').hidden?'#scene':'#n-scene');r.querySelectorAll('.disc,.cone').forEach(e=>e.animate([{transform:'scale(1.045)'},{transform:'none'}],{duration:420,easing:'ease-out'}));r.querySelectorAll('.eq').forEach(e=>e.animate([{transform:'scaleY(1.25)'},{transform:`scaleY(${.55+Math.random()*.4})`}],{duration:480,easing:'ease-out',fill:'forwards'}))};
-const VOL=[[0,'Aucun'],[.3,'Faible'],[.6,'Moyen'],[1,'Fort']],volL=()=>$('volBtn').dataset.l=T((VOL.find(v=>v[0]===BJ.S.vol)||VOL[2])[1]);
-$('volBtn').onclick=()=>{BJ.S.vol=VOL[(VOL.findIndex(v=>v[0]===BJ.S.vol)+1)%4][0];BJ.save();volL();SFX.card();SFX.chip(.35)};
 $('rulesBtn').onclick=()=>{$('rules').showModal()};
 
 /* défis et boutique */
 function goals(){
-  $('stars').innerHTML=`${T('Tu as')} <b>${pl(BJ.S.stars,'étoile')}</b>. ${T('Les défis changent chaque jour.')}`;
-  $('goalList').innerHTML=day().c.map(c=>{const[n,s,t]=GOALS[c.k];return`<div class="goal"><span>${T(t)}</span><b>${T(c.n>=n?'Réussi':`${c.n} sur ${n}`)}</b><i style="--w:${c.n/n*100}%"></i><small>${pl(s,'étoile')}</small></div>`}).join('')}
+  $('stars').textContent=T('Les défis changent chaque jour.');$('g-bank').innerHTML=ic('star')+BJ.S.stars;
+  $('goalList').innerHTML=day().c.map(c=>{const[n,s,t]=GOALS[c.k],ok=c.n>=n;return`<div class="goal ${ok?'ok':''}"><span>${T(t)}</span><b aria-label="${pl(s,'étoile')}">+${s}${ic('star')}</b><i style="--w:${c.n/n*100}%"></i><small>${T(ok?'Réussi':`${c.n} sur ${n}`)}</small></div>`}).join('')}
 $('goalsBtn').onclick=()=>{goals();$('goals').showModal()};
 /* boutique: lettre d'identifiant, clé dans S, titre, monnaie, [nom, prix], aperçu */
-const obj=L=>L.map(x=>[x.n,x.p]);let tab='c';
+const obj=L=>L.map(x=>[x.n,x.p]);let tab='c',arm='';
 const SHOP={c:['card','Cartes',0,()=>obj(ART.CARDS),i=>`<div class="pv two">${[11,37].map(n=>`<svg viewBox="0 0 100 140">${ART.card(n,i)}</svg>`).join('')}</div>`],
   d:['dealer','Croupiers',0,()=>obj(ART.DEALERS),i=>`<div class="pv" style="background:var(--room)">${ART.dealer('sd'+i,i).replace('viewBox="0 0 260 200"','viewBox="70 -2 120 136"').replace('class="dealer"','class="dealer" style="overflow:hidden;aspect-ratio:auto"')}</div>`],
   t:['table','Tables',0,()=>BJ.TABLES,i=>{const t=BJ.TABLES[i];return`<div class="pv" style="background:linear-gradient(#0000 60%,${t[2]} 60% 66%,${t[3]} 66% 76%,var(--felt) 76%),${t[4]}"></div>`}],
@@ -71,13 +70,15 @@ const SHOP={c:['card','Cartes',0,()=>obj(ART.CARDS),i=>`<div class="pv two">${[1
   b:['back','Dos',1,()=>BJ.BACKS,i=>`<div class="pv">${BJ.backN(i,'',0)}</div>`],
   f:['felt','Tapis',1,()=>BJ.FELTS,i=>{const x=BJ.FELTS[i];return`<div class="pv"><em style="background:radial-gradient(circle at 50% 25%,${x[2]},${x[3]} 45%,${x[4]})"></em></div>`}]};
 function shop(){
-  const S=BJ.S,[key,,star,list,pic]=SHOP[tab];$('s-bank').innerHTML=`<b>${BJ.fmt(S.bank)}</b> ${T('jetons')}, <b>${pl(S.stars,'étoile')}</b>`;
-  $('s-tabs').innerHTML=Object.entries(SHOP).map(([k,v])=>`<button data-tab="${k}" class="${k===tab?'x':''}">${T(v[1])}</button>`).join('');
-  const L=list(),yk=S.theme==='yokai'?{c:8,d:6,t:5,j:5,b:5,f:5}[tab]:0,ord=[...L.keys()];$('s-list').innerHTML=[...ord.slice(yk),...ord.slice(0,yk)].map(i=>{const x=L[i];const own=S.own.includes(tab+i);return`<button data-buy="${tab}${i}" aria-pressed="${S[key]===i}">${pic(i)}<span>${T(x[0])}</span><small>${S[key]===i?T('Choisi'):own?T('Choisir'):star?pl(x[1],'étoile'):T(BJ.fmt(x[1])+' jetons')}</small></button>`}).join('')}
-$('shopBtn').onclick=()=>{$('shopMsg').textContent='';shop();$('shop').showModal()};$('shop').addEventListener('close',()=>BJ.homeInfo());
-$('shop').addEventListener('click',e=>{const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;$('shopMsg').textContent='';return shop()}
-  const b=e.target.closest('[data-buy]');if(!b)return;const S=BJ.S,id=b.dataset.buy,i=+id.slice(1),[key,,star,list]=SHOP[id[0]],it=list()[i],cur=star?'stars':'bank';$('shopMsg').textContent='';
-  if(!S.own.includes(id)){if(S[cur]<it[1]){$('shopMsg').textContent=T('Il te manque {0} pour {1}.',star?pl(it[1]-S.stars,'étoile'):T(BJ.fmt(it[1]-S.bank)+' jetons'),T(it[0]));return}
+  const S=BJ.S,[key,,star,list,pic]=SHOP[tab];$('s-bank').innerHTML=ic('chip')+BJ.fmt(S.bank)+ic('star')+S.stars;
+  $('s-tabs').innerHTML=Object.entries(SHOP).map(([k,v])=>`<button data-tab="${k}" class="${k===tab?'x':''}">${ic({c:'cards',d:'user',t:'room',j:'chip',b:'deck',f:'cloth'}[k])}${T(v[1])}</button>`).join('');
+  const L=list(),yk=S.theme==='yokai'?{c:8,d:6,t:5,j:5,b:5,f:5}[tab]:0,ord=[...L.keys()];$('s-list').innerHTML=[...ord.slice(yk),...ord.slice(0,yk)].map(i=>{const x=L[i];const own=S.own.includes(tab+i);const id=tab+i;return`<button data-buy="${id}" class="${own?'own':arm===id?'arm':S[star?'stars':'bank']<x[1]?'far':''}" aria-pressed="${S[key]===i}">${pic(i)}<span>${T(x[0])}</span><small${own?'':` aria-label="${star?pl(x[1],'étoile'):T(BJ.fmt(x[1])+' jetons')}"`}>${S[key]===i?ic('check')+T('Choisi'):own?T('Choisir'):arm===id?T('Touche pour acheter'):ic(star?'star':'chip')+BJ.fmt(x[1])}</small></button>`}).join('')}
+$('shopBtn').onclick=()=>{arm='';$('shopMsg').textContent='';shop();$('shop').showModal()};$('shop').addEventListener('close',()=>BJ.homeInfo());
+$('shop').addEventListener('click',e=>{const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;arm='';$('shopMsg').textContent='';return shop()}
+  const b=e.target.closest('[data-buy]');if(!b)return;const S=BJ.S,id=b.dataset.buy,i=+id.slice(1),[key,,star,list]=SHOP[id[0]],it=list()[i],cur=star?'stars':'bank';$('shopMsg').textContent='';if(S.own.includes(id))arm='';
+  if(!S.own.includes(id)){if(S[cur]<it[1]){$('shopMsg').textContent=T('Il te manque {0} pour {1}.',star?pl(it[1]-S.stars,'étoile'):T(BJ.fmt(it[1]-S.bank)+' jetons'),T(it[0]));arm='';shop();return}
+    if(arm!==id){arm=id;SFX.pop();return shop()} // premier toucher: on confirme avant de payer
+    arm='';
     S[cur]-=it[1];S.own.push(id);SFX.win();$('shopMsg').textContent=T('{0} débloqué!',T(it[0]))}else SFX.flip();if(id[0]==='c'&&ART.shiny(i))Stage.askTilt();
   S[key]=i;BJ.dress();BJ.save();BJ.render();shop();if(id[0]==='d')SFX.speak('Bienvenue!')});
 
@@ -87,7 +88,7 @@ const SPD=[['Lent',1700],['Moyen',1100],['Rapide',650]],LEN=[20,40,52];
 const cstart=()=>{clearTimeout(cT);$('cbody').innerHTML=`<p>${T('De 2 à 6, ajoute 1. De 7 à 9, rien. Pour 10, figures et as, enlève 1. Garde le total en tête, puis donne-le à la fin.')}</p>
   <h3>${T('Vitesse')}</h3><div class="g">${SPD.map(([t,ms])=>`<button data-ms="${ms}" class="${cfg.ms===ms?'x':''}">${T(t)}</button>`).join('')}</div>
   <h3>${T('Cartes')}</h3><div class="g">${LEN.map(n=>`<button data-len="${n}" class="${cfg.n===n?'x':''}">${n}</button>`).join('')}</div>
-  <p style="margin:14px 0 0">${T('Série en cours')}: <b>${BJ.S.cs||0}</b>, ${T('record')}: <b>${BJ.S.csTop||0}</b></p><div class="g"><button data-x>${T('Fermer')}</button><button class="x" data-c="go">${T('Commencer')}</button></div>`};
+  <p style="margin:14px 0 0">${T('Série en cours')}: <b>${BJ.S.cs||0}</b>, ${T('record')}: <b>${BJ.S.csTop||0}</b></p><button class="x full" data-c="go" style="text-align:center;margin-top:14px">${T('Commencer')}</button>`};
 const crun=()=>{const deck=newShoe().slice(0,cfg.n);sum=deck.reduce((a,n)=>a+hilo(n),0);let i=0;
   $('cbody').innerHTML=`<div id="showcard">${T('Prêt?')}</div><p id="cn" style="margin-top:10px"></p><button class="full" data-c="stop" style="text-align:center">${T('Arrêter')}</button>`;
   const next=()=>{if(i>=deck.length)return cask();$('showcard').innerHTML=BJ.cardSvg(deck[i++],'flip',0);$('cn').textContent=T(`Carte ${i} sur ${deck.length}`);SFX.card();cT=setTimeout(next,cfg.ms)};cT=setTimeout(next,900)};
@@ -100,7 +101,7 @@ $('count').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   else if(k==='go')crun();else if(k==='stop'||k==='again')cstart();
   else if(k==='+'||k==='-'){const o=$('cv');o.value=sg((o._n=(o._n||0)+(k==='+'?1:-1)));SFX.pop()}
   else if(k==='ok'){const ok=($('cv')._n||0)===sum;S.cs=ok?(S.cs||0)+1:0;S.csTop=Math.max(S.csTop||0,S.cs);BJ.save();ok?SFX.win():SFX.lose();
-    $('cbody').innerHTML=`<p style="font:400 28px/1.2 'Yeseva One',Georgia,serif">${ok?T('Exact!'):T('Raté, c\'était {0}',sg(sum))}</p><p>${T('Série en cours')}: <b>${S.cs}</b>, ${T('record')}: <b>${S.csTop}</b></p><div class="g"><button data-x>${T('Fermer')}</button><button class="x" data-c="again">${T('Recommencer')}</button></div>`;if(ok)BJ.event('count')}});
+    $('cbody').innerHTML=`<p style="font:400 28px/1.2 'Yeseva One',Georgia,serif">${ok?T('Exact!'):T('Raté, c\'était {0}',sg(sum))}</p><p>${T('Série en cours')}: <b>${S.cs}</b>, ${T('record')}: <b>${S.csTop}</b></p><button class="x full" data-c="again" style="text-align:center">${T('Recommencer')}</button>`;if(ok)BJ.event('count')}});
 
 /* mise à jour: la page des versions doit être publique pour que cet avis fonctionne */
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]>y[i];return false};
