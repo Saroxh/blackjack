@@ -1,0 +1,8 @@
+{
+  "name": "blackjack-proto3d",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": { "build": "node build.js" },
+  "dependencies": { "@dimforge/rapier3d-compat": "0.21.0", "three": "0.188.0" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}
