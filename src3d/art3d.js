@@ -16,12 +16,13 @@ export const backTex=async k=>{const B=BJ.BACKS[k];return tex(await raster(`<svg
 /* croupier: buste, tête (4 humeurs) et bras sur des panneaux séparés */
 export const VB=[-20,-20,300,220];
 const part_=(k,css)=>{const D=ART.dealer('d3',k).replace(/<svg [^>]*>/,`<svg ${NS} viewBox="${VB.join(' ')}" width="1200" height="880"><style>.edge,.shoe,.wink,.joy,.sad,.talk,svg>ellipse{display:none}${css}</style>`);return raster(D,1200,880).then(c=>tex(c,4))};
-export const dealerTex=async k=>{const part=c=>part_(k,c);const only='.body>:not(.head),.armL,.armR{display:none}',no='.body{display:none}';
-  const[body,calm,joy,sad,blink,talk,wink,armL,armR]=await Promise.all([part('.head,.armL,.armR{display:none}'),part(only),part(only+'.calm{display:none}.joy{display:inline}'),part(only+'.calm{display:none}.sad{display:inline}'),part(only+'.lids{transform:scaleY(.08)}'),part(only+'.calm{display:none}.talk{display:inline}'),part(only+'.wink{display:inline}'),part(no+'.armR{display:none}'),part(no+'.armL{display:none}')]);return{body,head:{calm,joy,sad,blink,talk,wink},armL,armR}};
+// Les queues de Bakeneko et la feuille de Tanuki bougent seules: elles ont leur propre panneau.
+export const dealerTex=async k=>{const part=c=>part_(k,'.tailL,.tailR,.feuille{display:none}'+c),lone=c=>part_(k,`svg *{visibility:hidden}${c},${c} *{visibility:visible}`);const extra=k===8?await Promise.all([lone('.tailL'),lone('.tailR')]):k===7?[await lone('.feuille')]:[];const only='.body>:not(.head),.armL,.armR{display:none}',no='.body{display:none}';
+  const[body,calm,joy,sad,blink,talk,wink,armL,armR]=await Promise.all([part('.head,.armL,.armR{display:none}'),part(only),part(only+'.calm{display:none}.joy{display:inline}'),part(only+'.calm{display:none}.sad{display:inline}'),part(only+'.lids{transform:scaleY(.08)}'),part(only+'.calm{display:none}.talk{display:inline}'),part(only+'.wink{display:inline}'),part(no+'.armR{display:none}'),part(no+'.armL{display:none}')]);return{body,head:{calm,joy,sad,blink,talk,wink},armL,armR,extra}};
 
 /* décor du temple: on reprend le portique, le reste est en volume */
 export const DV=[-205,-60,800,220];
-export const decorTex=async()=>{const L=YOKAI.DECOR[0]().match(/<svg class="yk"[\s\S]*?<\/svg>/g).map(s=>s.replace(/<svg [^>]*>/,`<svg ${NS} viewBox="${DV.join(' ')}" width="1600" height="440">`));return Promise.all([L[0],L[2]].map(s=>raster(s,1600,440).then(c=>tex(c,4))))};
+export const decorTex=async n=>{const L=YOKAI.DECOR[n]().match(/<svg class="yk"[\s\S]*?<\/svg>/g).map(s=>s.replace(/<svg [^>]*>/,`<svg ${NS} viewBox="${DV.join(' ')}" width="1600" height="440">`));return Promise.all(L.slice(0,3).map(s=>raster(s,1600,440).then(c=>tex(c,4))))};
 
 /* jetons: vinyles pour la rave, bandes claires pour les autres séries */
 export const chipTex=(col,label,skin,ink)=>{const vin=skin===5,dark='#0b0610',edge=vin?dark:skin===2?'#f0cf7a':skin===3?'#0c0a18':'#ffffff';return{
