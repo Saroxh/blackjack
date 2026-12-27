@@ -44,7 +44,7 @@ async function shuffle(scene,C,{cut=true,host=$('rit')}={}){
   await wait(calm()?200:1500);if(!calm()){SFX.shuffle();await wait(1300)}
   let f=.5;
   if(cut){C.say('À vous de couper',2600);
-    host.innerHTML=`<p>${T('Glisse la carte jaune, puis coupe.')}</p><div class="deck" style="--x:50%"><i></i><input type="range" id="cutr" min="12" max="88" value="50" aria-label="${T('Où couper le paquet')}"></div><button class="p" id="cutb">${T('Couper ici')}</button>`;
+    host.innerHTML=`<p>${T('Glisse le marqueur, puis coupe.')}</p><div class="deck" style="--x:50%"><i></i><input type="range" id="cutr" min="12" max="88" value="50" aria-label="${T('Où couper le paquet')}"></div><button class="p" id="cutb">${T('Couper ici')}</button>`;
     f=await new Promise(res=>{const d=host.querySelector('.deck'),i=$('cutr');i.oninput=()=>d.style.setProperty('--x',i.value+'%');let t=setTimeout(()=>cutNow(),9000);i.onpointerdown=()=>{clearTimeout(t);t=setTimeout(()=>cutNow(),15000)};cutNow=()=>{clearTimeout(t);cutNow=null;res(+i.value/100)};$('cutb').onclick=()=>cutNow?.()});
     SFX.place();const d=host.querySelector('.deck');if(!calm())await d.animate([{clipPath:'inset(0)',transform:'none'},{transform:`translateX(${(50-f*100)*.8}%) scale(.9)`,opacity:0}],{duration:420,easing:'ease-in'}).finished.catch(()=>{})}
   host.hidden=true;host.innerHTML='';C.toss();SFX.card();
@@ -73,6 +73,12 @@ let tilt=0,tx=0,seen=0,asked=false;const grads=document.querySelectorAll('#sheen
 addEventListener('deviceorientation',e=>{if(e.gamma===null)return;tilt=e.gamma*2.2+(e.beta||0)*1.1;seen=Date.now()});
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){tilt=(e.clientX+e.clientY)*.16;seen=Date.now()}},{passive:true});
 setInterval(()=>{if(document.hidden||BJ.lite||!ART.shiny(BJ.S?.card))return;if(Date.now()-seen>1500)tilt+=1.1;const d=tilt-tx;if(Math.abs(d)<.3)return;tx+=d*.3;grads.forEach(g=>g.setAttribute('gradientTransform',`translate(${(tx%240).toFixed(1)} 0)`))},50);
+/* profondeur: les plans du décor glissent selon l'inclinaison du téléphone, ou la souris */
+let gx=0,gy=0,bx=null,by=0,cx=0,cy=0,raf=0;const lim=v=>Math.max(-1,Math.min(1,v));
+const shift=()=>{raf=0;const dx=gx-cx,dy=gy-cy;if(Math.abs(dx)<.004&&Math.abs(dy)<.004)return;cx+=dx*.12;cy+=dy*.12;const r=!$('home').hidden?$('h-scene'):!$('net').hidden?$('n-scene'):$('scene');for(const e of r.querySelectorAll('.yk'))e.style.translate=`${(cx*e.dataset.z).toFixed(1)}px ${(cy*e.dataset.z*.3).toFixed(1)}px`;raf=requestAnimationFrame(shift)};
+const lean=(x,y)=>{if(calm()||BJ.lite||BJ.S.theme!=='yokai')return;gx=lim(x);gy=lim(y);raf||=requestAnimationFrame(shift)};
+addEventListener('deviceorientation',e=>{if(e.gamma===null)return;const b=e.beta||0;if(bx===null){bx=e.gamma;by=b}bx+=(e.gamma-bx)*.006;by+=(b-by)*.006;lean((e.gamma-bx)/16,(b-by)/16)});
+addEventListener('pointermove',e=>{if(e.pointerType==='mouse')lean(1-2*e.clientX/innerWidth,1-2*e.clientY/innerHeight)},{passive:true});
 const askTilt=()=>{if(asked)return;asked=true;try{DeviceOrientationEvent.requestPermission?.().catch(()=>{})}catch(e){}};
 
 /* décors vivants */

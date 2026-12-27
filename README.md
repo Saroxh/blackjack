@@ -39,7 +39,7 @@ Français et anglais, avec les boutons FR et EN du menu. Le français est la lan
 
 ## Modifier
 
-Dans `www/`: `index.html` (interface et solo), `logic.js` (règles et numéro de version), `extras.js` (défis, boutique, comptage), `sound.js` et `samples.js` (sons), `art.js` (dessins des cartes et du croupier), `croupier.js` (ses gestes), `free.js` (jetons gratuits), `arcade.js` (salle de jeux), `stage.js` (jetons, sabot, gestes, effets), `voices.js` (voix et ambiance), `yokai.js` (dessins de la rave), `anim.js` (grands moments et transitions), `music.js` (musique jouée en direct), `transfer.js` (transfert de sauvegarde), `table.js` (table à plusieurs), `online.js` (connexion). Ouvre `index.html` dans un navigateur pour l'essayer.
+Dans `www/`: `index.html` (interface et solo), `logic.js` (règles et numéro de version), `extras.js` (défis, boutique, comptage), `sound.js` et `samples.js` (sons), `art.js` (dessins des cartes et du croupier), `croupier.js` (ses gestes), `free.js` (jetons gratuits), `arcade.js` (salle de jeux), `stage.js` (jetons, sabot, gestes, effets), `voices.js` (voix et ambiance), `yokai.js` (dessins de la rave), `clans.js` (les douze figures), `anim.js` (grands moments et transitions), `music.js` (musique jouée en direct), `transfer.js` (transfert de sauvegarde), `table.js` (table à plusieurs), `online.js` (connexion). Ouvre `index.html` dans un navigateur pour l'essayer.
 
 Chaque push sur `main` recompile toutes les versions avec GitHub Actions. Pour créer une nouvelle Release, change le numéro au même moment dans `www/logic.js`, `package.json` et `desktop/package.json` (avec `npm version X.Y.Z --no-git-tag-version` dans les deux dossiers); un test vérifie qu'ils concordent.
 

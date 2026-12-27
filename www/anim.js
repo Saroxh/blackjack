@@ -53,4 +53,18 @@ function doors(swap){if(busy||!full()){swap?.();return}
   const shut=swap?[l.animate([{transform:'translateX(-101%)'},{transform:'none'}],o),r.animate([{transform:'translateX(101%)'},{transform:'none'}],o)]:[d.animate([{opacity:0},{opacity:1}],{duration:130,fill:'both'})];
   const open=()=>{try{swap?.()}finally{const q={duration:380*p,delay:90*p,easing:'cubic-bezier(.5,0,.2,1)',fill:'both'};l.animate([{transform:'none'},{transform:'translateX(-101%)'}],q);const a=r.animate([{transform:'none'},{transform:'translateX(101%)'}],q),end=()=>{d.remove();busy=null};a.finished.then(end,end)}};
   let done=false;const once=()=>{if(!done){done=true;open()}};Promise.all(shut.map(a=>a.finished)).then(once,once);setTimeout(once,700)} // jamais coincé, même si l'app passe en arrière-plan
-return{full,nap,dark,light,unveil,natural,flash,still,hype,jump,doors}})();
+/* coups de pinceau: contour irrégulier, fin de trait sèche */
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const stroke=(w,h,c)=>{let t=`M${rnd(2,8)} ${h*.5}`,b='';for(let x=0;x<=w-26;x+=18)t+=`L${x+rnd(4,10)} ${rnd(h*.05,h*.15)}`;for(let i=0;i<7;i++)t+=`L${w-rnd(i%2?16:0,i%2?30:10)} ${h*(.12+i*.125)}`;for(let x=w-26;x>=0;x-=18)b+=`L${x+rnd(0,8)} ${rnd(h*.85,h*.96)}`;
+  return`<path d="${t+b}z" fill="${c}"/>${Array.from({length:7},()=>{const y=rnd(h*.18,h*.84),x=rnd(w*.35,w*.8);return`<path d="M${x} ${y}L${w} ${y+rnd(-2,2)}" stroke="#0d0812" stroke-width="${rnd(.8,2.6).toFixed(1)}" opacity=".32"/>`}).join('')}`};
+const blot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>${Array.from({length:7},()=>{const a=rnd(0,6.28),d=r*rnd(1.1,2.3);return`<circle cx="${x+Math.cos(a)*d}" cy="${y+Math.sin(a)*d}" r="${r*rnd(.08,.34)}" fill="${c}"/>`}).join('')}`;
+const bg=(w,h,c)=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${stroke(w,h,c)}</svg>`)}")`;
+document.documentElement.style.setProperty('--brush',bg(400,90,'#ff3d8b'));
+// Le résultat, peint d'un geste en travers de la table.
+const PAINT={bj:['Blackjack!','#ff3d8b','#fff4e6','#0d0812','#c8ff2e'],bust:['Dépassé','#0d0812','#c8ff2e','#ff3d8b','#c8ff2e'],dbust:['Croupier dépassé!','#c8ff2e','#0d0812','#ff3d8b','#ff3d8b']};
+async function paint(main,k){if(!full()||BJ.S.theme!=='yokai')return;main.querySelectorAll('.paint').forEach(e=>e.remove());const[t,c,ink,sh,sp]=PAINT[k],tx=T(t),fs=Math.min(62,560/tx.length),m=main.querySelector('#mid,#n-mid').getBoundingClientRect(),r=main.getBoundingClientRect(),d=document.createElement('div');d.className='paint';d.setAttribute('aria-hidden','true');
+  d.innerHTML=`<svg viewBox="0 0 440 190"><g transform="rotate(-5 220 95)"><g class="pb" transform="translate(20 38)">${stroke(400,112,c)}</g><g class="ps">${blot(52,34,11,sp)}${blot(392,150,14,sp)}${blot(rnd(280,340),24,7,c)}</g><g font-family="Dela Gothic One" font-size="${fs}" text-anchor="middle" class="pt"><text x="223" y="${98+fs*.36}" fill="${sh}">${tx}</text><text x="219" y="${94+fs*.36}" fill="${ink}">${tx}</text></g></g></svg>`;
+  d.style.top=Math.max(60,m.top-r.top+main.scrollTop+m.height/2)+'px';main.append(d);const q=c=>d.querySelector(c),p=BJ.pace(),o={easing:'cubic-bezier(.2,.8,.3,1)',fill:'both'};
+  q('.pb').animate([{clipPath:'inset(-10% 100% -10% 0)'},{clipPath:'inset(-10% -2% -10% 0)'}],{duration:260*p,...o});q('.pt').animate([{opacity:0,transform:'scale(1.25)'},{opacity:1,transform:'none'}],{duration:200*p,delay:150*p,...o});q('.ps').animate([{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'none'}],{duration:170*p,delay:210*p,...o});
+  await nap(k==='bj'?1900:1300);if(!d.isConnected)return;await run(d.animate([{opacity:1},{opacity:0}],{duration:260,fill:'both'}));d.remove()}
+return{paint,full,nap,dark,light,unveil,natural,flash,still,hype,jump,doors}})();
