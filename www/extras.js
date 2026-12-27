@@ -23,11 +23,12 @@ BJ.round=({hands,d,net,online})=>{const w=hands.filter(h=>h.res==='win');
 
 /* accueil et réglages */
 const H=Croupier($('h-scene'),'c0');
-const sets=()=>{document.querySelectorAll('[data-set]').forEach(b=>{const on=!!BJ.S[b.dataset.set];b.setAttribute('aria-pressed',on);b.dataset.l=T(on?'Oui':'Non')});volL()};
+const sets=()=>{document.querySelectorAll('[data-set]').forEach(b=>{const on=!!BJ.S[b.dataset.set];b.setAttribute('aria-pressed',on);b.dataset.l=T(on?'Oui':'Non')});volL();cyc()};
 BJ.homeInfo=()=>{const S=BJ.S,d=day();$('h-bank').textContent=T(['play','ins','dealer'].includes(S.ph)?'Main en cours':BJ.fmt(S.bank)+' jetons');
   $('goalsBtn').textContent=T(`Défis: ${d.c.filter(c=>c.n>=GOALS[c.k][0]).length} sur ${d.c.length}`);{const n=BJ.freeReady();$('freeBtn').textContent=T(n?`Jetons gratuits (${n})`:'Jetons gratuits');$('freeBtn').classList.toggle('ready',!!n)}document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===LANG))};
 let fan=0;
-BJ.home=()=>{SFX.ambience(false);$('home').hidden=false;$('net').hidden=true;BJ.homeInfo();H.mood('joy',2600);H.say('Bienvenue!');setTimeout(H.wink,1500);H.look(0,.4);
+BJ.home=()=>{SFX.ambience(false);MUSIC.stop();MUSIC.reset();$('home').hidden=false;$('net').hidden=true;BJ.homeInfo();H.mood('joy',2600);H.say('Bienvenue!');setTimeout(H.wink,1500);H.look(0,.4);
+  if(BJ.S.hello){delete BJ.S.hello;BJ.save();setTimeout(()=>BJ.toast('Nouveau style: la rave de yōkai! Le casino est dans les réglages.'),900)}
   const p=[[0,24],[13,49],[39,11],[26,50]][fan++%4];$('h-cards').innerHTML=`<div class="row">${BJ.cardSvg(p[0],'new',350)}${BJ.cardSvg(p[1],'new',850)}</div>`;H.launch([$('h-cards')])};
 const leave=()=>{H.stop();$('home').hidden=true};BJ.leaveHome=leave;
 const sit=()=>{leave();BJ.render();BJ.enter()};
@@ -40,6 +41,18 @@ $('lg').onclick=e=>{const l=e.target.dataset.lang;if(!l||l===LANG)return;I18N.se
 $('setBtn').onclick=()=>{sets();$('settings').showModal()};
 $('settings').addEventListener('click',e=>{const k=e.target.dataset?.set;if(!k)return;BJ.S[k]=!BJ.S[k];BJ.save();sets();if(k==='vib')SFX.buzz(true);if(k==='persp')BJ.dress();if(k==='voice')SFX.speak('Bienvenue!')});
 $('count').addEventListener('close',BJ.homeInfo);
+// Réglages à plusieurs choix
+const CYC={theme:[['yokai','Rave de yōkai'],['casino','Casino']],mus:[[0,'Aucune'],[.2,'Faible'],[.4,'Moyenne'],[.8,'Forte']],fx:[['auto','Automatiques'],['full','Complètes'],['lite','Allégées']],fast:[[false,'Normale'],[true,'Rapide']]};
+const cyc=()=>document.querySelectorAll('[data-cyc]').forEach(b=>{const L=CYC[b.dataset.cyc];b.dataset.l=T((L.find(x=>x[0]===BJ.S[b.dataset.cyc])||L[0])[1])});
+$('settings').addEventListener('click',e=>{const k=e.target.dataset?.cyc;if(!k)return;const L=CYC[k],v=L[(L.findIndex(x=>x[0]===BJ.S[k])+1)%L.length][0];if(k==='theme'){BJ.setTheme(v);if(v==='casino')MUSIC.stop()}else BJ.S[k]=v;BJ.save();if(k==='mus'){v?(MUSIC.start(),MUSIC.setVol()):MUSIC.stop()}if(k==='fx'){autoLite=false;BJ.setLite()}cyc()});
+$('settings').addEventListener('close',()=>{if(!$('home').hidden){MUSIC.stop();BJ.home()}});
+/* rythme, mode allégé automatique, lever du jour */
+let autoLite=false,slow=0;BJ.pace=()=>BJ.S?.fast?.5:1;BJ.lite=false;
+BJ.setLite=()=>{BJ.lite=BJ.S.fx==='lite'||BJ.S.fx==='auto'&&autoLite;document.body.classList.toggle('lite',BJ.lite)};
+BJ.watch=()=>{if(BJ.S.fx!=='auto'||autoLite)return;const L=[];let p=0;const f=t=>{if(p)L.push(t-p);p=t;if(L.length<90&&!document.hidden)return requestAnimationFrame(f);if(L.length<90)return;L.sort((a,b)=>a-b);if(L[60]>30){if(++slow>=2){autoLite=true;BJ.setLite();BJ.toast('Animations allégées pour garder le jeu fluide.')}}else slow=0};requestAnimationFrame(f)};
+BJ.dawn=()=>document.documentElement.style.setProperty('--dawn',Math.min(1,(BJ.S.night||0)/40).toFixed(2));
+BJ.level=()=>{const k=MUSIC.level;document.querySelectorAll('#lvl i').forEach((x,i)=>x.classList.toggle('on',i<=Math.min(4,k)));$('lvl').classList.toggle('max',k>=4);$('lvl').hidden=!MUSIC.vol()};
+MUSIC.beat=()=>{if(BJ.lite||document.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const r=document.querySelector($('net').hidden?'#scene':'#n-scene');r.querySelectorAll('.disc,.cone').forEach(e=>e.animate([{transform:'scale(1.045)'},{transform:'none'}],{duration:420,easing:'ease-out'}));r.querySelectorAll('.eq').forEach(e=>e.animate([{transform:'scaleY(1.25)'},{transform:`scaleY(${.55+Math.random()*.4})`}],{duration:480,easing:'ease-out',fill:'forwards'}))};
 const VOL=[[0,'Aucun'],[.3,'Faible'],[.6,'Moyen'],[1,'Fort']],volL=()=>$('volBtn').dataset.l=T((VOL.find(v=>v[0]===BJ.S.vol)||VOL[2])[1]);
 $('volBtn').onclick=()=>{BJ.S.vol=VOL[(VOL.findIndex(v=>v[0]===BJ.S.vol)+1)%4][0];BJ.save();volL();SFX.card();SFX.chip(.35)};
 $('rulesBtn').onclick=()=>{$('rules').showModal()};
@@ -60,7 +73,7 @@ const SHOP={c:['card','Cartes',0,()=>obj(ART.CARDS),i=>`<div class="pv two">${[1
 function shop(){
   const S=BJ.S,[key,,star,list,pic]=SHOP[tab];$('s-bank').innerHTML=`<b>${BJ.fmt(S.bank)}</b> ${T('jetons')}, <b>${pl(S.stars,'étoile')}</b>`;
   $('s-tabs').innerHTML=Object.entries(SHOP).map(([k,v])=>`<button data-tab="${k}" class="${k===tab?'x':''}">${T(v[1])}</button>`).join('');
-  $('s-list').innerHTML=list().map((x,i)=>{const own=S.own.includes(tab+i);return`<button data-buy="${tab}${i}" aria-pressed="${S[key]===i}">${pic(i)}<span>${T(x[0])}</span><small>${S[key]===i?T('Choisi'):own?T('Choisir'):star?pl(x[1],'étoile'):T(BJ.fmt(x[1])+' jetons')}</small></button>`}).join('')}
+  const L=list(),yk=S.theme==='yokai'?{c:8,d:6,t:5,j:5,b:5,f:5}[tab]:0,ord=[...L.keys()];$('s-list').innerHTML=[...ord.slice(yk),...ord.slice(0,yk)].map(i=>{const x=L[i];const own=S.own.includes(tab+i);return`<button data-buy="${tab}${i}" aria-pressed="${S[key]===i}">${pic(i)}<span>${T(x[0])}</span><small>${S[key]===i?T('Choisi'):own?T('Choisir'):star?pl(x[1],'étoile'):T(BJ.fmt(x[1])+' jetons')}</small></button>`}).join('')}
 $('shopBtn').onclick=()=>{$('shopMsg').textContent='';shop();$('shop').showModal()};$('shop').addEventListener('close',()=>BJ.homeInfo());
 $('shop').addEventListener('click',e=>{const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;$('shopMsg').textContent='';return shop()}
   const b=e.target.closest('[data-buy]');if(!b)return;const S=BJ.S,id=b.dataset.buy,i=+id.slice(1),[key,,star,list]=SHOP[id[0]],it=list()[i],cur=star?'stars':'bank';$('shopMsg').textContent='';

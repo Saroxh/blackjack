@@ -1,5 +1,7 @@
 # Blackjack
 
+Un blackjack dans une rave de yōkai: un renard DJ distribue, les cartes sont des estampes fluo, et la musique gagne une couche à chaque victoire. L'ancien style casino reste dans les réglages.
+
 Jeu de blackjack en français contre le croupier, avec des jetons fictifs. Le solo fonctionne hors ligne, et le mode en ligne réunit jusqu'à 5 joueurs à la même table.
 
 Tirer, rester, doubler, séparer (jusqu'à 4 mains), assurance, conseils de stratégie de base et statistiques. Sabot de 6 paquets, blackjack payé 3 pour 2, le croupier reste sur tous les 17.
@@ -37,7 +39,7 @@ Français et anglais, avec les boutons FR et EN du menu. Le français est la lan
 
 ## Modifier
 
-Dans `www/`: `index.html` (interface et solo), `logic.js` (règles et numéro de version), `extras.js` (défis, boutique, comptage), `sound.js` et `samples.js` (sons), `art.js` (dessins des cartes et du croupier), `croupier.js` (ses gestes), `free.js` (jetons gratuits), `arcade.js` (salle de jeux), `stage.js` (jetons, sabot, gestes, effets), `voices.js` (voix et ambiance), `table.js` (table à plusieurs), `online.js` (connexion). Ouvre `index.html` dans un navigateur pour l'essayer.
+Dans `www/`: `index.html` (interface et solo), `logic.js` (règles et numéro de version), `extras.js` (défis, boutique, comptage), `sound.js` et `samples.js` (sons), `art.js` (dessins des cartes et du croupier), `croupier.js` (ses gestes), `free.js` (jetons gratuits), `arcade.js` (salle de jeux), `stage.js` (jetons, sabot, gestes, effets), `voices.js` (voix et ambiance), `yokai.js` (dessins de la rave), `music.js` (musique jouée en direct), `transfer.js` (transfert de sauvegarde), `table.js` (table à plusieurs), `online.js` (connexion). Ouvre `index.html` dans un navigateur pour l'essayer.
 
 Chaque push sur `main` recompile toutes les versions avec GitHub Actions. Pour créer une nouvelle Release, change le numéro au même moment dans `www/logic.js`, `package.json` et `desktop/package.json` (avec `npm version X.Y.Z --no-git-tag-version` dans les deux dossiers); un test vérifie qu'ils concordent.
 
@@ -59,7 +61,7 @@ Au clavier: T tirer, R rester, D doubler, S séparer, C conseil, Entrée distrib
 
 Voix du croupier générées avec [Piper](https://github.com/OHF-Voice/piper1-gpl): données UPMC Pierre et Jessica (CC BY-SA 4.0, les extraits français de `voices.js` suivent la même licence), Joe (CC0) et LJSpeech (domaine public).
 
-Sons de cartes et de jetons: [Kenney](https://kenney.nl), CC0, par le paquet `game-sound-effects`. Polices Figtree et Yeseva One, licence OFL. Bibliothèques dans `www/lib/`.
+Sons de cartes et de jetons: [Kenney](https://kenney.nl), CC0, par le paquet `game-sound-effects`. Polices Figtree, Yeseva One, Dela Gothic One et Zen Kaku Gothic New, licence OFL. Bibliothèques dans `www/lib/`.
 
 ## Signature Android
 

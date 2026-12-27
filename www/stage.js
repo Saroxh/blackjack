@@ -1,7 +1,7 @@
 // Mise en scène: jetons qui glissent, défausse, mélange et coupe du sabot, gestes, reflets, grands moments, décors vivants.
 'use strict';
 const Stage=(()=>{
-const $=i=>document.getElementById(i),calm=()=>document.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches,wait=ms=>new Promise(r=>setTimeout(r,ms));
+const $=i=>document.getElementById(i),calm=()=>document.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches,wait=ms=>new Promise(r=>setTimeout(r,ms*BJ.pace()));
 const box=e=>{const r=e?.getBoundingClientRect?.();return r&&r.width?{x:r.x,y:r.y,w:r.width,h:r.height}:null};
 const spot=(x,y,w=26)=>({x:x-w/2,y:y-w/2,w,h:w});
 // Point du décor du croupier, dans ses propres coordonnées (260 × 200).
@@ -11,7 +11,7 @@ function fly(html,a,b,{delay=0,dur=480,spin=0,fade=false,arc=0}={}){
   if(!a||!b||calm())return Promise.resolve();
   const f=document.createElement('div');f.className='coin';f.innerHTML=html;Object.assign(f.style,{left:b.x+'px',top:b.y+'px',width:b.w+'px',height:b.h+'px'});document.body.append(f);flying.add(f);
   const dx=a.x+a.w/2-b.x-b.w/2,dy=a.y+a.h/2-b.y-b.h/2,s=Math.max(.3,Math.min(2,a.w/b.w));
-  const an=f.animate([{transform:`translate(${dx}px,${dy}px) rotate(${spin}deg) scale(${s})`},{transform:`translate(${dx*.45}px,${dy*.45-arc}px) rotate(${spin*.4}deg) scale(${(1+s)/2+.06})`,offset:.5},{transform:'none',opacity:fade?.2:1}],{duration:dur,delay,easing:'cubic-bezier(.35,.1,.25,1)',fill:'both'});
+  const an=f.animate([{transform:`translate(${dx}px,${dy}px) rotate(${spin}deg) scale(${s})`},{transform:`translate(${dx*.45}px,${dy*.45-arc}px) rotate(${spin*.4}deg) scale(${(1+s)/2+.06})`,offset:.5},{transform:'none',opacity:fade?.2:1}],{duration:dur*BJ.pace(),delay:delay*BJ.pace(),easing:'cubic-bezier(.35,.1,.25,1)',fill:'both'});
   return an.finished.catch(()=>{}).then(()=>{f.remove();flying.delete(f)})}
 const clear=()=>{flying.forEach(f=>f.remove());flying.clear()};
 
@@ -64,7 +64,7 @@ const trail=(x,y,dx)=>mark(`left:${dx>0?x:x+dx}px;top:${y-5}px;width:${Math.abs(
 /* grands moments */
 function party(main){if(calm())return;const g=document.createElement('div');g.className='glory';main.append(g);g.animate([{opacity:0},{opacity:1,offset:.15},{opacity:.8,offset:.6},{opacity:0}],{duration:2600}).onfinish=()=>g.remove();
   const W=innerWidth,H=innerHeight,cols=BJ.CHIPS[BJ.S.chips][2];
-  for(let i=0;i<34;i++){const d=document.createElement('div');d.className='coin';d.innerHTML=`<div class="chip" style="--c:${cols[i%5]};width:100%;height:100%"></div>`;const s=22+Math.random()*24;d.style.cssText=`left:${Math.random()*W}px;top:0;width:${s}px;height:${s}px`;document.body.append(d);
+  for(let i=0;i<(BJ.lite?10:34);i++){const d=document.createElement('div');d.className='coin';d.innerHTML=`<div class="chip" style="--c:${cols[i%5]};width:100%;height:100%"></div>`;const s=22+Math.random()*24;d.style.cssText=`left:${Math.random()*W}px;top:0;width:${s}px;height:${s}px`;document.body.append(d);
     const x=(Math.random()-.5)*120,sp=360+Math.random()*900;d.animate([{transform:`translate(0,-60px) rotateX(0) rotateZ(0)`},{transform:`translate(${x}px,${H+60}px) rotateX(${sp}deg) rotateZ(${sp/3}deg)`}],{duration:1300+Math.random()*1300,delay:Math.random()*700,easing:'cubic-bezier(.4,.1,.8,.7)',fill:'both'}).onfinish=()=>d.remove()}}
 const shake=main=>{if(!calm())main.animate([0,-5,5,-3,3,0].map(x=>({transform:`translateX(${x}px)`})),{duration:300})};
 
@@ -72,7 +72,7 @@ const shake=main=>{if(!calm())main.animate([0,-5,5,-3,3,0].map(x=>({transform:`t
 let tilt=0,tx=0,seen=0,asked=false;const grads=document.querySelectorAll('#sheens linearGradient');
 addEventListener('deviceorientation',e=>{if(e.gamma===null)return;tilt=e.gamma*2.2+(e.beta||0)*1.1;seen=Date.now()});
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){tilt=(e.clientX+e.clientY)*.16;seen=Date.now()}},{passive:true});
-setInterval(()=>{if(document.hidden||!ART.shiny(BJ.S?.card))return;if(Date.now()-seen>1500)tilt+=1.1;const d=tilt-tx;if(Math.abs(d)<.3)return;tx+=d*.3;grads.forEach(g=>g.setAttribute('gradientTransform',`translate(${(tx%240).toFixed(1)} 0)`))},50);
+setInterval(()=>{if(document.hidden||BJ.lite||!ART.shiny(BJ.S?.card))return;if(Date.now()-seen>1500)tilt+=1.1;const d=tilt-tx;if(Math.abs(d)<.3)return;tx+=d*.3;grads.forEach(g=>g.setAttribute('gradientTransform',`translate(${(tx%240).toFixed(1)} 0)`))},50);
 const askTilt=()=>{if(asked)return;asked=true;try{DeviceOrientationEvent.requestPermission?.().catch(()=>{})}catch(e){}};
 
 /* décors vivants */
@@ -82,5 +82,5 @@ const folk=()=>{const man=(x,s,o)=>`<path transform="translate(${x} 160) scale($
 const DECOR=[()=>'<i class="lamp" style="left:14%"></i><i class="lamp" style="left:86%"></i>',()=>many(7,()=>`<i class="glint" style="left:${R(4,96)}%;top:${R(6,62)}%;animation-delay:${R(-6,0)}s"></i>`),
   ()=>many(3,i=>`<i class="gull" style="top:${12+i*11}%;animation-delay:${-i*7-3}s;animation-duration:${22+i*6}s"></i>`),()=>'<b class="neon" style="left:15%">21</b><b class="neon two" style="left:86%">★</b>',
   ()=>many(3,i=>`<i class="star" style="left:${R(20,95)}%;top:${R(0,24)}%;animation-delay:${i*4+1}s"></i>`)+many(9,()=>`<i class="twk" style="left:${R(2,98)}%;top:${R(4,66)}%;animation-delay:${R(-4,0)}s"></i>`)];
-const dress=(scene,table,dealer)=>{const l=scene.querySelector('.live');if(!l||l.dataset.k===table+'/'+dealer)return;l.dataset.k=table+'/'+dealer;l.innerHTML=folk()+DECOR[table]()+(dealer===2?many(20,()=>`<i class="snow" style="left:${R(0,100)}%;animation-duration:${R(5,11)}s;animation-delay:${R(-11,0)}s;--d:${R(-24,24)}px;scale:${R(.5,1.3)}"></i>`):'')};
+const dress=(scene,table,dealer)=>{const l=scene.querySelector('.live');if(!l||l.dataset.k===table+'/'+dealer)return;l.dataset.k=table+'/'+dealer;l.innerHTML=table>4?YOKAI.DECOR[table-5]()+folk()+'<i class="dawn"></i>':folk()+DECOR[table]()+(dealer===2?many(20,()=>`<i class="snow" style="left:${R(0,100)}%;animation-duration:${R(5,11)}s;animation-delay:${R(-11,0)}s;--d:${R(-24,24)}px;scale:${R(.5,1.3)}"></i>`):'')};
 return{box,at,fly,clear,pay,stopPay,count,sweep,rack,shuffle,gestures,party,shake,askTilt,dress,spot,cutNow:()=>cutNow?.()}})();

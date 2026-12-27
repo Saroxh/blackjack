@@ -7,7 +7,7 @@ let win;
 function open() {
   win = new BrowserWindow({
     width: 1000, height: 820, minWidth: 380, minHeight: 600,
-    title: 'Blackjack', backgroundColor: '#2e0510', show: false,
+    title: 'Blackjack', backgroundColor: '#0d0812', show: false,
     icon: path.join(__dirname, 'build', 'icon.png'),
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true }
   });

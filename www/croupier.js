@@ -22,9 +22,9 @@ const Croupier=(root,id)=>{
         toss();SFX.card(.09);look(Math.max(-2.2,Math.min(2.2,(r.x+r.width/2-p.x)/90)),1.5);
         const f=document.createElement('div');f.className='fly';f.innerHTML=BJ.back('',0);Object.assign(f.style,{left:r.x+'px',top:r.y+'px',width:r.width+'px',height:r.height+'px'});f.firstChild.style.cssText='width:100%;height:100%;display:block';document.body.append(f);air.add(f);
         const x=p.x-r.x-r.width/2,y=p.y-r.y-r.height/2,s=Math.min(.7,34/r.width);
-        const a=f.animate([{transform:`translate(${x}px,${y}px) rotate(-62deg) scale(${s})`,opacity:0},{opacity:1,offset:.08},{transform:`translate(${x*.25}px,${y*.22}px) rotate(-14deg) scale(1.06)`,offset:.68},{transform:'none',opacity:1}],{duration:430,delay:110,easing:'cubic-bezier(.25,.6,.35,1)',fill:'both'});
+        const a=f.animate([{transform:`translate(${x}px,${y}px) rotate(-62deg) scale(${s})`,opacity:0},{opacity:1,offset:.08},{transform:`translate(${x*.25}px,${y*.22}px) rotate(-14deg) scale(1.06)`,offset:.68},{transform:'none',opacity:1}],{duration:430*BJ.pace(),delay:110*BJ.pace(),easing:'cubic-bezier(.25,.6,.35,1)',fill:'both'});
         a.onfinish=()=>{if(g!==gen)return;const end=()=>{f.remove();air.delete(f);el.style.opacity=''};if(hidden)return end();
-          f.animate([{transform:'none'},{transform:'scaleX(0)'}],{duration:90,easing:'ease-in',fill:'both'}).onfinish=()=>{if(g!==gen)return;end();el.animate([{transform:'scaleX(0)'},{transform:'none'}],{duration:130,easing:'ease-out'})}}},d)}
+          f.animate([{transform:'none'},{transform:'scaleX(0)'}],{duration:90*BJ.pace(),easing:'ease-in',fill:'both'}).onfinish=()=>{if(g!==gen)return;end();el.animate([{transform:'scaleX(0)'},{transform:'none'}],{duration:130,easing:'ease-out'})}}},d)}
   };
   const reveal=()=>{go(q('.foreL'),rot([0,0],[-16,.4],[7,.75],[0,1]),{duration:480,easing:'ease-in-out'});look(-.8,2);SFX.flip()};
   const shrug=()=>{for(const c of['.armL','.armR'])go(q(c),[{transform:'none'},{transform:'translateY(-9px)',offset:.35},{transform:'translateY(-9px)',offset:.65},{transform:'none'}],{duration:900,easing:'ease-in-out'});go(q('.head'),[{transform:'none'},{transform:'rotate(6deg) translateY(2px)',offset:.35},{transform:'rotate(6deg) translateY(2px)',offset:.65},{transform:'none'}],{duration:900})};

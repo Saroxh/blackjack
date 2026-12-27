@@ -8,6 +8,7 @@ const SFX=(()=>{
     out.gain.value=api.vol();return ac}catch(e){return null}};
   // Avant le premier toucher, le navigateur bloque le son: on n'empile rien, pour éviter une rafale.
   const awake=a=>a.state==='running'?Promise.resolve(true):Promise.race([a.resume().then(()=>a.state==='running'),new Promise(r=>setTimeout(r,350,false))]).catch(()=>false);
+  api.ctx=raw=>raw?ac:(()=>{const o=api.on;api.on=()=>true;const c=ctx();api.on=o;return c})();api.awake=a=>awake(a);
   const play=(k,g=1,rate=1)=>(at=0)=>{const a=ctx();if(!a)return;const t0=performance.now();awake(a).then(ok=>ok&&ready).then(ok=>{if(!ok)return;const t=a.currentTime+Math.max(0,at-(performance.now()-t0)/1000),L=buf[k];if(!L?.length)return;
     const s=a.createBufferSource(),v=a.createGain();s.buffer=L[Math.random()*L.length|0];s.playbackRate.value=rate*(.95+Math.random()*.1);v.gain.value=g*(.85+Math.random()*.15);s.connect(v).connect(out);s.start(Math.max(t,a.currentTime))})};
   const note=(f,at)=>{const a=ctx();if(!a||a.state!=='running')return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+at;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035,t+.04);g.gain.exponentialRampToValueAtTime(.0004,t+.5);o.connect(g).connect(out);o.start(t);o.stop(t+.55)};
@@ -15,8 +16,8 @@ const SFX=(()=>{
   api.big=()=>{play('win')();play('stack')(.35)};api.lose=()=>{};api.pop=play('chip',.5,.9);api.turn=()=>{note(392,0);note(523,.13)};
   const bytes=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0)).buffer,clips={};let cur=null,amb=null,ambOn=false;
   api.voice=()=>true;api.who=()=>0;api.amb=()=>true;
-  const PITCH=[1,1,.92,.86,.88,1.16]; // un timbre par croupier
-  api.speak=k=>{if(!api.voice())return;const a=ctx();if(!a)return;const w=api.who(),set=(LANG==='en'?'en':'fr')+(w===1?'f':'m'),b=VOICES[set][k];if(!b)return;const id=set+k,t0=performance.now();
+  const PITCH=[1,1,.92,.86,.88,1.16,.95,.84,1.09,.92]; // un timbre par croupier
+  api.speak=k=>{if(!api.voice())return;const a=ctx();if(!a)return;const w=api.who(),set=(LANG==='en'?'en':'fr')+(w===1||w>7?'f':'m'),b=VOICES[set][k];if(!b)return;const id=set+k,t0=performance.now();
     awake(a).then(ok=>{if(!ok)return;return(clips[id]??=a.decodeAudioData(bytes(b))).then(buf=>{if(performance.now()-t0>900)return;try{cur?.stop()}catch(e){}const s=cur=a.createBufferSource(),g=a.createGain();s.buffer=buf;s.playbackRate.value=PITCH[w]||1;g.gain.value=.85;s.connect(g).connect(out);s.start()})}).catch(()=>{})};
   api.say=t=>{const m=/^J'ai (\d+)$/.exec(t)||/^(\d+) pour la banque$/.exec(t);api.speak(m?'d'+m[1]:t==='Blackjack, bravo!'?'Blackjack!':t)};
   api.total=n=>api.speak('p'+n);

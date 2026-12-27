@@ -2,7 +2,7 @@
   "appId": "io.github.saroxh.blackjack",
   "appName": "Blackjack",
   "webDir": "www",
-  "backgroundColor": "#2e0510",
+  "backgroundColor": "#0d0812",
   "plugins": {
     "SystemBars": {
       "style": "DARK",

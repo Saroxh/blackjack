@@ -26,22 +26,24 @@ const busy=x=>['n-create','n-join','n-scan'].forEach(i=>$(i).disabled=x);
 const name=()=>clean($('n-name').value);
 
 /* invitation: affichage et lecture du code QR */
-$('n-invite').onclick=()=>{const q=qrcode(0,'M');q.addData('blackjack://table/'+code);q.make();const n=q.getModuleCount();let d='';
+BJ.qr=txt=>{const q=qrcode(0,'M');q.addData(txt);q.make();const n=q.getModuleCount();let d='';
   for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x+4} ${y+4}h1v1h-1z`;
-  $('n-qr').innerHTML=`<svg viewBox="0 0 ${n+8} ${n+8}" role="img" aria-label="${T('Code QR de la table')}" shape-rendering="crispEdges"><path d="M0 0h${n+8}v${n+8}H0z" fill="#fff"/><path d="${d}"/></svg>`;$('n-big').textContent=code;$('n-dlg').showModal()};
+  return`<svg viewBox="0 0 ${n+8} ${n+8}" role="img" aria-label="${T('Code QR de la table')}" shape-rendering="crispEdges"><path d="M0 0h${n+8}v${n+8}H0z" fill="#fff"/><path d="${d}"/></svg>`};
+$('n-invite').onclick=()=>{$('n-qr').innerHTML=BJ.qr('blackjack://table/'+code);$('n-big').textContent=code;$('n-dlg').showModal()};
 $('n-copy').onclick=async e=>{const b=e.currentTarget;let ok=true;try{await navigator.clipboard.writeText(T('Rejoins ma table de blackjack avec le code {0}',code))}catch(x){ok=false}
   b.textContent=T(ok?'Copié':'Copie impossible');setTimeout(()=>b.textContent=T('Copier le code'),1800)};
+$('n-scan').onclick=()=>BJ.scan(t=>{const c=readCode(t);if(!c)return false;$('n-cdlg').close();enterBy(c);return true});
 const readCode=t=>/^blackjack:\/\/table\/([A-Z0-9]{5})$/.exec(String(t))?.[1];
 const enterBy=c=>{if(role)return BJ.toast('Quitte d\'abord ta table actuelle.');lobby();$('n-code').value=c;if($('n-name').value.trim())goJoin();else say('Entre ton nom, puis touche Rejoindre.')};
 if(!navigator.mediaDevices?.getUserMedia)$('n-scan').hidden=true;
 let cam;const camOff=()=>{cam?.getTracks().forEach(t=>t.stop());cam=null;$('n-cam').srcObject=null};
 $('n-cdlg').addEventListener('close',camOff);
-$('n-scan').onclick=async()=>{const dlg=$('n-cdlg'),v=$('n-cam');$('n-cmsg').textContent=T('Vise le code QR affiché sur l\'appareil de ton ami.');dlg.showModal();
+BJ.scan=async use=>{const dlg=$('n-cdlg'),v=$('n-cam');$('n-cmsg').textContent=T('Vise le code QR affiché sur l\'appareil de ton ami.');dlg.showModal();
   try{const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});if(!dlg.open)return st.getTracks().forEach(t=>t.stop());cam=st;v.srcObject=st;await v.play()}
   catch(e){$('n-cmsg').textContent=T('Caméra inaccessible. Autorise-la dans les réglages, ou tape le code.');return}
   const k=document.createElement('canvas'),g=k.getContext('2d',{willReadFrequently:true});
   const look=()=>{if(!cam)return;if(v.videoWidth){const z=Math.min(1,640/Math.max(v.videoWidth,v.videoHeight));k.width=v.videoWidth*z;k.height=v.videoHeight*z;g.drawImage(v,0,0,k.width,k.height);
-      const f=g.getImageData(0,0,k.width,k.height),c=readCode(jsQR(f.data,k.width,k.height)?.data);if(c){SFX.pop();SFX.buzz(true);dlg.close();return enterBy(c)}}
+      const f=g.getImageData(0,0,k.width,k.height),c=jsQR(f.data,k.width,k.height)?.data;if(c&&use(c)){SFX.pop();SFX.buzz(true);return dlg.close()}}
     setTimeout(look,160)};look()};
 /* lien blackjack://table/CODE ouvert depuis l'appareil photo du téléphone */
 if(typeof capacitorExports!=='undefined'&&window.Capacitor?.isNativePlatform?.()){const app=capacitorExports.registerPlugin('App'),go=u=>{const c=readCode(u);if(c)enterBy(c)};
@@ -53,9 +55,9 @@ function begin(){stop();store('bj-name',name());busy(true);say('Connexion…')}
 function kill(){clearInterval(loop);clearInterval(beat);clearTimeout(opening);const p=peer;peer=conn=null;links.clear();return p}
 function stop(msg){
   try{if(role==='guest'&&conn?.open)conn.send({t:'bye'});for(const c of links.keys())c.send({t:'end'})}catch(e){}
-  session++;const p=kill();setTimeout(()=>p?.destroy(),150);C.stop();Stage.stopPay();SFX.ambience(false);$('n-rit').hidden=true;tbl=V=role=null;ended=away=false;bubs={};seen.clear();
+  session++;const p=kill();setTimeout(()=>p?.destroy(),150);C.stop();Stage.stopPay();SFX.ambience(false);MUSIC.stop();MUSIC.reset();$('n-rit').hidden=true;tbl=V=role=null;ended=away=false;bubs={};seen.clear();
   lock?.release?.().catch(()=>{});lock=null;busy(false);for(const d of['n-dlg','n-rdlg'])$(d).close();$('game').hidden=true;$('lobby').hidden=false;if(msg!==undefined)say(msg)}
-function enter(){SFX.ambience(true);busy(false);say('');$('lobby').hidden=true;$('game').hidden=false;$('n-title').textContent='Table '+code;awake()}
+function enter(){SFX.ambience(B.S.theme==='casino');MUSIC.start();busy(false);say('');$('lobby').hidden=true;$('game').hidden=false;$('n-title').textContent='Table '+code;awake()}
 const awake=async()=>{try{lock=await navigator.wakeLock?.request('screen')}catch(e){}};
 /* Un téléphone fige l'app en arrière-plan: l'hôte passe alors la table à un invité, puis se rassoit à son retour. */
 const mobile=window.BJ_MOBILE||!!window.Capacitor?.isNativePlatform?.();let away=false;
@@ -145,7 +147,7 @@ function update(v){
   $('game').dataset.role=role;
   const old=V;V=v;until=v.left?Date.now()+v.left:0;const me=v.ps[v.me];
   if(!old||old.ph!==v.ph){if(v.ph==='bet'){bet=me?.bet||0;seen.clear()}
-    if(v.ph==='done'&&me?.hands.length&&old){if(me.net>0){SFX.buzz(true);if(me.hands.some(natural)){SFX.big();Stage.party(document.querySelector('#game main'))}}else if(me.net<0&&me.hands.every(h=>total(h.c).t>21))Stage.shake(document.querySelector('#game main'));B.round({hands:me.hands,d:v.d,net:me.net,online:true})}
+    if(v.ph==='done'&&me?.hands.length&&old){if(me.net>0)me.hands.some(natural)?MUSIC.drop():MUSIC.win();else if(me.net<0)MUSIC.lose(me.hands.every(h=>total(h.c).t>21));if(me.net>0){SFX.buzz(true);if(me.hands.some(natural)){SFX.big();Stage.party(document.querySelector('#game main'))}}else if(me.net<0&&me.hands.every(h=>total(h.c).t>21))Stage.shake(document.querySelector('#game main'));B.round({hands:me.hands,d:v.d,net:me.net,online:true})}
     if(v.ph==='over'&&old&&ranks(v)[0].i===v.me)SFX.big()}
   if(old&&v.ps[v.host]&&old.ps[old.host]&&v.ps[v.host].tag!==old.ps[old.host].tag)B.toast(v.host===v.me?'L\'hôte est parti. Tu tiens maintenant la table.':T('{0} tient maintenant la table.',v.ps[v.host].name),v.host!==v.me);
   if(old&&v.ps.length>old.ps.length&&v.me!==v.ps.length-1)SFX.pop();
@@ -163,7 +165,7 @@ function update(v){
 function payAll(v){const L=[];v.ps.forEach((p,i)=>{const root=i===v.me?$('n-me'):$('n-seats').children[i-(i>v.me)];if(!root)return;const to=root.querySelector(i===v.me?'#n-say':'strong');[...root.querySelectorAll('.hand')].forEach((el,j)=>{const h=p.hands[j];if(h)L.push({el,bet:h.bet,res:h.res,pay:payout(h,v.d),to})})});Stage.pay($('n-scene'),L,h=>{const b=Stage.box(h.to);return b&&Stage.spot(b.x+b.w/2,b.y+b.h/2,24)})}
 // À la donne, le croupier sert chaque joueur à tour de rôle, puis lui-même, deux fois.
 const row=(c,k,seat=0)=>`<div class="row">${c.map((n,i)=>{const id=k+i+':'+n,isNew=!seen.has(id),fl=isNew&&seen.has(k+i+':-1');seen.add(id);
-  const cls=fl?'flip':isNew?'new':'',d=dealing&&i<2?(i*(V.ps.length+1)+seat)*230:0;return n<0?B.back(cls,d):B.cardSvg(n,cls,d)}).join('')}</div>`;
+  const cls=fl?'flip':isNew?'new':'',d=dealing&&i<2?(i*(V.ps.length+1)+seat)*230*B.pace():0;return n<0?B.back(cls,d):B.cardSvg(n,cls,d)}).join('')}</div>`;
 const RES=h=>T(h.res?{win:natural(h)?'Blackjack':'Gagné',push:'Égalité',lose:total(h.c).t>21?'Dépassé':'Perdu'}[h.res]:total(h.c).t>21?'Dépassé':'');
 const hand=(h,p,j,big)=>{const act=V.ph==='play'&&V.cur.p===p&&V.cur.h===j;
   return `<div class="hand ${act?'on':h.res==='win'?'win':''}">${row(h.c,p+'/',p)}<div class="tr"><div class="stake">${B.stake(h.bet)}</div><div class="tag ${dealing?'late':''}"><b>${B.show(h.c,h.done||h.res)}</b>${RES(h)||(big?' '+T('Mise '+B.fmt(h.bet)):'')}</div></div></div>`};

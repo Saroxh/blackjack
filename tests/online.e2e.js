@@ -73,5 +73,9 @@ const step=(m,t)=>console.log(m,t?`(${Math.round((Date.now()-t)/100)/10} s)`:'')
     const m=await msg(C);if(/gagne/.test(m))break;
     await new Promise(r=>setTimeout(r,80))}
   assert.equal(await msg(C),'Tu gagnes le tournoi!');step('tournoi de 10 manches terminé, l\'absent classé dernier',t);await shot(C,'rang');assert(gone,'hôte jamais parti');await C.click('[data-n=again]');await has(C,'#n-msg','Manche 1 sur 10');step('nouveau tournoi lancé');
+  { // transfert de sauvegarde
+    for(const p of[A,L]){if(await p.isVisible('#n-back'))await p.click('#n-back')}await A.evaluate(()=>{BJ.S.bank=98765;BJ.S.own.push('d8');BJ.S.dealer=8});
+    for(const p of[A,L]){await p.click('#setBtn');await p.click('#xferBtn')}await A.click('[data-xf=send]');const c=(await A.locator('#x-body .code').innerText({timeout:30000})).trim();await L.fill('#x-code',c);await L.click('[data-xf=get]');await L.click('[data-xf=yes]',{timeout:30000});
+    assert.deepEqual(await L.evaluate(()=>[BJ.S.bank,BJ.S.dealer,BJ.S.own.includes('d8')]),[98765,8,true]);await has(A,'#x-msg','Sauvegarde envoyée');step('sauvegarde transférée d\'un appareil à l\'autre')}
   assert.deepEqual(errs,[]);await b.close();console.log('OK');
 })().catch(e=>{console.error(e);process.exit(1)});
