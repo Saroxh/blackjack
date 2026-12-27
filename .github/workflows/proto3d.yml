@@ -1,4 +1,4 @@
-name: Prototype 3D
+name: Essai 3D
 
 on:
   push:
@@ -16,10 +16,10 @@ jobs:
         with: { node-version: 22 }
       - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: 21 }
-      - run: npm ci && cd proto3d && npm ci && npm run build
+      - run: npm ci && npm run build
       - name: Identité séparée, pour s'installer à côté du jeu
         run: |
-          sed -i 's/"io.github.saroxh.blackjack"/"io.github.saroxh.blackjack.proto3d"/; s/"appName": "Blackjack"/"appName": "Blackjack 3D"/; s#"webDir": "www"#"webDir": "proto3d/dist"#' capacitor.config.json
+          sed -i 's/"io.github.saroxh.blackjack"/"io.github.saroxh.blackjack.proto3d"/; s/"appName": "Blackjack"/"appName": "Blackjack 3D"/' capacitor.config.json
           sed -i 's/applicationId "io.github.saroxh.blackjack"/applicationId "io.github.saroxh.blackjack.proto3d"/' android/app/build.gradle
           sed -i 's#>Blackjack<#>Blackjack 3D<#; s#name="\(package_name\|custom_url_scheme\)">io.github.saroxh.blackjack<#name="\1">io.github.saroxh.blackjack.proto3d<#' android/app/src/main/res/values/strings.xml
           sed -i 's/android:scheme="blackjack"/android:scheme="blackjack3d"/' android/app/src/main/AndroidManifest.xml
@@ -33,12 +33,12 @@ jobs:
         run: |
           export KEYSTORE_FILE="$RUNNER_TEMP/cle.p12"
           printf %s "$ANDROID_KEYSTORE" | base64 -d > "$KEYSTORE_FILE"
-          export APP_VERSION=$(node -p "require('../proto3d/package.json').version")
+          export APP_VERSION=3.0.0-essai.$BUILD_NUMBER
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon
-          cp app/build/outputs/apk/release/app-release.apk ../Blackjack-3D-prototype.apk
+          cp app/build/outputs/apk/release/app-release.apk ../Blackjack-3D-essai.apk
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
-          $BT/apksigner verify --print-certs ../Blackjack-3D-prototype.apk
-          $BT/aapt2 dump badging ../Blackjack-3D-prototype.apk | grep -E "^package|application-label:"
+          $BT/apksigner verify --print-certs ../Blackjack-3D-essai.apk
+          $BT/aapt2 dump badging ../Blackjack-3D-essai.apk | grep -E "^package|application-label:"
       - uses: actions/upload-artifact@v7
-        with: { name: apk-3d, path: Blackjack-3D-prototype.apk, if-no-files-found: error }
+        with: { name: apk-3d, path: Blackjack-3D-essai.apk, if-no-files-found: error }

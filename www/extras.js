@@ -42,9 +42,9 @@ $('setBtn').onclick=()=>{sets();$('settings').showModal()};
 $('settings').addEventListener('click',e=>{const k=e.target.dataset?.set;if(!k)return;BJ.S[k]=!BJ.S[k];BJ.save();sets();if(k==='vib')SFX.buzz(true);if(k==='persp')BJ.dress();if(k==='voice')SFX.speak('Bienvenue!')});
 $('count').addEventListener('close',BJ.homeInfo);
 // Réglages à plusieurs choix
-const CYC={theme:[['yokai','Rave de yōkai'],['casino','Casino']],mus:[[0,'Aucune'],[.2,'Faible'],[.4,'Moyenne'],[.8,'Forte']],fx:[['auto','Automatiques'],['full','Complètes'],['lite','Allégées']],fast:[[false,'Normale'],[true,'Rapide']]};
+const CYC={theme:[['yokai','Rave de yōkai'],['casino','Casino']],mus:[[0,'Aucune'],[.2,'Faible'],[.4,'Moyenne'],[.8,'Forte']],fx:[['auto','Automatiques'],['full','Complètes'],['lite','Allégées']],fast:[[false,'Normale'],[true,'Rapide']],view:[['3d','3D'],['2d','2D']],cam:[[true,'Mobile'],[false,'Fixe']]};
 const cyc=()=>document.querySelectorAll('[data-cyc]').forEach(b=>{const L=CYC[b.dataset.cyc];b.dataset.l=T((L.find(x=>x[0]===BJ.S[b.dataset.cyc])||L[0])[1])});
-$('settings').addEventListener('click',e=>{const k=e.target.dataset?.cyc;if(!k)return;const L=CYC[k],v=L[(L.findIndex(x=>x[0]===BJ.S[k])+1)%L.length][0];if(k==='theme'){BJ.setTheme(v);if(v==='casino')MUSIC.stop()}else BJ.S[k]=v;BJ.save();if(k==='mus'){v?(MUSIC.start(),MUSIC.setVol()):MUSIC.stop()}if(k==='fx'){autoLite=false;BJ.setLite()}cyc()});
+$('settings').addEventListener('click',e=>{const k=e.target.dataset?.cyc;if(!k)return;const L=CYC[k],v=L[(L.findIndex(x=>x[0]===BJ.S[k])+1)%L.length][0];if(k==='theme'){BJ.setTheme(v);if(v==='casino')MUSIC.stop()}else BJ.S[k]=v;BJ.save();if(k==='mus'){v?(MUSIC.start(),MUSIC.setVol()):MUSIC.stop()}if(k==='fx'){autoLite=false;BJ.setLite()}if(k==='view')window.V3?.dress();cyc()});
 $('settings').addEventListener('close',()=>{if(!$('home').hidden){MUSIC.stop();BJ.home()}});
 /* rythme, mode allégé automatique, lever du jour */
 let autoLite=false,slow=0;BJ.pace=()=>BJ.S?.fast?.5:1;BJ.lite=false;

@@ -264,6 +264,14 @@ body[data-felt='5']::after,body[data-felt='5'] #net::before{content:'';position:
 .yokai #home nav .big small{width:calc(100% - var(--n));flex:none;text-align:center;padding:0 8px;font-size:13px;line-height:1.2;opacity:1}.yokai #home nav #h-solo,.yokai #home nav #netBtn{background-image:repeating-linear-gradient(#0d0812 0 5px,#0000 5px 10px);background-size:2px 100%;background-position:var(--n) 0;background-repeat:no-repeat}
 .yokai #home nav button:not(.big){box-shadow:inset 0 0 0 1.5px #7a4fa3}.yokai #home nav .ready{box-shadow:inset 0 0 0 2px #c8ff2e!important}
 .yokai dialog::backdrop{background:#0d0812c4}.yokai #game.over main{justify-content:flex-start}
+/* table 3D: le jeu ne garde que ses étiquettes et ses boutons */
+#gl3{position:fixed;inset:0;width:100%;height:100%;z-index:-1;display:none}.v3d #gl3{display:block}.v3d::before,.v3d::after,.v3d>.beam,.v3d #print{display:none!important}.v3d>main{overflow:hidden;touch-action:none}
+.v3d #scene{position:absolute!important;inset:0;height:auto;margin:0;pointer-events:none;isolation:auto}.v3d #scene::before,.v3d #scene::after,.v3d #scene>.live,.v3d #scene>.dealer,.v3d #scene>.rack{display:none!important}.v3d #scene .sign{top:calc(var(--st) + 62px);bottom:auto;right:10px;z-index:1}
+.v3d #dealer,.v3d #hands>.hand,.v3d #spot{position:absolute!important;left:0;top:0;gap:0}.v3d #dealer .row,.v3d #hands .row,.v3d #hands .stake,.v3d #pile{display:none}.v3d #hands{position:absolute!important;inset:0;min-height:0;display:block;pointer-events:none}.v3d #spot{pointer-events:auto;background:none;border-color:#0000;width:112px;height:96px}.v3d #spot span{bottom:-14px}.v3d .many .wait{opacity:.75}.v3d .many3 .tag{font-size:13px;padding:2px 8px;gap:5px}.v3d .many3 .tag b{font-size:16px}
+.v3d:has(.many3):has(#hit) #msg{display:none}.v3d #mid{position:absolute!important;left:0;right:0;bottom:0;padding:0 10px;pointer-events:none}.v3d #msg{min-height:0}.v3d #coach{min-height:0;text-shadow:0 1px 4px #000}.v3d #gtip{text-shadow:0 1px 4px #000}.v3d .paint{top:44%!important}
+.v3d #rit{inset:0;height:auto;background:none;display:block;padding:0;z-index:5}.v3d #rit p{font-size:clamp(15px,4.6vw,22px);position:absolute;left:16px;right:16px;bottom:78px}.v3d #rit .p{position:absolute;left:50%;bottom:14px;translate:-50% 0}.v3d #rit .deck{position:absolute;height:120px;background:none!important;box-shadow:none}.v3d #rit .deck input{inset:0;height:100%}
+@media(max-height:480px){.v3d footer{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);min-height:0;max-width:900px}.v3d #gtip{display:none}.v3d #msg{font-size:20px}}
+.v3d footer{position:relative}body.v3d footer::before{content:'';position:fixed;z-index:-1;inset:auto 0 0;height:230px;background:linear-gradient(#0d081200,#0d0812b0 55%,#0d0812e0);pointer-events:none}
 body.lite #grain,body.lite .beam,body.lite .scene::after,body.lite .live::after{display:none!important}body.lite .stake,body.lite #pile{filter:none}
 @media (prefers-reduced-motion:reduce){.beam{display:none}}
 #x-code{font:800 24px/1 var(--fb);letter-spacing:.14em;text-transform:uppercase;width:100%;min-height:54px;border:2px solid rgb(var(--tint)/.35);background:rgb(var(--tint)/.06);color:var(--dink);padding:0 14px;text-align:center}#x-body .code{font:800 30px/1 var(--fb);letter-spacing:.12em;text-align:center}#x-qr svg{display:block;width:min(100%,230px);margin:0 auto 14px}
@@ -303,7 +311,7 @@ body.lite #grain,body.lite .beam,body.lite .scene::after,body.lite .live::after{
 <li>Conseil indique le coup de la stratégie de base. L'entraîneur, dans les réglages, juge chacun de tes coups.</li><li>Les jetons sont fictifs.</li></ul>
 <p>Clavier: T tirer, R rester, D doubler, S séparer, C conseil, Entrée distribuer.</p>
 <button class="x full" data-x style="text-align:center">Fermer</button></dialog>
-<dialog id="settings"><h2>Réglages</h2><button class="tog" data-cyc="theme">Style du jeu</button><button class="tog" data-cyc="mus">Musique</button>
+<dialog id="settings"><h2>Réglages</h2><button class="tog" data-cyc="theme">Style du jeu</button><button class="tog" data-cyc="view">Table</button><button class="tog" data-cyc="cam">Caméra 3D</button><button class="tog" data-cyc="mus">Musique</button>
 <button class="tog" data-set="coach">Entraîneur de stratégie</button><button class="tog" id="volBtn">Volume des sons</button><button class="tog" data-set="voice">Voix du croupier</button><button class="tog" data-set="amb">Ambiance de casino</button><button class="tog" data-set="vib">Vibrations</button><button class="tog" data-set="gest">Gestes sur le tapis</button><button class="tog" data-set="persp">Table en perspective</button><button class="tog" data-cyc="fx">Animations</button><button class="tog" data-cyc="fast">Vitesse du jeu</button><button class="full" id="xferBtn">Transférer ma sauvegarde</button>
 <p style="font-size:14px;margin:8px 0 4px">Gestes: touche le tapis pour tirer, glisse de côté pour rester.</p><p id="ver" style="font-size:14px;margin:0 0 4px"></p><p style="font-size:13px;margin:0 0 12px" data-raw>Piper · UPMC Pierre &amp; Jessica (CC BY-SA 4.0), Joe, LJSpeech · Kenney (CC0)</p><button class="x full" data-x style="text-align:center">Fermer</button></dialog>
 <dialog id="goals"><h2>Défis du jour</h2><p id="stars"></p><div id="goalList" style="margin-bottom:16px"></div><button class="x full" data-x style="text-align:center">Fermer</button></dialog>
@@ -353,6 +361,7 @@ body.lite #grain,body.lite .beam,body.lite .scene::after,body.lite .live::after{
 <script src="extras.js"></script>
 <script src="free.js"></script>
 <script src="arcade.js"></script>
+<script src="lib/table3d.js"></script>
 <script>
 {
 
@@ -360,7 +369,7 @@ const $=i=>document.getElementById(i),KEY='blackjack-v1',fmt=n=>n.toLocaleString
 const CH=[[5,'#d5304a'],[25,'#1f8a5b'],[100,'#23232b'],[500,'#6b3fa0'],[1000,'#e08a00']];
 const NAMES={hit:'Tirer',stand:'Rester',double:'Doubler',split:'Séparer'};
 const BASE=['b0','f0','c0','d0','t0','j0','b5','f5','c8','d6','t5','j5'];
-const fresh=()=>({bank:1000,bet:25,shoe:[],stop:1,tbl:0,seenG:0,d:[],hands:[],cur:0,ph:'bet',ins:0,open:false,msg:'Place ta mise',st:{n:0,w:0,l:0,p:0,bj:0,top:1000,cn:0,cok:0},vol:.6,vib:true,voice:true,amb:true,gest:true,persp:true,coach:false,stars:0,own:[...BASE],...YOKAI.OUTFIT.yokai,theme:'yokai',outfit:{},mus:.4,fx:'auto',fast:false,streak:0,day:null});
+const fresh=()=>({bank:1000,bet:25,shoe:[],stop:1,tbl:0,seenG:0,d:[],hands:[],cur:0,ph:'bet',ins:0,open:false,msg:'Place ta mise',st:{n:0,w:0,l:0,p:0,bj:0,top:1000,cn:0,cok:0},vol:.6,vib:true,voice:true,amb:true,gest:true,persp:true,coach:false,stars:0,own:[...BASE],...YOKAI.OUTFIT.yokai,theme:'yokai',outfit:{},mus:.4,fx:'auto',fast:false,view:'3d',cam:true,streak:0,day:null});
 const look=()=>{const o={};for(const k in YOKAI.OUTFIT.yokai)o[k]=S[k];return o};
 let hold=-1; // carte gardée face cachée pour l'effet
 let S,seen=new Set(),tip='',note='',run=0;
@@ -394,9 +403,10 @@ const TABLES=[['Acajou',0,'#a3642f','#6b3a1c','repeating-linear-gradient(90deg,#
 const CHIPS=[['Classique',0,['#d5304a','#1f8a5b','#23232b','#6b3fa0','#e08a00'],'#fff'],['Bonbon',3000,['#ff8fab','#7ed6b5','#8fb8ff','#c9a0ff','#ffc46b'],'#3a1630'],['Or et noir',7000,['#8a5a20','#3b3b46','#17171d','#6e1423','#b8860b'],'#ffe9ae'],['Néon',11000,['#ff3f8e','#12d6a3','#1fa8ff','#a24bff','#ffb01f'],'#fff'],['Pierres précieuses',16000,['#c1123f','#0d8a55','#1b4fc4','#7a24b5','#d98a00'],'#fff']];
 TABLES.push(...YOKAI.TABLES);CHIPS.push(YOKAI.CHIPS);
 const dress=()=>{document.body.classList.toggle('yokai',S.theme==='yokai');BJ.setLite();const f=FELTS[S.felt],t=TABLES[S.table],c=CHIPS[S.chips],r=document.documentElement.style;['--glow','--felt','--deep','--rail'].forEach((v,i)=>r.setProperty(v,f[i+2]));
-  r.setProperty('--edge1',t[2]);r.setProperty('--edge2',t[3]);r.setProperty('--room',t[4]);{const L=[['#ffd98a'],['#fff1c4'],['#ffb35c','#ff7a9c'],['#38f0ff','#ff5fd0'],['#aab6ff','#d7a6ff'],['#c8ff2e','#ff3d8b'],['#ff8a2e','#ff3d8b'],['#ffd06b','#a06bff']][S.table];r.setProperty('--lampA',L[0]);r.setProperty('--lampB',L[1]||L[0])}document.body.dataset.felt=S.felt;r.setProperty('--t',c[3]);document.body.dataset.chips=S.chips;CH.forEach((x,i)=>x[1]=c[2][i]);ART.skin=S.card;Croupier.all.forEach(d=>d(S.dealer));document.body.classList.toggle('persp',S.persp);document.querySelectorAll('.scene').forEach(x=>Stage.dress(x,S.table,S.dealer))};
+  r.setProperty('--edge1',t[2]);r.setProperty('--edge2',t[3]);r.setProperty('--room',t[4]);{const L=[['#ffd98a'],['#fff1c4'],['#ffb35c','#ff7a9c'],['#38f0ff','#ff5fd0'],['#aab6ff','#d7a6ff'],['#c8ff2e','#ff3d8b'],['#ff8a2e','#ff3d8b'],['#ffd06b','#a06bff']][S.table];r.setProperty('--lampA',L[0]);r.setProperty('--lampB',L[1]||L[0])}document.body.dataset.felt=S.felt;r.setProperty('--t',c[3]);document.body.dataset.chips=S.chips;CH.forEach((x,i)=>x[1]=c[2][i]);ART.skin=S.card;Croupier.all.forEach(d=>d(S.dealer));document.body.classList.toggle('persp',S.persp);document.querySelectorAll('.scene').forEach(x=>Stage.dress(x,S.table,S.dealer));window.V3?.dress()};
 
 const C=Croupier($('scene'),'c1'),MAIN=document.querySelector('body>main');
+window.V3?.dealer(C);
 const calmDown=()=>{hold=-1;Anim.still($('scene'));Anim.light(MAIN);MAIN.classList.remove('slow')};
 
 /* affichage */
@@ -426,7 +436,7 @@ function render(dealt){
   else if(S.ph==='play')f.innerHTML=`<div class="g">${btn('hit','Tirer','p')}${btn('stand','Rester','p')}</div><div class="g">${btn('double','Doubler','a',!canD(h))}${btn('split','Séparer','a',!canS(h))}${btn('hint',tip||'Conseil',tip?'a tip':'a')}</div>`;
   else if(S.ph==='done'){const same=S.last<=S.bank&&S.last>=rule().min&&S.last<=rule().max;f.innerHTML=`<div class="g">${btn('change',S.bank<5?'Continuer':'Changer la mise',same?'a':'p')}${same?btn('again','Rejouer '+fmt(S.last),'p'):''}</div>`}
   else f.innerHTML='';
-  C.launch([$('dealer'),$('hands')]);save();
+  window.V3?.sync({ph:S.ph,d:[...S.d],hide,hold,hands:S.hands.map(h=>({c:[...h.c],bet:h.bet})),cur:S.cur,bet:S.bet,ins:S.ins,dealt:!!dealt});if(!window.V3?.live())C.launch([$('dealer'),$('hands')]);save();
 }
 
 /* déroulement */
@@ -508,19 +518,19 @@ $('foot').onclick=$('hands').onclick=e=>{const t=e.target.closest('button');if(!
 addEventListener('keydown',e=>{if(document.querySelector('dialog[open],#net:not([hidden]),#home:not([hidden])')||e.ctrlKey||e.metaKey||e.repeat)return;const k={t:'hit',r:'stand',d:'double',s:'split',c:'hint'}[e.key.toLowerCase()];
   if(k)play(k);else if(e.key==='Enter'&&!e.target.closest('button'))S.ph==='bet'?deal():S.ph==='done'&&($('again')||$('change')).click()});
 $('statsBtn').onclick=()=>{const s=S.st;$('dl').innerHTML=[['Manches jouées',s.n],['Gagnées',s.n?`${s.w} (${Math.round(s.w/s.n*100)}${LANG==='en'?'':' '}%)`:0],['Perdues',s.l],['Égalités',s.p],['Blackjacks',s.bj],['Record de jetons',fmt(s.top)],['Bons coups (entraîneur)',s.cn?T(`${Math.round((s.cok||0)/s.cn*100)} % sur ${s.cn}`):'—']].map(([x,y])=>`<dt>${T(x)}</dt><dd>${y}</dd>`).join('');$('stats').showModal()};
-$('reset').onclick=()=>{run++;calmDown();const{vol,vib,coach,stars,own,back,felt,card,dealer,table,chips,day,free,voice,amb,gest,persp,scratch,theme,outfit,mus,fx,fast}=S;S={...fresh(),vol,vib,coach,stars,own,back,felt,card,dealer,table,chips,day,free,voice,amb,gest,persp,scratch,theme,outfit,mus,fx,fast};note='';seen.clear();$('stats').close();render();BJ.homeInfo()};
+$('reset').onclick=()=>{run++;calmDown();const{vol,vib,coach,stars,own,back,felt,card,dealer,table,chips,day,free,voice,amb,gest,persp,scratch,theme,outfit,mus,fx,fast,view,cam}=S;S={...fresh(),vol,vib,coach,stars,own,back,felt,card,dealer,table,chips,day,free,voice,amb,gest,persp,scratch,theme,outfit,mus,fx,fast,view,cam};note='';seen.clear();$('stats').close();render();BJ.homeInfo()};
 document.querySelectorAll('dialog').forEach(d=>d.onclick=e=>{if(e.target===d||e.target.closest('[data-x]'))d.close()});
 
 const start=()=>{let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   S=o&&o.st&&o.shoe?{...fresh(),...o}:fresh();S.own=[...new Set([...S.own,...BASE])];if(o&&!o.theme){S.outfit={casino:look()};Object.assign(S,YOKAI.OUTFIT.yokai);S.theme='yokai';S.hello=true}if(o&&o.snd===false&&o.vol===undefined)S.vol=0;S.d.forEach((n,i)=>seen.add(i===1&&!S.open?'h'+n:n));S.hands.forEach(h=>h.c.forEach(n=>seen.add(n)));if(S.ph==='cut')S.ph='bet';if(!RULES[S.tbl])S.tbl=0;S.night=0;dress();render();BJ.boot();if(S.ph==='dealer')dealer(400)};
-Object.assign(BJ,{CH,NAMES,BACKS,FELTS,TABLES,CHIPS,fmt,stake,rule,cardSvg,back,backN,show,pile,dress,save,render});Object.defineProperty(BJ,'S',{get:()=>S});
+Object.assign(BJ,{CH,NAMES,BACKS,FELTS,TABLES,CHIPS,fmt,cc,lab,stake,rule,cardSvg,back,backN,show,pile,dress,save,render});Object.defineProperty(BJ,'S',{get:()=>S});
 // Changer de style garde la tenue de chacun.
 BJ.setTheme=t=>{if(t===S.theme)return;S.outfit={...S.outfit,[S.theme]:look()};S.theme=t;Object.assign(S,S.outfit[t]||YOKAI.OUTFIT[t]);seen.clear();S.d.forEach((n,i)=>seen.add(i===1&&!S.open?'h'+n:n));S.hands.forEach(h=>h.c.forEach(n=>seen.add(n)));dress();render()};
-BJ.adopt=d=>{run++;calmDown();const keep={vol:S.vol,vib:S.vib,voice:S.voice,amb:S.amb,gest:S.gest,persp:S.persp,mus:S.mus,fx:S.fx,fast:S.fast,coach:S.coach,day:S.day};S={...fresh(),...d,...keep,own:[...new Set([...d.own,...BASE])]};note='';seen.clear();dress();render();save();BJ.homeInfo()};
-BJ.enter=()=>{$('ptxt').textContent=T('Blackjack paie 3 pour 2');$('ptx2').textContent=T('Assurance paie 2 pour 1');SFX.ambience(S.theme==='casino');MUSIC.start();BJ.level();idle();if(S.ph==='bet')C.say('Faites vos jeux')};
+BJ.adopt=d=>{run++;calmDown();const keep={vol:S.vol,vib:S.vib,voice:S.voice,amb:S.amb,gest:S.gest,persp:S.persp,mus:S.mus,fx:S.fx,fast:S.fast,view:S.view,cam:S.cam,coach:S.coach,day:S.day};S={...fresh(),...d,...keep,own:[...new Set([...d.own,...BASE])]};note='';seen.clear();dress();render();save();BJ.homeInfo()};
+BJ.enter=()=>{window.V3?.enter();$('ptxt').textContent=T('Blackjack paie 3 pour 2');$('ptx2').textContent=T('Assurance paie 2 pour 1');SFX.ambience(S.theme==='casino');MUSIC.start();BJ.level();idle();if(S.ph==='bet')C.say('Faites vos jeux')};
 // S'asseoir à une table: nouvelles limites, nouveau sabot.
 BJ.sit=i=>{calmDown();if(i!==S.tbl||!S.shoe.length){run++;Stage.cutNow();S.tbl=i;S.shoe=[];S.stop=1}S.d=[];S.hands=[];S.ph='bet';const R=rule();S.bet=Math.max(R.min,Math.min(S.bet,R.max,S.bank));if(S.bet>S.bank||S.bet%R.chips[0])S.bet=R.min<=S.bank?R.min:0;S.msg=S.bank<R.min?'Mise minimum trop haute':'Place ta mise';note='';seen.clear();render()};
-Stage.gestures(document.querySelector('body>main'),()=>S.gest&&S.ph==='play'&&$('home').hidden&&!document.querySelector('dialog[open]'),k=>play(k));
+Stage.gestures(document.querySelector('body>main'),e=>S.gest&&S.ph==='play'&&(!e||!window.V3?.live()||e.clientY>innerHeight*.42)&&$('home').hidden&&!document.querySelector('dialog[open]'),k=>play(k));
 start();
 }
 </script>

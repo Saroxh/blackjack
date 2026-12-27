@@ -53,7 +53,7 @@ async function shuffle(scene,C,{cut=true,host=$('rit')}={}){
 
 /* gestes: toucher le tapis pour tirer, glisser de côté pour rester */
 function gestures(el,can,act){let p=null,last=0;
-  el.addEventListener('pointerdown',e=>{p=e.isPrimary&&!e.target.closest('button,input,a')&&can()?{x:e.clientX,y:e.clientY,t:e.timeStamp}:null});
+  el.addEventListener('pointerdown',e=>{p=e.isPrimary&&!e.target.closest('button,input,a')&&can(e)?{x:e.clientX,y:e.clientY,t:e.timeStamp}:null});
   el.addEventListener('pointercancel',()=>p=null);
   el.addEventListener('pointerup',e=>{if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y,dt=e.timeStamp-p.t;p=null;if(!can()||e.timeStamp-last<550||document.querySelector('.fly'))return;
     if(Math.abs(dx)>70&&Math.abs(dy)<Math.abs(dx)*.6&&dt<900){last=e.timeStamp;trail(e.clientX-dx,e.clientY,dx);act('stand')}else if(Math.hypot(dx,dy)<12&&dt<400){last=e.timeStamp;ping(e.clientX,e.clientY);act('hit')}})}

@@ -4,6 +4,7 @@
   "private": true,
   "description": "Jeu de blackjack avec jetons fictifs",
   "scripts": {
+    "build": "node src3d/build.js",
     "sync": "cap sync",
     "android": "cap open android",
     "ios": "cap open ios"
@@ -16,6 +17,9 @@
     "@capacitor/ios": "8.7.2"
   },
   "devDependencies": {
-    "@capacitor/cli": "8.7.2"
+    "@capacitor/cli": "8.7.2",
+    "three": "0.188.0",
+    "@dimforge/rapier3d-compat": "0.21.0",
+    "esbuild": "0.28.2"
   }
 }
