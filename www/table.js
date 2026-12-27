@@ -1,9 +1,13 @@
 // Table à plusieurs. Seul l'appareil de l'hôte exécute ce moteur; les autres reçoivent view().
 // Si l'hôte part, un invité reprend la table avec Table.restore() à partir de sa dernière view().
 'use strict';
-const DELAY={bet:25000,ins:15000,turn:30000,dealer:1000,sus:3300,done:6000,away:120000,grace:15000};
+const DELAY={bet:25000,ins:15000,turn:30000,dealer:1000,sus:3800,done:6000,away:120000,grace:15000};
+// Niveaux de mise: jetons de départ, mise minimum et jetons proposés. Le niveau 0 est celui des versions 3.0 et avant.
+const STAKES=[{min:5,bank:1000,chips:[5,25,100,500,1000]},{min:25,bank:5000,chips:[25,50,100,500,1000]},{min:100,bank:20000,chips:[100,500,1000,5000,10000]},{min:500,bank:100000,chips:[500,1000,5000,10000,25000]}];
 class Table{
-  constructor(code,tour=0){Object.assign(this,{code,shuf:false,players:[],d:[],shoe:newShoe(),open:false,ph:'bet',at:0,cur:null,host:null,grace:0,tour:tour?{n:Math.abs(tour),r:0,...(tour<0?{duel:true}:{})}:null})} // tour négatif: duel à deux
+  constructor(code,tour=0,stake=0){Object.assign(this,{code,stake:STAKES[stake]?stake:0,shuf:false,players:[],d:[],shoe:newShoe(),open:false,ph:'bet',at:0,cur:null,host:null,grace:0,tour:tour?{n:Math.abs(tour),r:0,...(tour<0?{duel:true}:{})}:null})} // tour négatif: duel à deux
+  get min(){return STAKES[this.stake].min}
+  get start(){return{bank:STAKES[this.stake].bank,bet:Math.max(25,this.min)}}
   get max(){return this.tour?.duel?2:5}
   tag(id){return sha256(this.code+':'+id).slice(0,24)}
   find(id){return this.players.find(p=>p.id===id)}
@@ -15,17 +19,17 @@ class Table{
       if(this.tour&&this.tour.r)return'tour';
       if(this.players.length>=this.max&&this.ph==='bet')this.players=this.players.filter(x=>x.on);
       if(this.players.length>=this.max)return'full';
-      p={id,tag:this.tag(id),bank:1000,bet:25,ready:false,hands:[],ins:0,asked:true,net:0};this.players.push(p);
+      p={id,tag:this.tag(id),...this.start,ready:false,hands:[],ins:0,asked:true,net:0};this.players.push(p);
     }
     this.host??=id;p.name=name;if(Number.isInteger(av)&&av>=0&&av<12)p.av=av;p.on=true;p.off=0;return p;
   }
   drop(id,now,bye){const p=this.find(id);if(!p)return;p.on=false;p.off=bye?-Infinity:now;if(this.ph==='bet'){p.ready=false;this.check(now)}}
   bet(id,v){const p=this.find(id);if(!p||this.ph!=='bet'||p.ready||!Number.isInteger(v)||v<0||v%5||v>p.bank)return;p.bet=v}
-  refill(id){const p=this.find(id);if(p&&!this.tour&&this.ph==='bet'&&p.bank<5){p.bank=1000;p.bet=25}}
-  ready(id,now){const p=this.find(id);if(!p||this.shuf||this.ph!=='bet'||p.bet<5||p.bet>p.bank)return;p.ready=!p.ready;this.check(now)}
+  refill(id){const p=this.find(id);if(p&&!this.tour&&this.ph==='bet'&&p.bank<this.min)Object.assign(p,this.start)}
+  ready(id,now){const p=this.find(id);if(!p||this.shuf||this.ph!=='bet'||p.bet<this.min||p.bet>p.bank)return;p.ready=!p.ready;this.check(now)}
   check(now){ // départ quand tout le monde est prêt, sinon au bout du délai
     if(this.shuf)return;
-    const on=this.players.filter(p=>p.on&&(!this.tour||p.bank>=5)),r=on.filter(p=>p.ready).length;
+    const on=this.players.filter(p=>p.on&&(!this.tour||p.bank>=this.min)),r=on.filter(p=>p.ready).length;
     if(this.tour?.duel&&!this.tour.r&&on.length<2)return;
     if(r&&r===on.length)this.deal(now);else if(!r&&!(this.tour&&this.tour.r))this.at=0;else if(!this.at)this.at=now+DELAY.bet;
   }
@@ -76,20 +80,20 @@ class Table{
     this.at=0;this.d=[];this.open=false;this.cur=null;
     for(const p of this.players){p.hands=[];p.ins=0;p.net=0;p.ready=false;p.bet=Math.min(p.bet,Math.floor(p.bank/5)*5)}
     const T=this.tour;
-    if(T&&(T.r>=T.n||!this.players.some(p=>p.bank>=5&&(p.on||now-p.off<DELAY.away))))this.ph='over';
+    if(T&&(T.r>=T.n||!this.players.some(p=>p.bank>=this.min&&(p.on||now-p.off<DELAY.away))))this.ph='over';
     else{this.ph='bet';if(T&&T.r)this.at=now+DELAY.bet}
   }
   again(id){ // nouveau tournoi, lancé par l'hôte
     if(this.ph!=='over'||id!==this.host)return;
-    this.players=this.players.filter(p=>p.on);for(const p of this.players){p.bank=1000;p.bet=25}
+    this.players=this.players.filter(p=>p.on);for(const p of this.players)Object.assign(p,this.start)
     this.tour.r=0;this.ph='bet';this.at=0}
   tick(now){ // renvoie true si la table a changé
     if(this.ph==='over')return false;
     if(this.ph==='bet'){const n=this.players.length;
       if(!this.tour||!this.tour.r)this.players=this.players.filter(p=>p.on||now-p.off<DELAY.away);
       if(!this.at||now<this.at)return n!==this.players.length;
-      if(this.tour)for(const p of this.players)if(p.on&&p.bank>=5&&!p.ready){p.bet=Math.max(5,p.bet);p.ready=true} // en tournoi, personne ne saute une manche
-      if(this.players.some(p=>p.ready)){this.deal(now);return true}this.shuf=false;if(this.tour&&this.players.some(p=>p.bank>=5&&now-p.off<DELAY.away))this.at=now+3000;else if(this.tour)this.ph='over';else this.at=0;
+      if(this.tour)for(const p of this.players)if(p.on&&p.bank>=this.min&&!p.ready){p.bet=Math.max(this.min,p.bet);p.ready=true} // en tournoi, personne ne saute une manche
+      if(this.players.some(p=>p.ready)){this.deal(now);return true}this.shuf=false;if(this.tour&&this.players.some(p=>p.bank>=this.min&&now-p.off<DELAY.away))this.at=now+3000;else if(this.tour)this.ph='over';else this.at=0;
       return true}
     if(this.ph==='play'&&!this.present(this.players[this.cur.p],now)){this.advance(now);return true}
     if(now<this.at)return false;
@@ -103,13 +107,13 @@ class Table{
     return true;
   }
   view(id,now){ // la carte cachée, le sabot et les identifiants ne quittent jamais l'hôte
-    return{ph:this.ph,sus:!!this.sus&&this.ph==='dealer',left:this.at?Math.max(0,this.at-now):0,open:this.open,cur:this.cur,tour:this.tour,ver:VERSION,shuf:!!this.shuf,deck:this.shoe.length,
+    return{ph:this.ph,stake:this.stake,sus:!!this.sus&&this.ph==='dealer',left:this.at?Math.max(0,this.at-now):0,open:this.open,cur:this.cur,tour:this.tour,ver:VERSION,shuf:!!this.shuf,deck:this.shoe.length,
       me:this.players.findIndex(p=>p.id===id),host:this.players.findIndex(p=>p.id===this.host),
       d:this.d.map((n,i)=>i===1&&!this.open?-1:n),
       ps:this.players.map(({tag,name,bank,bet,ready,on,hands,ins,asked,net,av})=>({tag,name,av,bank,bet,ready,on,ins,asked,net,
         hands:hands.map(({c,bet,done,res,split,ace,dbl})=>({c,bet,done,res,split,ace,dbl}))}))}}
   static restore(v,code,id,now){
-    v=JSON.parse(JSON.stringify(v));const t=new Table(code);
+    v=JSON.parse(JSON.stringify(v));const t=new Table(code,0,v.stake);
     Object.assign(t,{ph:v.ph,sus:!!v.sus,open:v.open,cur:v.cur,tour:v.tour,d:v.d,host:id,grace:now+DELAY.grace});
     t.players=v.ps.map((p,i)=>({...p,ready:false,id:i===v.me?id:null,on:i===v.me,off:i===v.me?0:now}));
     const used=new Set([...v.d,...v.ps.flatMap(p=>p.hands.flatMap(h=>h.c))]);t.shoe=t.shoe.filter(n=>!used.has(n));

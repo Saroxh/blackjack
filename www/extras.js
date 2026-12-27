@@ -37,19 +37,20 @@ BJ.tables=()=>{const S=BJ.S;$('t-bank').innerHTML=ic('chip')+BJ.fmt(S.bank);
   $('t-list').innerHTML=RULES.map((R,i)=>`<button data-sit="${i}" aria-pressed="${S.tbl===i}"${S.bank<R.min&&!(i===0)?' disabled':''}><b>${T(R.n)}</b><b>${T(`${BJ.fmt(R.min)} à ${BJ.fmt(R.max)}`)}</b><small>${[T(R.decks+' paquets'),T(R.h17?'Le croupier tire sur 17 souple':'Le croupier reste sur 17'),R.enhc?T('Sans carte cachée, double sur 9 à 11'):'',T('Avantage de la maison: '+BJ.fmt(R.edge)+' %')].filter(Boolean).join(' · ')}</small></button>`).join('');$('tables').showModal()};
 $('tables').addEventListener('click',e=>{const b=e.target.closest('[data-sit]');if(!b||b.disabled)return;$('tables').close();Anim.doors(()=>{BJ.sit(+b.dataset.sit);sit()})});
 $('menuBtn').onclick=()=>Anim.doors(BJ.home);
-$('lg').onclick=e=>{const l=e.target.dataset.lang;if(!l||l===LANG)return;I18N.set(l);version();sets();BJ.render();BJ.homeInfo()};$('h-wallet').onclick=()=>BJ.free();
+$('lg').onclick=e=>{const l=e.target.dataset.lang;if(!l||l===LANG)return;I18N.set(l);sets();BJ.render();BJ.homeInfo()};$('h-wallet').onclick=()=>BJ.free();
 $('setBtn').onclick=()=>{sets();$('settings').showModal()};
 $('settings').addEventListener('click',e=>{const k=e.target.dataset?.set;if(!k)return;BJ.S[k]=!BJ.S[k];BJ.save();sets();if(k==='vib')SFX.buzz(true);if(k==='persp')BJ.dress();if(k==='voice')SFX.speak('Bienvenue!')});
 $('count').addEventListener('close',BJ.homeInfo);
 // Réglages à plusieurs choix
-const CYC={theme:[['yokai','Rave de yōkai'],['casino','Casino']],mus:[[0,'Aucune'],[.2,'Faible'],[.4,'Moyenne'],[.8,'Forte']],fx:[['auto','Auto'],['full','Complètes'],['lite','Allégées']],fast:[[false,'Normale'],[true,'Rapide']],view:[['3d','3D'],['2d','2D']],cam:[[true,'Mobile'],[false,'Fixe']]};
+const CYC={theme:[['yokai','Rave de yōkai'],['casino','Casino']],mus:[[0,'Aucune'],[.2,'Faible'],[.4,'Moyenne'],[.8,'Forte']],fx:[['auto','Auto'],['full','Complètes'],['lite','Allégées']],fast:[[false,'Normale'],[true,'Rapide']],view:[['3d','3D'],['2d','2D']],cam:[[true,'Mobile'],[false,'Fixe']],gq:[['auto','Auto'],['basse','Basse'],['moyenne','Moyenne'],['haute','Haute'],['ultra','Ultra']],fps:[[30,'30'],[60,'60'],[120,'120'],[0,'Écran']]};
 const VOL=[[0,'Aucun'],[.3,'Faible'],[.6,'Moyen'],[1,'Fort']];CYC.vol=VOL;
-const cyc=()=>{const S=BJ.S;document.querySelectorAll('[data-seg]').forEach(d=>{const k=d.dataset.seg,L=CYC[k],on=L.findIndex(x=>x[0]===S[k]);d.innerHTML=L.map(([,t],i)=>`<button data-cyc="${k}" data-v="${i}" aria-pressed="${i===Math.max(0,on)}">${T(t)}</button>`).join('')});const td=window.V3?.on();$('o-view').hidden=!window.V3;$('o-cam').hidden=!td;document.querySelector('[data-set=persp]').hidden=!!td};
-$('settings').addEventListener('click',e=>{const k=e.target.dataset?.cyc;if(!k)return;const v=CYC[k][+e.target.dataset.v][0];if(k==='theme'){BJ.setTheme(v);if(v==='casino')MUSIC.stop()}else BJ.S[k]=v;BJ.save();if(k==='vol'){SFX.card();SFX.chip(.35)}if(k==='mus'){v?(MUSIC.start(),MUSIC.setVol()):MUSIC.stop()}if(k==='fx'){autoLite=false;BJ.setLite()}if(k==='view')window.V3?.dress();cyc()});
+const cyc=()=>{const S=BJ.S;document.querySelectorAll('[data-seg]').forEach(d=>{const k=d.dataset.seg,L=CYC[k],on=L.findIndex(x=>x[0]===S[k]);d.innerHTML=L.map(([,t],i)=>`<button data-cyc="${k}" data-v="${i}" aria-pressed="${i===Math.max(0,on)}">${T(t)}</button>`).join('')});const td=window.V3?.on();$('o-view').hidden=!window.V3;$('o-cam').hidden=!td;for(const i of['o-gq','o-fps','o-pf'])$(i).hidden=!td;document.querySelector('[data-set=showFps]').hidden=!td;document.querySelector('[data-set=persp]').hidden=!!td};
+$('settings').addEventListener('click',e=>{const k=e.target.dataset?.cyc;if(!k)return;const v=CYC[k][+e.target.dataset.v][0];if(k==='theme'){BJ.setTheme(v);if(v==='casino')MUSIC.stop()}else BJ.S[k]=v;BJ.save();if(k==='vol'){SFX.card();SFX.chip(.35)}if(k==='mus'){v?(MUSIC.start(),MUSIC.setVol()):MUSIC.stop()}if(k==='fx'||k==='gq'){autoLite=false;BJ.setLite()}if(k==='view')window.V3?.dress();cyc()});
 $('settings').addEventListener('close',()=>{if(!$('home').hidden){MUSIC.stop();BJ.home()}});
 /* rythme, mode allégé automatique, lever du jour */
 let autoLite=false,slow=0;BJ.pace=()=>BJ.S?.fast?.5:1;BJ.lite=false;
 BJ.setLite=()=>{BJ.lite=BJ.S.fx==='lite'||BJ.S.fx==='auto'&&autoLite;document.body.classList.toggle('lite',BJ.lite)};
+BJ.quality=()=>BJ.S.gq&&BJ.S.gq!=='auto'?BJ.S.gq:BJ.lite?'basse':'haute';
 BJ.watch=()=>{if(BJ.S.fx!=='auto'||autoLite)return;const L=[];let p=0;const f=t=>{if(p)L.push(t-p);p=t;if(L.length<90&&!document.hidden)return requestAnimationFrame(f);if(L.length<90)return;L.sort((a,b)=>a-b);if(L[60]>30){if(++slow>=2){autoLite=true;BJ.setLite();BJ.toast('Animations allégées pour garder le jeu fluide.')}}else slow=0};requestAnimationFrame(f)};
 BJ.dawn=()=>document.documentElement.style.setProperty('--dawn',Math.min(1,(BJ.S.night||0)/40).toFixed(2));
 BJ.level=()=>{const k=MUSIC.level;document.querySelectorAll('#lvl i').forEach((x,i)=>x.classList.toggle('on',i<=Math.min(4,k)));$('lvl').classList.toggle('max',k>=4);$('lvl').hidden=!MUSIC.vol();Anim.hype(Math.min(5,k))};
@@ -103,11 +104,4 @@ $('count').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   else if(k==='ok'){const ok=($('cv')._n||0)===sum;S.cs=ok?(S.cs||0)+1:0;S.csTop=Math.max(S.csTop||0,S.cs);BJ.save();ok?SFX.win():SFX.lose();
     $('cbody').innerHTML=`<p style="font:400 28px/1.2 'Yeseva One',Georgia,serif">${ok?T('Exact!'):T('Raté, c\'était {0}',sg(sum))}</p><p>${T('Série en cours')}: <b>${S.cs}</b>, ${T('record')}: <b>${S.csTop}</b></p><button class="x full" data-c="again" style="text-align:center">${T('Recommencer')}</button>`;if(ok)BJ.event('count')}});
 
-/* mise à jour: la page des versions doit être publique pour que cet avis fonctionne */
-const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]>y[i];return false};
-const URL_='https://github.com/Saroxh/blackjack/releases/latest';
-BJ.outdated=v=>{if(!/^\d+\.\d+\.\d+$/.test(v)||!newer(v,VERSION)||BJ.told===v)return;BJ.told=v;version();BJ.toast(`La version ${v} est disponible. Le lien est dans les réglages.`)};
-const version=()=>{$('ver').textContent=T('Version '+VERSION);if(BJ.told)$('ver').insertAdjacentHTML('beforeend',`. <a href="${URL_}" target="_blank" rel="noopener" style="color:#a3182f;font-weight:700">${T('Télécharger la '+BJ.told)}</a>`)};
-BJ.boot=()=>{version();BJ.home();
-  fetch('https://api.github.com/repos/Saroxh/blackjack/releases/latest').then(r=>r.ok?r.json():null).then(j=>j&&BJ.outdated(String(j.tag_name).replace(/^v/,''))).catch(()=>{})};
 }

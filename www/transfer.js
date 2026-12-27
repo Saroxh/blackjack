@@ -6,7 +6,7 @@ let peer=null,timer=0,got=null;
 const stop=()=>{clearTimeout(timer);peer?.destroy();peer=null;got=null};
 const num=(v,min,max,d)=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max?v:d,int=(v,a,b,d)=>Number.isInteger(v)&&v>=a&&v<=b?v:d;
 const LIM={c:ART.CARDS,d:ART.DEALERS,t:null,j:null,b:null,f:null},KEYS={card:'c',dealer:'d',table:'t',chips:'j',back:'b',felt:'f'};
-const CNT='rounds wins bj dbl split4 five risk online tour duo cur streakTop bigTop bankTop perfect trio stage daily dailyTop powers powTop phenix debt'.split(' ');
+const CNT='rounds wins bj dbl split4 five risk online tour duo cur streakTop bigTop bankTop perfect trio stage daily dailyTop powers powTop phenix debt jackpot'.split(' ');
 const size=k=>(LIM[k]||{t:BJ.TABLES,j:BJ.CHIPS,b:BJ.BACKS,f:BJ.FELTS}[k]).length;
 // Rien de ce qui arrive n'est cru sur parole: seuls ces champs, bornés, sont repris.
 const clean=o=>{if(!o||typeof o!=='object')return null;const bank=num(o.bank,0,1e12,null);if(bank===null)return null;
@@ -17,12 +17,12 @@ const clean=o=>{if(!o||typeof o!=='object')return null;const bank=num(o.bank,0,1
   s.ach=BJ.ACH.map(a=>a[0]).filter(i=>Array.isArray(o.ach)&&o.ach.includes(i));s.xp=int(o.xp,0,1e8,0);s.cnt={};for(const k of CNT){const v=num(o.cnt?.[k],0,1e12,0);if(v)s.cnt[k]=v}
   const c=o.career;s.career={i:int(c?.i,0,CAREER.length-1,0),from:num(c?.from,0,1e9,500),won:int(c?.won,0,1e6,0),done:c?.done===true};if(s.career.won)s.career.end=num(c.end,0,1e9,500);
   const L={b:BJ.BACKS,f:BJ.FELTS,j:BJ.CHIPS};s.own=s.own.filter(k=>{const a=L[k[0]]?.[+k.slice(1)][1]?.a;return!a||s.ach.includes(a)});for(const[k,l]of Object.entries(KEYS))if(!s.own.includes(l+s[k]))s[k]=0; // un skin exclusif demande son succèss.power={top:num(o.power?.top,1000,1e12,1000)};
-  s.debt=int(o.debt,0,27500,0);s.redeem={i:int(o.redeem?.i,0,2,0),v:500};
+  s.jack=num(o.jack,1000,1e9,1000);s.debt=int(o.debt,0,27500,0);s.redeem={i:int(o.redeem?.i,0,2,0),v:500};
   const y=o.daily;s.daily=y&&typeof y.d==='string'&&/^[\d-]{8,10}$/.test(y.d)?{d:y.d,f:[],...(num(y.s,0,1e9,null)===null?{}:{s:y.s})}:{};
   s.hist=(Array.isArray(o.hist)?o.hist:[]).slice(-240).filter(v=>num(v,0,1e12,null)!==null);
   s.best=(Array.isArray(o.best)?o.best:[]).slice(0,8).filter(b=>b&&num(b.n,0,1e12,null)!==null).map(b=>({n:b.n,b:num(b.b,0,1e12,0),t:num(b.t,0,Date.now(),0),p:(Array.isArray(b.p)?b.p:[]).slice(0,4).map(v=>int(v,0,40,0)),d:int(b.d,0,40,0),m:['solo','online','career','daily','power'].includes(b.m)?b.m:'solo'}));return s};
 BJ.cleanSave=clean;
-const pack=()=>{const S=BJ.S,o={};for(const k of['bank','stars','own','cs','csTop','theme','st','free','scratch','ach','xp','cnt','career','daily','power','debt','redeem','hist','best',...Object.keys(KEYS)])o[k]=S[k];if(['play','ins','dealer'].includes(S.ph))o.bank+=S.ins+S.hands.reduce((a,h)=>a+h.bet,0);return o};
+const pack=()=>{const S=BJ.S,o={};for(const k of['bank','stars','own','cs','csTop','theme','st','free','scratch','ach','xp','cnt','career','daily','power','debt','redeem','jack','hist','best',...Object.keys(KEYS)])o[k]=S[k];if(['play','ins','dealer'].includes(S.ph))o.bank+=S.ins+S.hands.reduce((a,h)=>a+h.bet,0);return o};
 const msg=t=>$('x-msg').textContent=T(t);
 const view=(send,code)=>{$('x-body').innerHTML=send?`<div id="x-qr"></div><p class="code">${code}</p><p>${T('Sur l\'autre appareil: Réglages, Transférer, puis Recevoir. Garde cet écran ouvert.')}</p>`:''};
 const home=()=>{stop();$('x-body').innerHTML=`<p>${T('Copie tes jetons, tes étoiles, tes skins et tes statistiques d\'un appareil à l\'autre. Il faut Internet sur les deux.')}</p><button class="x full" data-xf="send" style="text-align:center">${T('Envoyer depuis cet appareil')}</button><h3>${T('Recevoir ici')}</h3><input id="x-code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="${T('Code de transfert')}"><div class="g"><button data-xf="scan">${T('Scanner un code')}</button><button class="x" data-xf="get">${T('Recevoir')}</button></div>`;msg('')};

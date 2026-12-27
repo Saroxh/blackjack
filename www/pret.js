@@ -11,13 +11,38 @@ function draw(){const s=S(),b=broke(),n=BJ.lvl();$('br-t').textContent=T(b?'Plus
       s.debt>0?(b?`<p><small>${T('Rembourse d\'abord ce prêt pour en prendre un autre.')}</small></p>`:`<button class="x full" data-w="pay"${s.bank>=s.debt?'':' disabled'}>${T('Tout rembourser')}</button>`):
       `<div class="loans">${LOANS.map(([v,l])=>`<button data-loan="${v}"${n<l?' disabled':''}><b>${fmt(v)}</b><small>${T(n<l?'Niveau '+l:'à rendre: '+fmt(v*FEE))}</small></button>`).join('')}</div>`}</section>`+
     (b?`<button class="full" data-w="free">${T('Voir les jetons gratuits')}</button>`:'')}
+/* Bakeneko apporte le prêt: deux yeux dans le noir, puis la lumière, une pile poussée sur la table et le sceau de la dette. Toucher pour passer. */
+async function lend(v,due){
+  if(!Anim.full())return;const d=document.createElement('div');d.id='lend';d.setAttribute('role','status');
+  const cat=id=>ART.dealer(id,8),one=BJ.pile(v>5000?1000:v/10,1);
+  d.innerHTML=`<div class="moon"></div><div class="cat">${cat('ld1')}<div class="dk">${cat('ld2')}</div></div><div class="heap">${[4,6,5].map(n=>`<div>${Array.from({length:n},(_,i)=>one.replace(/top:[^;"]*/,`top:${-i*8}px`)).join('')}</div>`).join('')}</div><p class="sum">+<span>0</span></p><p class="seal"><small>${T('Dette')}</small><b>${fmt(due)}</b></p>`;
+  document.body.append(d);const q=s=>d.querySelector(s),K=BJ.pace(),all=[],E='cubic-bezier(.2,.8,.25,1)';let end;const over=new Promise(r=>end=r);
+  const an=(e,k,o)=>{const a=e.animate(k,{fill:'both',easing:E,...o,duration:o.duration*K,delay:(o.delay||0)*K});all.push(a);return a},at=(ms,f)=>{const t=setTimeout(f,ms*K);over.then(()=>clearTimeout(t))};
+  d.onclick=()=>end();MUSIC.hush(2600);SFX.thump();
+  an(d,[{opacity:0},{opacity:1}],{duration:260});
+  const day=q('.cat>.dealer'),night=q('.dk'),lids=night.querySelector('.lids'),heap=q('.heap');
+  an(day,[{opacity:0},{opacity:1}],{duration:500,delay:1000});an(q('.moon'),[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'none'}],{duration:800,delay:950});
+  an(lids,[{transform:'scaleY(0)',opacity:0},{transform:'scaleY(1)',opacity:1,offset:.35},{transform:'scaleY(1)',offset:.7},{transform:'scaleY(.08)',offset:.8},{transform:'scaleY(1)',opacity:1}],{duration:850,delay:180});an(night,[{opacity:1},{opacity:0}],{duration:400,delay:1100});
+  an(q('.cat'),[{transform:'translateY(5%)'},{transform:'none'}],{duration:900,delay:900});
+  for(const[s,o,a]of[['.tailL','70px 170px',-9],['.tailR','190px 170px',9]]){const e=day.querySelector(s);if(e){e.style.transformOrigin=o;an(e,[{transform:'none'},{transform:`rotate(${a}deg)`},{transform:'none'}],{duration:1300,delay:1000,iterations:3,easing:'ease-in-out'})}}
+  // les pattes avancent, la pile glisse vers le joueur
+  for(const[s,x]of[['.foreL',7],['.foreR',-7]]){const e=day.querySelector(s);if(e)an(e,[{transform:'none'},{transform:`translate(${x}px,-3px)`,offset:.3},{transform:`translate(${x}px,9px)`,offset:.65},{transform:'none'}],{duration:1100,delay:1450,easing:'ease-in-out'})}
+  an(heap,[{opacity:0,transform:'translate(-50%,-17vmin) scale(.35)'},{opacity:1,transform:'translate(-50%,-17vmin) scale(.35)',offset:.12},{opacity:1,transform:'translate(-50%,3vmin) scale(1.06)',offset:.82},{opacity:1,transform:'translate(-50%,0) scale(1)'}],{duration:850,delay:1500});
+  at(1500,()=>{day.dataset.mood='joy';SFX.chip()});at(1750,()=>SFX.chip());at(2050,()=>SFX.chip());
+  an(q('.sum'),[{opacity:0,transform:'translate(-50%,14px)'},{opacity:1,transform:'translate(-50%,0)'}],{duration:350,delay:1950});at(1950,()=>Stage.count(q('.sum span'),0,v,fmt));
+  an(q('.seal'),[{opacity:0,transform:'rotate(4deg) scale(2.1)'},{opacity:1,transform:'rotate(-9deg) scale(.94)',offset:.75},{opacity:1,transform:'rotate(-9deg) scale(1)'}],{duration:380,delay:2650,easing:'cubic-bezier(.5,0,.9,.4)'});at(2900,()=>{SFX.thump(70);SFX.buzz(true)});at(3150,()=>{day.dataset.wink=''});
+  at(4100,end);await over;all.forEach(a=>{try{a.finish()}catch(e){}});
+  const b=Stage.box($('bank')),h=Stage.box(heap);const out=d.animate([{opacity:1},{opacity:0}],{duration:320*K,fill:'forwards'});
+  if(b&&h)for(let i=0;i<6;i++)Stage.fly(one,{x:h.x+h.w/2-20+(i-3)*9,y:h.y+h.h-40,w:40,h:40},{x:b.x+b.w/2-10,y:b.y,w:20,h:20},{delay:i*60,dur:460,fade:true});
+  await out.finished.catch(()=>{});d.remove()}
+BJ.lend=lend;
 BJ.broke=()=>{draw();$('pret').showModal()};
 const redeem=()=>{const s=S();if(s.slots.redemption)BJ.toMode('redemption');else{const v=s.redeem.v=TRY[s.redeem.i];BJ.toMode('redemption',{bank:v,bet:v,last:v,shoe:[],stop:1,tbl:0,dealer:YUREI,table:7});setTimeout(()=>S().mode==='redemption'&&BJ.solo.line('defi'),700)}BJ.enter()};
 $('pret').addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.disabled)return;const s=S(),k=t.dataset.w,v=+t.dataset.loan;
   if(k==='redeem'&&broke()){$('pret').close();redeem()}
   else if(k==='free'){$('pret').close();BJ.free()}
   else if(k==='pay'&&s.debt>0&&s.bank>=s.debt){s.bank-=s.debt;s.debt=0;if(s.ph==='bet'){s.bet=0;s.side=null}$('pret').close();free_();BJ.render()}
-  else if(v&&broke()&&!s.debt&&BJ.lvl()>=LOANS.find(x=>x[0]===v)?.[1]){s.bank+=v;s.debt=Math.round(v*FEE);s.bet=25;s.tbl=0;s.shoe=[];s.msg='Place ta mise';$('pret').close();SFX.win();BJ.render();BJ.toast(T('Prêt accordé: +{0}',fmt(v)),true)}});
+  else if(v&&broke()&&!s.debt&&BJ.lvl()>=LOANS.find(x=>x[0]===v)?.[1]){s.bank+=v;s.debt=Math.round(v*FEE);s.bet=25;s.tbl=0;s.shoe=[];s.msg='Place ta mise';$('pret').close();BJ.save();lend(v,s.debt).then(()=>{SFX.win();if(S().mode==='solo'&&S().ph==='bet')BJ.render();BJ.toast(T('Prêt accordé: +{0}',fmt(v)),true)})}});
 const free_=()=>{BJ.count('debt');BJ.tell(T('Prêt remboursé. Tu ne dois plus rien.'));BJ.check()};
 // Appelé à la fin d'une manche solo gagnée: renvoie la part prise par le prêteur.
 BJ.garnish=net=>{const s=S();if(s.mode!=='solo'||!(s.debt>0)||net<=0)return 0;const p=Math.min(s.debt,Math.ceil(net/4));s.debt-=p;s.bank-=p;if(!s.debt)setTimeout(free_,900);return p};

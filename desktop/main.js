@@ -1,6 +1,7 @@
 const { app, BrowserWindow, Menu, shell } = require('electron');
 const path = require('path');
 
+require('./maj');
 const page = path.join(__dirname, app.isPackaged ? 'www' : '../www', 'index.html');
 let win;
 
@@ -9,7 +10,7 @@ function open() {
     width: 1000, height: 820, minWidth: 380, minHeight: 600,
     title: 'Blackjack', backgroundColor: '#0d0812', show: false,
     icon: path.join(__dirname, 'build', 'icon.png'),
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true }
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, preload: path.join(__dirname, 'preload.js') }
   });
   win.on('page-title-updated', e => e.preventDefault());
   win.once('ready-to-show', () => win.show());

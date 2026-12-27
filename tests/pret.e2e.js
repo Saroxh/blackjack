@@ -1,7 +1,7 @@
 // Plus de jetons: main de la rédemption et prêt. D3=1: en 3D. SHOTS: captures.
 const{chromium}=require('playwright'),path=require('path'),assert=require('assert'),out=process.env.SHOTS,D3=!!process.env.D3;
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROME||undefined,args:D3?['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']:[]});
-for(const lang of(process.env.LANGS||'fr,en').split(',')){const errs=[],p=await(await b.newContext({viewport:{width:360,height:740},locale:lang+'-CA'})).newPage();p.setDefaultTimeout(40000);p.on('pageerror',e=>errs.push(e.stack));if(!D3)await p.addInitScript(()=>{window.BJ_2D=true});await p.route('https://**',r=>r.abort());
+for(const lang of(process.env.LANGS||'fr,en').split(',')){const errs=[],p=await(await b.newContext({viewport:{width:360,height:740},locale:lang+'-CA'})).newPage();p.setDefaultTimeout(40000);p.on('pageerror',e=>errs.push(e.stack));if(!D3)await p.addInitScript(()=>{window.BJ_2D=true});await p.route(/^https:/,r=>r.abort());
   await p.goto('file://'+path.join(__dirname,'../www/index.html'));D3?await p.waitForFunction(()=>window.V3?.on()):await p.waitForTimeout(800);
   const S=f=>p.evaluate(f),shot=async n=>{if(out){await p.waitForTimeout(D3?1500:500);await p.screenshot({path:`${out}/p-${lang}-${n}.png`})}},done=()=>p.waitForFunction(()=>BJ.S.ph==='done'),quiet=()=>p.waitForFunction(()=>!document.querySelector('.doors')),
     rig=L=>p.evaluate(L=>{BJ.S.shoe=[...newShoe(6).filter(n=>!L.includes(n)).slice(0,200),...L.reverse()];BJ.S.stop=0},L);

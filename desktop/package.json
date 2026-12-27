@@ -16,6 +16,8 @@
     "appId": "io.github.saroxh.blackjack",
     "files": [
       "main.js",
+      "maj.js",
+      "preload.js",
       "build/icon.png",
       {
         "from": "../www",

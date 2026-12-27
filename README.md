@@ -15,12 +15,15 @@ Les fichiers sont dans les [Releases](../../releases).
 - **Android**: télécharge `Blackjack.apk`, ouvre-le et autorise l'installation depuis cette source.
 - **iPhone**: `Blackjack-non-signe.ipa` n'est pas signé. Installe-le avec AltStore ou Sideloadly, qui le signent avec ton identifiant Apple. Avec un compte gratuit, il faut le renouveler tous les 7 jours.
 
+Le jeu signale les nouvelles versions et les installe lui-même sur Android, sur Windows (version installée) et sur Linux (AppImage). Il vérifie l'empreinte SHA-256 du fichier publié ici. Sur iPhone et avec la version portable, il ouvre la page de téléchargement.
+
 ## Jouer en ligne
 
 Touche **Jouer en ligne**, crée une table et envoie le code à tes amis. Android, iPhone, Windows et Linux jouent ensemble.
 
 - **Inviter** affiche un code QR; **Scanner un code** le lit.
 - Partie libre, tournoi de 10 manches avec classement, ou duel à deux. Chacun choisit son masque de yōkai.
+- Quatre niveaux de mise: 5, 25, 100 ou 500 au minimum.
 - Table pleine ou tournoi commencé: on regarde la partie, puis on prend une place quand elle se libère.
 - Sur une grosse mise, toute la table voit le croupier retourner ses cartes une à une.
 - Si l'hôte part, un invité reprend la table et la manche continue. Les places sont gardées 2 minutes.
@@ -33,7 +36,9 @@ Au menu de départ: entraîneur de stratégie, comptage Hi-Lo, défis quotidiens
 
 Quatre tables, de 5 à 50 000 jetons, avec leurs propres règles (`node tests/avantage.js` mesure l'avantage de la maison). Le croupier mélange, te fait couper, brûle la première carte, paie et ramasse les mises, et parle. On peut toucher le tapis pour tirer et glisser pour rester.
 
-**Aventure**: une carrière de dix duels aux règles spéciales, un défi du jour avec les mêmes cartes pour tous et un code pour comparer, et la Nuit des pouvoirs. Deux mises spéciales en solo: Paire et 21+3. Le profil réunit niveaux, 37 succès, skins exclusifs et historique des jetons.
+**Aventure**: une carrière de dix duels aux règles spéciales, un défi du jour avec les mêmes cartes pour tous et un code pour comparer, et la Nuit des pouvoirs. Deux mises spéciales en solo: Paire et 21+3. Le profil réunit niveaux, 38 succès, skins exclusifs et historique des jetons.
+
+Un jackpot progressif et une fièvre qui augmente les gains pendant une série.
 
 Plus de jetons? Une main de la rédemption, sans risque, ou un prêt remboursé par le quart de chaque gain.
 
@@ -45,7 +50,7 @@ Français et anglais, dans les réglages. Le français est la langue source; les
 
 ## Modifier
 
-Dans `www/`: `index.html` (interface et solo), `logic.js` (règles et numéro de version), `extras.js` (défis, boutique, comptage), `sound.js` et `samples.js` (sons), `art.js` (dessins des cartes et du croupier), `croupier.js` (ses gestes), `free.js` (jetons gratuits), `arcade.js` (salle de jeux), `stage.js` (jetons, sabot, gestes, effets), `voices.js` (voix et ambiance), `yokai.js` (dessins de la rave), `clans.js` (les douze figures), `anim.js` (grands moments et transitions), `music.js` (musique jouée en direct), `transfer.js` (transfert de sauvegarde), `modes.js` (aventure), `progress.js` (niveaux, succès, profil), `pret.js` (prêt et rédemption), `repliques.js` (répliques de chaque croupier), `table.js` (table à plusieurs), `online.js` (connexion). `ui.js` et `ui.css` (icônes et interface), `voix/` (voix des croupiers). La table 3D (Three.js et Rapier) est dans `src3d/`: `npm install && npm run build` l'assemble dans `www/lib/table3d.js`; sans ce fichier, le jeu reste en 2D. Ouvre `index.html` dans un navigateur pour l'essayer.
+Dans `www/`: `index.html` (interface et solo), `logic.js` (règles et numéro de version), `extras.js` (défis, boutique, comptage), `sound.js` et `samples.js` (sons), `art.js` (dessins des cartes et du croupier), `croupier.js` (ses gestes), `free.js` (jetons gratuits), `arcade.js` (salle de jeux), `stage.js` (jetons, sabot, gestes, effets), `voices.js` (voix et ambiance), `yokai.js` (dessins de la rave), `clans.js` (les douze figures), `anim.js` (grands moments et transitions), `music.js` (musique jouée en direct), `transfer.js` (transfert de sauvegarde), `modes.js` (aventure), `progress.js` (niveaux, succès, profil), `pret.js` (prêt et rédemption), `fievre.js` (fièvre et jackpot), `maj.js` (mise à jour), `repliques.js` (répliques de chaque croupier), `table.js` (table à plusieurs), `online.js` (connexion). `ui.js` et `ui.css` (icônes et interface), `voix/` (voix des croupiers). La table 3D (Three.js et Rapier) est dans `src3d/`: `npm install && npm run build` l'assemble dans `www/lib/table3d.js`; sans ce fichier, le jeu reste en 2D. Ouvre `index.html` dans un navigateur pour l'essayer.
 
 Chaque push sur `main` recompile toutes les versions avec GitHub Actions. Pour créer une nouvelle Release, change le numéro au même moment dans `www/logic.js`, `package.json` et `desktop/package.json` (avec `npm version X.Y.Z --no-git-tag-version` dans les deux dossiers); un test vérifie qu'ils concordent. Mets aussi à jour `NOTES.md`, le texte de la Release.
 
