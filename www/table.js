@@ -1,7 +1,7 @@
 // Table à plusieurs. Seul l'appareil de l'hôte exécute ce moteur; les autres reçoivent view().
 // Si l'hôte part, un invité reprend la table avec Table.restore() à partir de sa dernière view().
 'use strict';
-const DELAY={bet:25000,ins:15000,turn:30000,dealer:800,done:6000,away:120000,grace:15000};
+const DELAY={bet:25000,ins:15000,turn:30000,dealer:1000,done:6000,away:120000,grace:15000};
 class Table{
   constructor(code,tour=0){Object.assign(this,{code,players:[],d:[],shoe:newShoe(),open:false,ph:'bet',at:0,cur:null,host:null,grace:0,tour:tour?{n:tour,r:0}:null})}
   tag(id){return sha256(this.code+':'+id).slice(0,24)}
@@ -38,7 +38,7 @@ class Table{
   insCheck(now){if(this.players.every(p=>p.asked||!this.present(p,now)))this.peek(now)}
   peek(now){
     for(const p of this.players)p.asked=true;
-    if(bj(this.d)){this.cur=null;this.ph='dealer';this.at=now+1600}else{this.ph='play';this.advance(now)}
+    if(bj(this.d)){this.cur=null;this.ph='dealer';this.at=now+3200}else{this.ph='play';this.advance(now)}
   }
   advance(now){
     for(let i=0;i<this.players.length;i++){const p=this.players[i];
@@ -46,7 +46,7 @@ class Table{
         if(h.c.length===1)h.c.push(this.shoe.pop());
         if(h.ace||!this.present(p,now)||total(h.c).t>=21)h.done=true;
         if(!h.done){this.cur={p:i,h:j};this.at=now+DELAY.turn;return}}}
-    this.cur=null;this.ph='dealer';this.at=now+1200;
+    this.cur=null;this.ph='dealer';this.at=now+1400;
   }
   can(p,h){const two=h.c.length===2&&p.bank>=h.bet;return{double:two,split:two&&val(h.c[0])===val(h.c[1])&&p.hands.length<4}}
   act(id,k,now){

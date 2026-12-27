@@ -17,7 +17,7 @@ const advise=(c,upc,canD,canS)=>{
 const payout=(h,d)=>{const p=total(h.c).t,q=total(d).t;
   if(p>21)return 0;if(natural(h))return bj(d)?h.bet:h.bet*2.5;if(bj(d))return 0;
   return q>21||p>q?h.bet*2:p===q?h.bet:0};
-const VERSION='1.3.1';
+const VERSION='1.4.0';
 // Compte Hi-Lo: 2 à 6 valent +1, 7 à 9 valent 0, 10, figures et as valent −1.
 const hilo=n=>{const v=val(n);return v===1||v===10?-1:v<7?1:0};
 // SHA-256 synchrone (crypto.subtle manque dans certaines vues web). Sert à reconnaître un joueur sans divulguer son identifiant.

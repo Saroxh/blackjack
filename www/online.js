@@ -8,8 +8,9 @@ const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localSto
 const myId=store('bj-id')||(()=>{const v=rnd(16).map(b=>b.toString(16).padStart(2,'0')).join('');store('bj-id',v);return v})();
 const clean=n=>String(n).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u206f]/g,'').trim().slice(0,14)||'Joueur';
 const available=typeof Peer==='function'&&BJ.online;
+const C=Croupier($('n-scene'),'c2');
 const REACT=['Bien joué!','Ouch…','Chanceux!','Allez!','Haha!','Bonne partie'];
-let peer,conn,tbl,links=new Map(),V=null,role=null,code='',loop,beat,heard=0,until=0,bet=0,tip='',seen=new Set(),lock,session=0,opening,mode=0,bubs={},lastSay=0,ended=false;
+let peer,conn,tbl,links=new Map(),V=null,role=null,code='',loop,beat,heard=0,until=0,bet=0,tip='',seen=new Set(),lock,session=0,opening,mode=0,bubs={},dealing=false,lastSay=0,ended=false;
 
 if(!available)$('netBtn').hidden=true;
 const lobby=()=>{$('net').hidden=false;$('n-name').value||=store('bj-name')||'';say('')};
@@ -50,7 +51,7 @@ function begin(){stop();store('bj-name',name());busy(true);say('Connexion…')}
 function kill(){clearInterval(loop);clearInterval(beat);clearTimeout(opening);const p=peer;peer=conn=null;links.clear();return p}
 function stop(msg){
   try{if(role==='guest'&&conn?.open)conn.send({t:'bye'});for(const c of links.keys())c.send({t:'end'})}catch(e){}
-  session++;const p=kill();setTimeout(()=>p?.destroy(),150);tbl=V=role=null;ended=away=false;bubs={};seen.clear();
+  session++;const p=kill();setTimeout(()=>p?.destroy(),150);C.stop();tbl=V=role=null;ended=away=false;bubs={};seen.clear();
   lock?.release?.().catch(()=>{});lock=null;busy(false);for(const d of['n-dlg','n-rdlg'])$(d).close();$('game').hidden=true;$('lobby').hidden=false;if(msg!==undefined)say(msg)}
 function enter(){busy(false);say('');$('lobby').hidden=true;$('game').hidden=false;$('n-title').textContent='Table '+code;awake()}
 const awake=async()=>{try{lock=await navigator.wakeLock?.request('screen')}catch(e){}};
@@ -145,14 +146,20 @@ function update(v){
     if(v.ph==='over'&&old&&ranks(v)[0].i===v.me)SFX.big()}
   if(old&&v.ps[v.host]&&old.ps[old.host]&&v.ps[v.host].tag!==old.ps[old.host].tag)B.toast(v.host===v.me?'L\'hôte est parti. Tu tiens maintenant la table.':`${v.ps[v.host].name} tient maintenant la table.`);
   if(old&&v.ps.length>old.ps.length&&v.me!==v.ps.length-1)SFX.pop();
-  const count=x=>x.d.length+x.ps.reduce((a,p)=>a+p.hands.reduce((b,h)=>b+h.c.length,0),0);if(old&&v.d.length){const n=count(v)-count(old);if(n>0)for(let k=0;k<Math.min(n,4);k++)SFX.card(k*.15);else if(v.open&&!old.open)SFX.flip()}
+  const enters=!old||old.ph!==v.ph;dealing=!!old&&old.ph==='bet'&&v.d.length>0;
+  if(enters&&v.ph==='bet'){C.mood();C.look();C.say('Faites vos jeux')}else if(dealing)C.say('Rien ne va plus');
+  if(v.open&&old&&!old.open)setTimeout(C.reveal,30);
+  if(v.ph==='done'&&enters&&old){const t=total(v.d).t;C.look(0,.6);if(t>21){C.mood('joy',3000);C.say('Je dépasse!')}else C.say(bj(v.d)?'Blackjack!':t+' pour la banque')}
+  if(v.ph==='play'){const q=(v.ps.length+v.cur.p-v.me)%v.ps.length;C.look(q?(v.cur.p<v.me?-1.8:1.8):0,1.6)}
   const my=v.ph==='play'&&v.cur.p===v.me,was=old&&old.ph==='play'&&old.cur.p===old.me;if(my&&!was){SFX.turn();SFX.buzz()}
-  tip='';render()}
-const row=(c,k)=>`<div class="row">${c.map((n,i)=>{const id=k+i+':'+n,isNew=!seen.has(id),fl=isNew&&seen.has(k+i+':-1');seen.add(id);
-  const cls=fl?'flip':isNew?'new':'';return n<0?B.back(cls,isNew?i*150:0):B.cardSvg(n,cls,isNew&&!fl&&i<2?i*150:0)}).join('')}</div>`;
+  if(dealing)$('game').style.setProperty('--ld',(v.ps.length+1)*2*.23+.35+'s');
+  tip='';render();dealing=false}
+// À la donne, le croupier sert chaque joueur à tour de rôle, puis lui-même, deux fois.
+const row=(c,k,seat=0)=>`<div class="row">${c.map((n,i)=>{const id=k+i+':'+n,isNew=!seen.has(id),fl=isNew&&seen.has(k+i+':-1');seen.add(id);
+  const cls=fl?'flip':isNew?'new':'',d=dealing&&i<2?(i*(V.ps.length+1)+seat)*230:0;return n<0?B.back(cls,d):B.cardSvg(n,cls,d)}).join('')}</div>`;
 const RES=h=>h.res?{win:natural(h)?'Blackjack':'Gagné',push:'Égalité',lose:total(h.c).t>21?'Dépassé':'Perdu'}[h.res]:total(h.c).t>21?'Dépassé':'';
 const hand=(h,p,j,big)=>{const act=V.ph==='play'&&V.cur.p===p&&V.cur.h===j;
-  return `<div class="hand ${act?'on':h.res==='win'?'win':''}">${row(h.c,p+'/')}<div class="tag"><b>${B.show(h.c,h.done||h.res)}</b>${RES(h)||(big?' Mise '+B.fmt(h.bet):'')}</div></div>`};
+  return `<div class="hand ${act?'on':h.res==='win'?'win':''}">${row(h.c,p+'/',p)}<div class="tag ${dealing?'late':''}"><b>${B.show(h.c,h.done||h.res)}</b>${RES(h)||(big?' Mise '+B.fmt(h.bet):'')}</div></div>`};
 const btn=(a,l,c='a',d)=>`<button data-n="${a}" class="${c}"${d?' disabled':''}>${l}</button>`;
 const ranks=v=>v.ps.map((p,i)=>({i,p})).sort((a,b)=>b.p.on-a.p.on||b.p.bank-a.p.bank); // un joueur parti passe derrière
 const bub=i=>bubs[i]?`<div class="bub">${REACT[bubs[i].k]}</div>`:'';
@@ -162,7 +169,7 @@ function render(){
   $('n-dealer').hidden=$('n-seats').hidden=over;$('game').classList.toggle('over',over);
   if(over){$('n-time').textContent='';let last=0;const R=ranks(v);$('n-me').className='hand';$('n-me').innerHTML=`<ol class="rank">${R.map(({p,i},k)=>{if(!k||p.bank!==R[k-1].p.bank||p.on!==R[k-1].p.on)last=k+1;return`<li><b>${last}</b><span>${esc(p.name)}${i===v.me?' (toi)':p.on?'':' (parti)'}</span><b>${B.fmt(p.bank)}</b></li>`}).join('')}</ol>`;
     $('n-msg').textContent=R[0].i===v.me?'Tu gagnes le tournoi!':R[0].p.name+' gagne le tournoi';$('n-foot').innerHTML=v.host===v.me?btn('again','Nouveau tournoi','p'):'<p style="text-align:center;margin:0">L\'hôte peut lancer un nouveau tournoi.</p>';return}
-  $('n-dealer').innerHTML=v.d.length?`${row(v.d,'d/')}<div class="tag">Croupier <b>${B.show(v.open?v.d:v.d.slice(0,1),v.open&&total(v.d).t>16)}</b></div>`:`<div class="row">${B.back('',0)}${B.back('',0)}</div><div class="tag">Croupier</div>`;
+  $('n-dealer').innerHTML=v.d.length?`${row(v.d,'d/',v.ps.length)}<div class="tag ${dealing?'late':''}">Croupier <b>${B.show(v.open?v.d:v.d.slice(0,1),v.open&&total(v.d).t>16)}</b></div>`:`<div class="row">${B.back('',0)}${B.back('',0)}</div><div class="tag">Croupier</div>`;
   $('n-seats').innerHTML=v.ps.map((p,i)=>i===v.me?'':`<div class="seat ${v.ph==='play'&&v.cur.p===i?'act':''} ${p.on?'':'off'} ${p.hands.length>1?'many':''}">${bub(i)}<strong>${esc(p.name)}</strong><span>${B.fmt(p.bank)}</span>${
     p.hands.length?`<div class="hs">${p.hands.map((h,j)=>hand(h,i,j)).join('')}</div>`:`<div class="tag">${!p.on?'Déconnecté':T&&p.bank<5?'Éliminé':v.ph==='bet'?p.ready?'Prêt, '+B.fmt(p.bet):'Mise…':'Attend'}</div>`}</div>`).join('')||`<div class="seat alone" style="max-width:320px;align-content:center;min-height:72px"><strong>Personne d'autre pour l'instant</strong><span>Touche Inviter pour partager la table</span></div>`;
   $('n-me').className='hand'+(me.hands.length>1?' many':'');
@@ -177,7 +184,7 @@ function render(){
   else if(v.ph==='ins'&&!me.asked)f=`<div class="g">${btn('insNo','Non merci')}${btn('insYes','Assurer pour '+B.fmt(me.hands[0].bet/2),'p')}</div>`;
   else if(my){const h=me.hands[v.cur.h],two=h.c.length===2&&me.bank>=h.bet;
     f=`<div class="g">${btn('hit','Tirer','p')}${btn('stand','Rester','p')}</div><div class="g">${btn('double','Doubler','a',!two)}${btn('split','Séparer','a',!canSplit(h,me))}${btn('hint',tip||'Conseil',tip?'a tip':'a')}</div>`}
-  $('n-foot').innerHTML=f;clock();
+  $('n-foot').innerHTML=f;clock();C.launch([$('n-dealer'),$('n-seats'),$('n-me')]);
 }
 const canSplit=(h,me)=>h.c.length===2&&me.bank>=h.bet&&val(h.c[0])===val(h.c[1])&&me.hands.length<4;
 const clock=()=>{const s=until&&V&&['bet','ins','play'].includes(V.ph)?Math.ceil((until-Date.now())/1000):0;$('n-time').textContent=s>0?s+' s':''};

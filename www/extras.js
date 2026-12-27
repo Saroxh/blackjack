@@ -23,8 +23,10 @@ BJ.round=({hands,d,net,online})=>{const w=hands.filter(h=>h.res==='win');
 
 /* menu */
 const sets=()=>document.querySelectorAll('[data-set]').forEach(b=>b.setAttribute('aria-pressed',!!BJ.S[b.dataset.set]));
-$('menuBtn').onclick=()=>{sets();$('menu').showModal()};
-$('menu').addEventListener('click',e=>{const k=e.target.dataset?.set;if(!k)return;BJ.S[k]=!BJ.S[k];BJ.save();sets();if(k==='snd')SFX.chip();if(k==='vib')SFX.buzz(true)});
+$('menuBtn').onclick=()=>{sets();volL();$('menu').showModal()};
+$('menu').addEventListener('click',e=>{const k=e.target.dataset?.set;if(!k)return;BJ.S[k]=!BJ.S[k];BJ.save();sets();if(k==='vib')SFX.buzz(true)});
+const VOL=[[0,'Aucun'],[.3,'Faible'],[.6,'Moyen'],[1,'Fort']],volL=()=>$('volBtn').dataset.l=(VOL.find(v=>v[0]===BJ.S.vol)||VOL[2])[1];
+$('volBtn').onclick=()=>{BJ.S.vol=VOL[(VOL.findIndex(v=>v[0]===BJ.S.vol)+1)%4][0];BJ.save();volL();SFX.card();SFX.chip(.35)};
 $('rulesBtn').onclick=()=>{$('menu').close();$('rules').showModal()};
 $('goalsBtn').onclick=()=>{$('menu').close();$('shopMsg').textContent='';shop();$('goals').showModal()};
 
