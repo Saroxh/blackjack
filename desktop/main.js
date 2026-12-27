@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu } = require('electron');
+const { app, BrowserWindow, Menu, shell } = require('electron');
 const path = require('path');
 
 const page = path.join(__dirname, app.isPackaged ? 'www' : '../www', 'index.html');
@@ -13,9 +13,12 @@ function open() {
   });
   win.on('page-title-updated', e => e.preventDefault());
   win.once('ready-to-show', () => win.show());
-  // Le jeu est entièrement local: aucune navigation ni fenêtre externe.
+  // Le jeu est entièrement local: aucune navigation.
   win.webContents.on('will-navigate', e => e.preventDefault());
-  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  win.webContents.setWindowOpenHandler(({ url }) => { // seule la page des versions peut s'ouvrir, dans le navigateur
+    if (url.startsWith('https://github.com/Saroxh/blackjack/')) shell.openExternal(url);
+    return { action: 'deny' };
+  });
   win.webContents.on('before-input-event', (e, k) => {
     if (k.type === 'keyDown' && k.key === 'F11') { win.setFullScreen(!win.isFullScreen()); e.preventDefault(); }
   });

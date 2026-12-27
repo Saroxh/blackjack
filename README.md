@@ -17,15 +17,21 @@ Les fichiers sont dans les [Releases](../../releases).
 
 Touche **En ligne**, crée une table et envoie le code à tes amis. Android, iPhone, Windows et Linux jouent ensemble.
 
-- L'appareil de l'hôte fait tourner la table: s'il quitte ou met l'app en arrière-plan, la partie s'arrête pour tous.
+- **Inviter** affiche un code QR; **Scanner un code** le lit.
+- Partie libre, ou tournoi de 10 manches avec classement.
+- Si l'hôte part, un invité reprend la table et la manche continue. Les places sont gardées 2 minutes.
 - Les appareils se connectent directement (WebRTC). Ils voient donc l'adresse IP des autres: joue avec des gens que tu connais.
 - Le service public gratuit de [PeerJS](https://peerjs.com) sert à trouver la table avec le code. Certains réseaux (école, travail) peuvent bloquer la connexion.
 
+## Solo
+
+Entraîneur de stratégie, exercice de comptage Hi-Lo, défis quotidiens, dos de cartes et tapis à débloquer: tout est dans **Menu**.
+
 ## Modifier
 
-Dans `www/`: `index.html` (interface et solo), `logic.js` (règles), `table.js` (table à plusieurs), `online.js` (connexion). Ouvre `index.html` dans un navigateur pour l'essayer.
+Dans `www/`: `index.html` (interface et solo), `logic.js` (règles et numéro de version), `extras.js` (défis, boutique, comptage), `sound.js`, `table.js` (table à plusieurs), `online.js` (connexion). Ouvre `index.html` dans un navigateur pour l'essayer.
 
-Chaque push sur `main` recompile toutes les versions avec GitHub Actions. Pour créer une nouvelle Release, augmente `version` dans `package.json` (et lance `npm install` pour mettre à jour `package-lock.json`).
+Chaque push sur `main` recompile toutes les versions avec GitHub Actions. Pour créer une nouvelle Release, change le numéro au même moment dans `www/logic.js`, `package.json` et `desktop/package.json` (avec `npm version X.Y.Z --no-git-tag-version` dans les deux dossiers); un test vérifie qu'ils concordent.
 
 En local (Node 22, puis Android Studio ou Xcode):
 

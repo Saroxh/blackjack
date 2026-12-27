@@ -17,3 +17,21 @@ const advise=(c,upc,canD,canS)=>{
 const payout=(h,d)=>{const p=total(h.c).t,q=total(d).t;
   if(p>21)return 0;if(natural(h))return bj(d)?h.bet:h.bet*2.5;if(bj(d))return 0;
   return q>21||p>q?h.bet*2:p===q?h.bet:0};
+const VERSION='1.3.0';
+// Compte Hi-Lo: 2 à 6 valent +1, 7 à 9 valent 0, 10, figures et as valent −1.
+const hilo=n=>{const v=val(n);return v===1||v===10?-1:v<7?1:0};
+// SHA-256 synchrone (crypto.subtle manque dans certaines vues web). Sert à reconnaître un joueur sans divulguer son identifiant.
+const sha256=str=>{
+  const rot=(x,n)=>x>>>n|x<<32-n,K=[],H=[];
+  for(let n=2;K.length<64;n++){let p=true;for(let i=2;i*i<=n;i++)if(n%i===0){p=false;break}
+    if(p){const f=x=>(x-Math.floor(x))*4294967296|0;if(H.length<8)H.push(f(Math.sqrt(n)));K.push(f(Math.cbrt(n)))}}
+  const b=[...new TextEncoder().encode(str)],bits=b.length*8;b.push(128);while(b.length%64!==56)b.push(0);
+  for(let i=7;i>=0;i--)b.push(i>3?0:bits>>>i*8&255);
+  for(let o=0;o<b.length;o+=64){const w=[];let[A,B,C,D,E,F,G,I]=H;
+    for(let i=0;i<64;i++){
+      if(i<16)w[i]=b[o+i*4]<<24|b[o+i*4+1]<<16|b[o+i*4+2]<<8|b[o+i*4+3];
+      else{const x=w[i-15],y=w[i-2];w[i]=w[i-16]+(rot(x,7)^rot(x,18)^x>>>3)+w[i-7]+(rot(y,17)^rot(y,19)^y>>>10)|0}
+      const t=I+(rot(E,6)^rot(E,11)^rot(E,25))+(E&F^~E&G)+K[i]+w[i]|0,u=(rot(A,2)^rot(A,13)^rot(A,22))+(A&B^A&C^B&C)|0;
+      I=G;G=F;F=E;E=D+t|0;D=C;C=B;B=A;A=t+u|0}
+    [A,B,C,D,E,F,G,I].forEach((x,i)=>H[i]=H[i]+x|0)}
+  return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('')};

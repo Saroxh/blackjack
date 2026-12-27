@@ -1,0 +1,2 @@
+qrcode-generator, (c) Kazuhiko Arase, licence MIT
+Capacitor, (c) Drifty Co., licence MIT

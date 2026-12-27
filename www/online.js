@@ -1,102 +1,152 @@
 // Mode en ligne: liaison directe entre appareils (WebRTC). PeerJS sert seulement à se trouver avec le code.
 'use strict';
 {
-const $=i=>document.getElementById(i),B=window.BJ,PRE='saroxh-blackjack-v1-',PROTO=1,ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const $=i=>document.getElementById(i),B=window.BJ,PRE='saroxh-blackjack-v1-',PROTO=2,ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const rnd=n=>[...crypto.getRandomValues(new Uint8Array(n))];
 const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 const myId=store('bj-id')||(()=>{const v=rnd(16).map(b=>b.toString(16).padStart(2,'0')).join('');store('bj-id',v);return v})();
 const clean=n=>String(n).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u206f]/g,'').trim().slice(0,14)||'Joueur';
-const available=typeof Peer==='function'&&typeof RTCPeerConnection==='function';
-let peer,conn,tbl,links=new Map(),V=null,role=null,code='',loop,beat,heard=0,tries=0,until=0,bet=0,tip='',seen=new Set(),lock,session=0,opening;
+const available=typeof Peer==='function'&&BJ.online;
+const REACT=['Bien joué!','Ouch…','Chanceux!','Allez!','Haha!','Bonne partie'];
+let peer,conn,tbl,links=new Map(),V=null,role=null,code='',loop,beat,heard=0,until=0,bet=0,tip='',seen=new Set(),lock,session=0,opening,mode=0,bubs={},lastSay=0,ended=false;
 
 if(!available)$('netBtn').hidden=true;
-$('netBtn').onclick=()=>{$('net').hidden=false;$('n-name').value=store('bj-name')||'';$('n-err').textContent=''};
+const lobby=()=>{$('net').hidden=false;$('n-name').value||=store('bj-name')||'';say('')};
+$('netBtn').onclick=lobby;
 $('n-back').onclick=()=>{stop();$('net').hidden=true};
+$('lobby').addEventListener('click',e=>{const m=e.target.dataset?.mode;if(m===undefined)return;mode=+m;document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.mode===mode))});
 $('n-create').onclick=()=>{begin();host()};
-const goJoin=()=>{code=$('n-code').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5)return say('Le code a 5 caractères.');begin();join()};
+const goJoin=()=>{const c=$('n-code').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==5)return say('Le code a 5 caractères.');begin();code=c;join(20000,why=>stop(why))};
 $('n-join').onclick=goJoin;$('n-code').onkeydown=e=>{if(e.key==='Enter')goJoin()};
 $('n-quit').onclick=()=>stop('');
-$('n-invite').onclick=async e=>{const b=e.currentTarget;let ok=true;
-  try{await navigator.clipboard.writeText(`Rejoins ma table de blackjack avec le code ${code}`)}catch(x){ok=false}
-  b.textContent=ok?'Copié':'Code: '+code;setTimeout(()=>b.textContent='Copier le code',1800)};
 const say=t=>$('n-err').textContent=t;
-const busy=x=>['n-create','n-join'].forEach(i=>$(i).disabled=x);
+const busy=x=>['n-create','n-join','n-scan'].forEach(i=>$(i).disabled=x);
 const name=()=>clean($('n-name').value);
 
-function begin(){stop();store('bj-name',name());busy(true);say('Connexion…');tries=0}
+/* invitation: affichage et lecture du code QR */
+$('n-invite').onclick=()=>{const q=qrcode(0,'M');q.addData('blackjack://table/'+code);q.make();const n=q.getModuleCount();let d='';
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x+4} ${y+4}h1v1h-1z`;
+  $('n-qr').innerHTML=`<svg viewBox="0 0 ${n+8} ${n+8}" role="img" aria-label="Code QR de la table" shape-rendering="crispEdges"><path d="M0 0h${n+8}v${n+8}H0z" fill="#fff"/><path d="${d}"/></svg>`;$('n-big').textContent=code;$('n-dlg').showModal()};
+$('n-copy').onclick=async e=>{const b=e.currentTarget;let ok=true;try{await navigator.clipboard.writeText(`Rejoins ma table de blackjack avec le code ${code}`)}catch(x){ok=false}
+  b.textContent=ok?'Copié':'Copie impossible';setTimeout(()=>b.textContent='Copier le code',1800)};
+const readCode=t=>/^blackjack:\/\/table\/([A-Z0-9]{5})$/.exec(String(t))?.[1];
+const enterBy=c=>{if(role)return BJ.toast('Quitte d\'abord ta table actuelle.');lobby();$('n-code').value=c;if($('n-name').value.trim())goJoin();else say('Entre ton nom, puis touche Rejoindre.')};
+if(!navigator.mediaDevices?.getUserMedia)$('n-scan').hidden=true;
+let cam;const camOff=()=>{cam?.getTracks().forEach(t=>t.stop());cam=null;$('n-cam').srcObject=null};
+$('n-cdlg').addEventListener('close',camOff);
+$('n-scan').onclick=async()=>{const dlg=$('n-cdlg'),v=$('n-cam');$('n-cmsg').textContent='Vise le code QR affiché sur l\'appareil de ton ami.';dlg.showModal();
+  try{const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});if(!dlg.open)return st.getTracks().forEach(t=>t.stop());cam=st;v.srcObject=st;await v.play()}
+  catch(e){$('n-cmsg').textContent='Caméra inaccessible. Autorise-la dans les réglages, ou tape le code.';return}
+  const k=document.createElement('canvas'),g=k.getContext('2d',{willReadFrequently:true});
+  const look=()=>{if(!cam)return;if(v.videoWidth){const z=Math.min(1,640/Math.max(v.videoWidth,v.videoHeight));k.width=v.videoWidth*z;k.height=v.videoHeight*z;g.drawImage(v,0,0,k.width,k.height);
+      const f=g.getImageData(0,0,k.width,k.height),c=readCode(jsQR(f.data,k.width,k.height)?.data);if(c){SFX.pop();SFX.buzz(true);dlg.close();return enterBy(c)}}
+    setTimeout(look,160)};look()};
+/* lien blackjack://table/CODE ouvert depuis l'appareil photo du téléphone */
+if(typeof capacitorExports!=='undefined'&&window.Capacitor?.isNativePlatform?.()){const app=capacitorExports.registerPlugin('App'),go=u=>{const c=readCode(u);if(c)enterBy(c)};
+  app.addListener('appUrlOpen',e=>go(e.url));app.getLaunchUrl().then(r=>r?.url&&go(r.url)).catch(()=>{})}
+
+function begin(){stop();store('bj-name',name());busy(true);say('Connexion…')}
+function kill(){clearInterval(loop);clearInterval(beat);clearTimeout(opening);const p=peer;peer=conn=null;links.clear();return p}
 function stop(msg){
-  session++;clearInterval(loop);clearInterval(beat);clearTimeout(opening);
-  try{if(role==='guest')conn?.send({t:'bye'});for(const c of links.keys())c.send({t:'end'})}catch(e){}
-  const p=peer;peer=conn=tbl=V=null;role=null;links.clear();seen.clear();setTimeout(()=>p?.destroy(),150);
-  lock?.release?.().catch(()=>{});lock=null;busy(false);$('game').hidden=true;$('lobby').hidden=false;if(msg!==undefined)say(msg)}
+  try{if(role==='guest'&&conn?.open)conn.send({t:'bye'});for(const c of links.keys())c.send({t:'end'})}catch(e){}
+  session++;const p=kill();setTimeout(()=>p?.destroy(),150);tbl=V=role=null;ended=away=false;bubs={};seen.clear();
+  lock?.release?.().catch(()=>{});lock=null;busy(false);for(const d of['n-dlg','n-rdlg'])$(d).close();$('game').hidden=true;$('lobby').hidden=false;if(msg!==undefined)say(msg)}
 function enter(){busy(false);say('');$('lobby').hidden=true;$('game').hidden=false;$('n-title').textContent='Table '+code;awake()}
 const awake=async()=>{try{lock=await navigator.wakeLock?.request('screen')}catch(e){}};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&role)awake()});
+/* Un téléphone fige l'app en arrière-plan: l'hôte passe alors la table à un invité, puis se rassoit à son retour. */
+const mobile=window.BJ_MOBILE||!!window.Capacitor?.isNativePlatform?.();let away=false;
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){if(!mobile||role!=='host'||!tbl||!links.size)return;
+    for(const c of links.keys())try{c.send({t:'end'})}catch(e){}
+    const p=kill();setTimeout(()=>p?.destroy(),100);tbl=null;role='guest';away=true;return}
+  if(away){away=false;if(V)recover()}
+  if(role)awake()});
 addEventListener('pagehide',()=>peer?.destroy());
 const netErr=e=>['network','server-error','socket-error','socket-closed'].includes(e.type)?'Pas de connexion au service en ligne. Vérifie ton Internet.':'Connexion impossible. Essaie un autre réseau.';
 
-/* hôte */
+/* hôte. Le service de PeerJS n'accepte qu'un appareil par code: c'est lui qui départage deux hôtes. */
 function host(){
   const s=session;code=rnd(5).map(b=>ABC[b%ABC.length]).join('');
-  peer=new Peer(PRE+code,window.BJ_PEER||{});const p=peer;
-  p.on('open',()=>{if(s!==session||tbl)return;role='host';tbl=new Table();tbl.join(myId,name(),Date.now());enter();push();
+  serve(()=>{const t=new Table(code,mode);t.join(myId,name(),Date.now());return t},(why,e)=>{if(s!==session)return;e?.type==='unavailable-id'?host():stop(netErr(e||{}))});
+}
+function serve(make,fail){
+  kill()?.destroy();const s=session,p=peer=new Peer(PRE+code,window.BJ_PEER||{}),mine=()=>s===session&&p===peer;let up=false;
+  opening=setTimeout(()=>{if(mine()&&!up){p.destroy();fail('delai')}},10000);
+  p.on('open',()=>{if(!mine()||up)return;up=true;clearTimeout(opening);tbl=make();const first=role!=='host'&&!V;role='host';ended=false;if(first)enter();push();
     loop=setInterval(()=>{const now=Date.now();let ch=false;
       for(const[c,l]of links)if(now-l.heard>15000){links.delete(c);c.close();tbl.drop(l.id,now);ch=true}
       if(tbl.tick(now)||ch)push()},200)});
   p.on('connection',c=>{if(links.size>=12)return c.close();
-    c.on('data',m=>{if(s===session)receive(c,m)});
-    const gone=()=>{const l=links.get(c);if(s!==session||!l)return;links.delete(c);tbl.drop(l.id,Date.now());push()};
+    c.on('data',m=>{if(mine()&&tbl)receive(c,m)});
+    const gone=()=>{const l=links.get(c);if(!mine()||!l||!tbl)return;links.delete(c);tbl.drop(l.id,Date.now());push()};
     c.on('close',gone);c.on('error',gone)});
-  p.on('disconnected',()=>setTimeout(()=>{if(s===session&&!p.destroyed&&p.disconnected)p.reconnect()},2000));
-  p.on('error',e=>{if(s!==session)return;if(e.type==='unavailable-id'&&!tbl){p.destroy();return host()}if(!tbl)stop(netErr(e))});
+  p.on('disconnected',()=>setTimeout(()=>{if(mine()&&up&&!p.destroyed&&p.disconnected)p.reconnect()},2000));
+  p.on('error',e=>{if(!mine())return;if(!up){clearTimeout(opening);p.destroy();return fail('refus',e)}
+    if(e.type==='unavailable-id'){tbl=null;role='guest';recover()}}); // un invité a repris la table pendant mon absence: je redeviens invité
 }
 function receive(c,m){
   if(!m||typeof m!=='object')return;const now=Date.now(),l=links.get(c);
   if(!l){
     if(m.t!=='hi')return;const no=x=>{c.send({t:'no',m:x});setTimeout(()=>c.close(),500)};
-    if(m.v!==PROTO)return no('Mettez tous l\'app à jour pour jouer ensemble.');
+    if(m.v!==PROTO)return no('Vos versions sont différentes. Mettez tous l\'app à jour.');
     if(typeof m.id!=='string'||!/^[0-9a-f]{32}$/.test(m.id)||m.id===myId)return no('Connexion refusée.');
-    if(!tbl.join(m.id,clean(m.name),now))return no('La table est pleine.');
+    const p=tbl.join(m.id,clean(m.name),now);if(p==='full')return no('La table est pleine.');if(p==='tour')return no('Le tournoi est déjà commencé.');
     for(const[o,x]of links)if(x.id===m.id){links.delete(o);o.close()}
-    links.set(c,{id:m.id,heard:now});return push();
+    links.set(c,{id:m.id,heard:now,said:0});BJ.outdated(String(m.ver));return push();
   }
   l.heard=now;
   if(m.t==='p')return c.send({t:'p'});
   if(m.t==='bye'){links.delete(c);tbl.drop(l.id,now,true);c.close();return push()}
+  if(m.t==='re'){if(now-l.said<900)return;l.said=now}
   apply(l.id,m,now);
 }
 function apply(id,m,now){
-  if(m.t==='bet')tbl.bet(id,m.v);else if(m.t==='ready')tbl.ready(id,now);else if(m.t==='refill')tbl.refill(id);
+  if(m.t==='re'){const p=tbl.players.findIndex(x=>x.id===id);if(!REACT[m.k]||p<0)return;for(const c of links.keys())if(c.open)c.send({t:'re',p,k:m.k});return bubble(p,m.k)}
+  if(m.t==='bet')tbl.bet(id,m.v);else if(m.t==='ready')tbl.ready(id,now);else if(m.t==='refill')tbl.refill(id);else if(m.t==='again')tbl.again(id);
   else if(m.t==='ins')tbl.insure(id,m.v===true,now);else if(m.t==='act')tbl.act(id,m.k,now);else return;push()}
 function push(){const now=Date.now();for(const[c,l]of links)try{if(c.open)c.send({t:'st',s:tbl.view(l.id,now)})}catch(e){}update(tbl.view(myId,now))}
 
 /* invité */
-function join(){
-  const s=session;peer=new Peer(window.BJ_PEER||{});const p=peer,mine=()=>s===session&&p===peer;let ended=false;
-  const lost=t=>{if(!mine()||ended)return;ended=true;clearTimeout(opening);clearInterval(beat);p.destroy();
-    if(role!=='guest')return stop(t);
-    if(++tries>4)return stop('La table est fermée ou l\'hôte est parti.');
-    $('n-msg').textContent='Reconnexion…';until=0;setTimeout(()=>{if(s===session)join()},2500)};
-  opening=setTimeout(()=>lost('Connexion impossible. Essaie un autre réseau.'),role==='guest'?8000:20000);
+function join(ms,fail){
+  kill()?.destroy();const s=session,p=peer=new Peer(window.BJ_PEER||{}),mine=()=>s===session&&p===peer;let over=false,seated=false;
+  const lost=why=>{if(!mine()||over)return;over=true;clearTimeout(opening);clearInterval(beat);p.destroy();seated?recover():fail(why)};
+  opening=setTimeout(()=>lost('Connexion impossible. Essaie un autre réseau.'),ms);
   p.on('open',()=>{if(!mine())return;const c=conn=p.connect(PRE+code,{reliable:true});
-    c.on('open',()=>{heard=Date.now();c.send({t:'hi',v:PROTO,id:myId,name:name()});
+    c.on('open',()=>{heard=Date.now();c.send({t:'hi',v:PROTO,ver:VERSION,id:myId,name:name()});
       beat=setInterval(()=>{if(Date.now()-heard>15000)return lost();try{c.send({t:'p'})}catch(e){}},4000)});
-    c.on('data',m=>{if(!mine())return;heard=Date.now();
-      if(m?.t==='end')return stop('L\'hôte a fermé la table.');
+    c.on('data',m=>{if(!mine()||over)return;heard=Date.now();
       if(m?.t==='no')return stop(String(m.m));
-      if(m?.t==='st'&&m.s){clearTimeout(opening);tries=0;if(role!=='guest'){role='guest';enter()}update(m.s)}});
+      if(m?.t==='end'){ended=true;return lost()}
+      if(m?.t==='re'){if(REACT[m.k]&&V?.ps[m.p])bubble(m.p,m.k);return}
+      if(m?.t==='st'&&m.s){clearTimeout(opening);seated=true;ended=false;const first=!V;role='guest';if(first){enter();BJ.outdated(String(m.s.ver))}update(m.s)}});
     c.on('close',()=>lost('La table s\'est fermée.'))});
   p.on('error',e=>lost(e.type==='peer-unavailable'?'Aucune table avec ce code.':netErr(e)));
 }
-const send=m=>{if(role==='host')apply(myId,m,Date.now());else if(conn?.open)conn.send(m)};
+/* L'hôte ne répond plus: revenir à la table, sinon la reprendre chacun son tour selon l'ordre des sièges. */
+function recover(){
+  const s=session,t0=Date.now(),rank=V.ps.filter((p,i)=>p.on&&i!==V.host&&i<V.me).length,old=V.host===V.me;
+  let skip=ended&&!old;ended=false;until=0;$('n-msg').textContent='L\'hôte ne répond plus…';$('n-foot').innerHTML='';$('n-time').textContent='';
+  const step=()=>{if(s!==session)return;if(Date.now()-t0>110000)return stop('La table s\'est fermée.');
+    if(skip){skip=false;return setTimeout(claim,500+rank*4000)}join(7000,claim)};
+  const claim=()=>{if(s!==session)return;if(Date.now()-t0<rank*4000)return setTimeout(step,800);
+    serve(()=>Table.restore(V,code,myId,Date.now()),()=>setTimeout(step,1200))};
+  step();
+}
+const send=m=>{if(role==='host'&&tbl)apply(myId,m,Date.now());else if(conn?.open)conn.send(m)};
+function bubble(p,k){const me=bubs[p]={k};SFX.pop();render();setTimeout(()=>{if(bubs[p]===me){delete bubs[p];if(V)render()}},2600)}
 
 /* affichage */
 function update(v){
+  $('game').dataset.role=role;
   const old=V;V=v;until=v.left?Date.now()+v.left:0;const me=v.ps[v.me];
   if(!old||old.ph!==v.ph){if(v.ph==='bet'){bet=me?.bet||0;seen.clear()}
-    if(v.ph==='done'&&me?.hands.length)me.net>0?[523,659,784].forEach((f,i)=>B.tone(f,.18,i*.09)):me.net<0&&B.tone(170,.2)}
-  const my=v.ph==='play'&&v.cur.p===v.me,was=old&&old.ph==='play'&&old.cur.p===old.me;if(my&&!was)B.tone(620,.12);
+    if(v.ph==='done'&&me?.hands.length&&old){me.net>0?(me.hands.some(natural)?SFX.big():SFX.win(),SFX.buzz(true)):me.net<0&&SFX.lose();B.round({hands:me.hands,d:v.d,net:me.net,online:true})}
+    if(v.ph==='over'&&old&&ranks(v)[0].i===v.me)SFX.big()}
+  if(old&&v.ps[v.host]&&old.ps[old.host]&&v.ps[v.host].tag!==old.ps[old.host].tag)B.toast(v.host===v.me?'L\'hôte est parti. Tu tiens maintenant la table.':`${v.ps[v.host].name} tient maintenant la table.`);
+  if(old&&v.ps.length>old.ps.length&&v.me!==v.ps.length-1)SFX.pop();
+  const count=x=>x.d.length+x.ps.reduce((a,p)=>a+p.hands.reduce((b,h)=>b+h.c.length,0),0);if(old&&v.d.length){const n=count(v)-count(old);if(n>0)for(let k=0;k<Math.min(n,4);k++)SFX.card(k*.15);else if(v.open&&!old.open)SFX.flip()}
+  const my=v.ph==='play'&&v.cur.p===v.me,was=old&&old.ph==='play'&&old.cur.p===old.me;if(my&&!was){SFX.turn();SFX.buzz()}
   tip='';render()}
 const row=(c,k)=>`<div class="row">${c.map((n,i)=>{const id=k+i+':'+n,isNew=!seen.has(id),fl=isNew&&seen.has(k+i+':-1');seen.add(id);
   const cls=fl?'flip':isNew?'new':'';return n<0?B.back(cls,isNew?i*150:0):B.cardSvg(n,cls,isNew&&!fl&&i<2?i*150:0)}).join('')}</div>`;
@@ -104,21 +154,26 @@ const RES=h=>h.res?{win:natural(h)?'Blackjack':'Gagné',push:'Égalité',lose:to
 const hand=(h,p,j,big)=>{const act=V.ph==='play'&&V.cur.p===p&&V.cur.h===j;
   return `<div class="hand ${act?'on':h.res==='win'?'win':''}">${row(h.c,p+'/')}<div class="tag"><b>${B.show(h.c,h.done||h.res)}</b>${RES(h)||(big?' Mise '+B.fmt(h.bet):'')}</div></div>`};
 const btn=(a,l,c='a',d)=>`<button data-n="${a}" class="${c}"${d?' disabled':''}>${l}</button>`;
+const ranks=v=>v.ps.map((p,i)=>({i,p})).sort((a,b)=>b.p.on-a.p.on||b.p.bank-a.p.bank); // un joueur parti passe derrière
+const bub=i=>bubs[i]?`<div class="bub">${REACT[bubs[i].k]}</div>`:'';
 function render(){
   const v=V,me=v.ps[v.me],my=v.ph==='play'&&v.cur.p===v.me;if(!me)return;
-  const alone=v.ps.length===1;
+  const alone=v.ps.length===1,T=v.tour,over=v.ph==='over',out=T&&me.bank<5;
+  $('n-dealer').hidden=$('n-seats').hidden=over;$('game').classList.toggle('over',over);
+  if(over){let last=0;const R=ranks(v);$('n-me').className='hand';$('n-me').innerHTML=`<ol class="rank">${R.map(({p,i},k)=>{if(!k||p.bank!==R[k-1].p.bank||p.on!==R[k-1].p.on)last=k+1;return`<li><b>${last}</b><span>${esc(p.name)}${i===v.me?' (toi)':p.on?'':' (parti)'}</span><b>${B.fmt(p.bank)}</b></li>`}).join('')}</ol>`;
+    $('n-msg').textContent=R[0].i===v.me?'Tu gagnes le tournoi!':R[0].p.name+' gagne le tournoi';$('n-foot').innerHTML=v.host===v.me?btn('again','Nouveau tournoi','p'):'<p style="text-align:center;margin:0">L\'hôte peut lancer un nouveau tournoi.</p>';return}
   $('n-dealer').innerHTML=v.d.length?`${row(v.d,'d/')}<div class="tag">Croupier <b>${B.show(v.open?v.d:v.d.slice(0,1),v.open&&total(v.d).t>16)}</b></div>`:`<div class="row">${B.back('',0)}${B.back('',0)}</div><div class="tag">Croupier</div>`;
-  $('n-seats').innerHTML=v.ps.map((p,i)=>i===v.me?'':`<div class="seat ${v.ph==='play'&&v.cur.p===i?'act':''} ${p.on?'':'off'} ${p.hands.length>1?'many':''}"><strong>${esc(p.name)}</strong><span>${B.fmt(p.bank)}</span>${
-    p.hands.length?`<div class="hs">${p.hands.map((h,j)=>hand(h,i,j)).join('')}</div>`:`<div class="tag">${!p.on?'Déconnecté':v.ph==='bet'?p.ready?'Prêt, '+B.fmt(p.bet):'Mise…':'Attend'}</div>`}</div>`).join('')||`<div class="seat" style="max-width:320px;align-content:center"><strong>Personne d'autre pour l'instant</strong><span>Donne le code ${esc(code)} à tes amis</span></div>`;
+  $('n-seats').innerHTML=v.ps.map((p,i)=>i===v.me?'':`<div class="seat ${v.ph==='play'&&v.cur.p===i?'act':''} ${p.on?'':'off'} ${p.hands.length>1?'many':''}">${bub(i)}<strong>${esc(p.name)}</strong><span>${B.fmt(p.bank)}</span>${
+    p.hands.length?`<div class="hs">${p.hands.map((h,j)=>hand(h,i,j)).join('')}</div>`:`<div class="tag">${!p.on?'Déconnecté':T&&p.bank<5?'Éliminé':v.ph==='bet'?p.ready?'Prêt, '+B.fmt(p.bet):'Mise…':'Attend'}</div>`}</div>`).join('')||`<div class="seat alone" style="max-width:320px;align-content:center;min-height:72px"><strong>Personne d'autre pour l'instant</strong><span>Touche Inviter pour partager la table</span></div>`;
   $('n-me').className='hand'+(me.hands.length>1?' many':'');
-  $('n-me').innerHTML=(me.hands.length?`<div class="hs">${me.hands.map((h,j)=>hand(h,v.me,j,1)).join('')}</div>`:v.ph==='bet'?`<button id="spot" style="width:118px;height:118px" data-n="undo" aria-label="Mise ${bet}, toucher pour retirer un jeton"><div id="pile">${B.pile(bet)}</div><span>${bet?B.fmt(bet):'Mise'}</span></button>`:'')+
-    `<div>${esc(me.name)}: <b>${B.fmt(me.bank-(v.ph==='bet'?bet:0))}</b> jetons</div>`;
-  $('n-msg').textContent=v.ph==='bet'?me.ready?'En attente des autres':'Place ta mise':v.ph==='ins'?me.asked?'Les autres décident':'Une assurance?':
+  $('n-me').innerHTML=(me.hands.length?`<div class="hs">${me.hands.map((h,j)=>hand(h,v.me,j,1)).join('')}</div>`:v.ph==='bet'&&!out?`<button id="spot" style="width:118px;height:118px" data-n="undo" aria-label="Mise ${bet}, toucher pour retirer un jeton"><div id="pile">${B.pile(bet)}</div><span>${bet?B.fmt(bet):'Mise'}</span></button>`:'')+
+    `<div id="n-say">${bub(v.me)||`<span>${esc(me.name)}: <b id="n-bank">${B.fmt(me.bank-(v.ph==='bet'?bet:0))}</b></span>`}${alone?'':btn('react','Réagir','')}</div>`;
+  $('n-msg').textContent=v.ph==='bet'?out?'Tu es éliminé':me.ready?'En attente des autres':T?`Manche ${T.r+1} sur ${T.n}: ta mise`:'Place ta mise':v.ph==='ins'?me.asked?'Les autres décident':'Une assurance?':
     v.ph==='play'?my?me.hands.length>1?`À toi, main ${v.cur.h+1} sur ${me.hands.length}`:'À toi de jouer':'Au tour de '+v.ps[v.cur.p].name:
     v.ph==='dealer'?'Le croupier joue':!me.hands.length?'Manche terminée':me.net>0?'Gagné! +'+B.fmt(me.net):me.net<0?'Perdu, −'+B.fmt(-me.net):'Égalité, mise rendue';
   let f='';
-  if(v.ph==='bet')f=me.bank<5?btn('refill','Reprendre 1 000 jetons','p'):me.ready?btn('ready','Changer ma mise'):
-    `<div id="chips">${B.CH.map(([x,c])=>`<button class="chip" data-chip="${x}" style="--c:${c}" aria-label="Ajouter ${x}"${bet+x>me.bank?' disabled':''}>${x}</button>`).join('')}</div><div class="g">${btn('clear','Effacer','a',!bet)}${btn('ready',alone?'Jouer':'Prêt','p',bet<5)}</div>`;
+  if(v.ph==='bet')f=out?'':me.bank<5?btn('refill','Reprendre 1 000 jetons','p'):me.ready?btn('ready','Changer ma mise'):
+    `<div id="chips">${B.CH.map(([x,c])=>`<button class="chip" data-chip="${x}" style="--c:${c}" aria-label="Ajouter ${x}"${bet+x>me.bank?' disabled':''}>${x}</button>`).join('')}</div><div class="g">${btn('clear','Effacer','a',!bet)}${btn('ready',alone?T&&!T.r?'Commencer seul':'Jouer':'Prêt','p',bet<5)}</div>`;
   else if(v.ph==='ins'&&!me.asked)f=`<div class="g">${btn('insNo','Non merci')}${btn('insYes','Assurer pour '+B.fmt(me.hands[0].bet/2),'p')}</div>`;
   else if(my){const h=me.hands[v.cur.h],two=h.c.length===2&&me.bank>=h.bet;
     f=`<div class="g">${btn('hit','Tirer','p')}${btn('stand','Rester','p')}</div><div class="g">${btn('double','Doubler','a',!two)}${btn('split','Séparer','a',!canSplit(h,me))}${btn('hint',tip||'Conseil',tip?'a tip':'a')}</div>`}
@@ -126,22 +181,26 @@ function render(){
 }
 const canSplit=(h,me)=>h.c.length===2&&me.bank>=h.bet&&val(h.c[0])===val(h.c[1])&&me.hands.length<4;
 const clock=()=>{const s=until&&V&&['bet','ins','play'].includes(V.ph)?Math.ceil((until-Date.now())/1000):0;$('n-time').textContent=s>0?s+' s':''};
-setInterval(()=>{if(V)clock()},250);
-const setBet=x=>{bet=x;send({t:'bet',v:x});B.tone(700,.04);render()};
+setInterval(()=>{if(V&&until)clock()},250);
+$('n-pick').innerHTML=REACT.map((t,k)=>`<button data-re="${k}">${t}</button>`).join('');
+$('n-pick').onclick=e=>{const k=e.target.dataset.re;if(k===undefined)return;$('n-rdlg').close();if(Date.now()-lastSay<1000)return;lastSay=Date.now();send({t:'re',k:+k})};
+const setBet=x=>{bet=x;send({t:'bet',v:x});SFX.chip();SFX.buzz();render()};
 function press(a){
   const me=V?.ps[V.me];if(!me)return;
   if(a==='undo'){if(V.ph==='bet'&&!me.ready&&bet)setBet(bet-[...B.CH].reverse().find(x=>x[0]<=bet)[0])}
   else if(a==='clear')setBet(0);
+  else if(a==='again')send({t:a});
+  else if(a==='react')$('n-rdlg').showModal();
   else if(a==='refill'){bet=25;send({t:a})}
   else if(a==='ready')send({t:a});
   else if(a==='insYes'||a==='insNo')send({t:'ins',v:a==='insYes'});
   else if(V.ph==='play'&&V.cur.p===V.me){
     if(a==='hint'){const h=me.hands[V.cur.h];tip=B.NAMES[advise(h.c,V.d[0],h.c.length===2&&me.bank>=h.bet,canSplit(h,me))]+'!';render()}
-    else{B.tick();send({t:'act',k:a})}}
+    else{send({t:'act',k:a})}}
 }
 $('game').addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.disabled||!V)return;
   if(t.dataset.chip){const x=+t.dataset.chip;if(V.ph==='bet'&&bet+x<=V.ps[V.me].bank)setBet(bet+x)}else if(t.dataset.n)press(t.dataset.n)});
-addEventListener('keydown',e=>{if($('game').hidden||$('net').hidden||e.ctrlKey||e.metaKey||e.repeat)return;
+addEventListener('keydown',e=>{if($('game').hidden||document.querySelector('dialog[open]')||$('net').hidden||e.ctrlKey||e.metaKey||e.repeat)return;
   const k={t:'hit',r:'stand',d:'double',s:'split',c:'hint'}[e.key.toLowerCase()];
   if(k)press(k);else if(e.key==='Enter'&&!e.target.closest('button')&&V?.ph==='bet'&&bet>=5)press('ready')});
 }
