@@ -12,6 +12,19 @@ env:
   BUILD_NUMBER: ${{ github.run_number }}
 
 jobs:
+  essais:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: node tests/table.test.js
+      - name: Partie en ligne à trois, par le service public
+        run: |
+          npm install --no-save --no-package-lock playwright@1.66.1
+          npx playwright install --with-deps chromium
+          timeout 300 node tests/online.e2e.js
+
   android:
     runs-on: ubuntu-latest
     steps:
@@ -89,7 +102,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    needs: [android, ios, pc]
+    needs: [essais, android, ios, pc]
     runs-on: ubuntu-latest
     permissions:
       contents: write
