@@ -2,7 +2,7 @@
 // Cette vue suit l'état du jeu (BJ.S) sans jamais le modifier. Éteinte, elle laisse toute la place à la version 2D.
 import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
-import{raster,tex,canvas,cardTex,backTex,dealerTex,chipTex,VB}from'./art3d.js';
+import{raster,tex,canvas,maskTex,cardTex,backTex,dealerTex,chipTex,VB}from'./art3d.js';
 import{makeTable}from'./table.js';
 import{makeDecor,weather}from'./decors.js';
 const $=i=>document.getElementById(i),MAIN=document.querySelector('body>main'),NM=document.querySelector('#game main'),fmt=n=>n.toLocaleString('fr-CA',{maximumFractionDigits:1}),lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+Math.random()*(b-a),PI=Math.PI;
@@ -35,7 +35,7 @@ const particles=()=>{const hi=cfg.q==='haute'&&!calm();sky.rain.visible=!!room?.
 const felt=()=>{const F=BJ.FELTS[BJ.S.felt],u=table.u;u.cloth.value=BJ.S.felt===5?0:1;u.c1.value.set(F[2]);u.c2.value.set(F[3]);u.c3.value.set(F[4])};
 // Texte imprimé sur le tapis, en arc
 const print=mesh(new THREE.PlaneGeometry(5,1.25),basic({transparent:true,depthWrite:false,opacity:.55}),0,.004,.62);print.rotation.x=-PI/2;scene.add(print);
-const imprint=()=>{const lac=BJ.S.felt===5,t=T('Blackjack paie 3 pour 2'),c=canvas(1280,320,x=>{x.font=`${lac?52:60}px ${lac?'"Dela Gothic One"':'"Yeseva One"'}`;x.fillStyle=lac?'#c39be6':getComputedStyle(document.documentElement).getPropertyValue('--soft')||'#ffc9c4';x.textAlign='center';x.textBaseline='middle';const R_=900,w=[...t].map(l=>x.measureText(l).width+4),tot=w.reduce((a,b)=>a+b,0);let a=tot/2/R_;x.translate(640,-690);for(const[i,l]of[...t].entries()){const h=w[i]/2/R_;a-=h;x.save();x.rotate(a);x.fillText(l,0,R_);x.restore();a-=h}});print.material.map?.dispose();print.material.map=tex(c);print.material.needsUpdate=true};
+const imprint=()=>{const lac=BJ.S.felt===5,t=T(BJ.pays()),c=canvas(1280,320,x=>{x.font=`${lac?52:60}px ${lac?'"Dela Gothic One"':'"Yeseva One"'}`;x.fillStyle=lac?'#c39be6':getComputedStyle(document.documentElement).getPropertyValue('--soft')||'#ffc9c4';x.textAlign='center';x.textBaseline='middle';const R_=900,w=[...t].map(l=>x.measureText(l).width+4),tot=w.reduce((a,b)=>a+b,0);let a=tot/2/R_;x.translate(640,-690);for(const[i,l]of[...t].entries()){const h=w[i]/2/R_;a-=h;x.save();x.rotate(a);x.fillText(l,0,R_);x.restore();a-=h}});print.material.map?.dispose();print.material.map=tex(c);print.material.needsUpdate=true};
 
 /* ---- croupier ---- */
 const D={decks:[]};
@@ -143,12 +143,13 @@ const clearPiles=()=>{for(const P of piles.values())takePile(P,P.home);piles.cle
 
 function place(want){const keep=new Set(want.map(w=>w.k_??w.n));let g=0;for(const[k,c]of ents)if(!keep.has(k)){ents.delete(k);leave(c,g++)}
   for(const w of want){const id=w.k_??w.n;let c=ents.get(id);if(!c){c=new Card(w.n);c.to=w.p;c.up=w.up;c.side=w.k===undefined?'d':'p';ents.set(id,c);enter(c,w.p,w.up,w.t);continue}c.side=w.k===undefined?'d':'p';shiftCard(c,w.p);if(w.up&&!c.up){c.up=true;chain(c,async()=>{await c.ready;if(c.turn>.5&&!c.gone)await(w.slow?c.peel():c.flip(.4,1,0))})}}}
-function sync(v){STS.solo=v;if(!live_('solo')||mo!=='solo')return;st=v;const n=v.hands.length,want=[];
+const P2=new Set();function sync(v){STS.solo=v;if(!live_('solo')||mo!=='solo')return;st=v;const n=v.hands.length,want=[];
   v.d.forEach((c,i)=>want.push({n:c,p:spot('d',0,i,v.d.length,1),up:!(v.hide&&i===1||c===v.hold),t:v.dealt?.25+i*.5:0}));
   v.hands.forEach((h,k)=>h.c.forEach((c,i)=>want.push({n:c,p:spot('p',k,i,h.c.length,n),up:c!==v.hold,t:v.dealt?i*.5:0,k})));
   place(want);
   if(v.ph==='bet'){setPile('h0',v.bet,...BET,true);over=''}else if(v.ph!=='done'&&v.ph!=='cut')v.hands.forEach((h,i)=>{const L=lay(n,i);setPile('h'+i,h.bet,L.bx,L.bz)});
   if(v.ins&&!insState){insState='posée';setPile('ins',v.ins,1.55,-.85);if(v.ph==='play')wait(1.1).then(()=>{const P=piles.get('ins');if(P&&insState==='posée'){piles.delete('ins');insState='perdue';takePile(P,BANKER)}})}if(!v.ins)insState='';
+  for(const[k,x]of[['p',-1.5],['t',1.5]]){const b=v.side,n='s'+k,r=b?.['r'+k];if(b?.[k]&&!P2.has(n)){setPile(n,b[k],x,.12,false,{k:.7,side:false});if(v.ph!=='bet'&&r&&!b.wait){P2.add(n);const P=piles.get(n);piles.delete(n);if(P)(async()=>{await P.q;if(r<0)return takePile(P,BANKER);pour(P,split(b[k]*5));await P.q;await wait(.6);takePile(P,PLAYER)})()}}else if(!b?.[k]&&piles.has(n))setPile(n,0)}if(v.ph==='bet')P2.clear();
   if(v.ph!=='done')over=over==='win'?'':over;if(v.ph!=='bet'&&n>1)MAIN.classList.add('many3');else MAIN.classList.remove('many3');resizeSoon();pins()}
 
 /* gains: vers le croupier, ou payés puis ramenés au joueur */
@@ -204,8 +205,8 @@ function netPins(){if(!st?.ps?.[st.me]||st.ph==='over')return;const d=$('n-deale
 // Un cercle de mise et une lanterne par joueur: la lanterne s'allume devant celui qui joue.
 const glowT=tex(canvas(128,128,x=>{const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'#ffffffcc');g.addColorStop(.35,'#ffffff55');g.addColorStop(1,'#ffffff00');x.fillStyle=g;x.fillRect(0,0,128,128)}));
 const SEATS=HUE.map(h=>{const g=new THREE.Group(),flat=(G,o)=>{const e=mesh(G,basic({transparent:true,depthWrite:false,color:h,...o}));e.rotation.x=-PI/2;g.add(e);return e},ring=flat(new THREE.RingGeometry(.42,.455,48),{opacity:.5}),glow=flat(new THREE.PlaneGeometry(1,1),{map:glowT,opacity:0,blending:THREE.AdditiveBlending});ring.position.y=.005;glow.position.y=.004;
-  const lan=new THREE.Group(),m=basic({color:h}),b=mesh(new THREE.SphereGeometry(.13,18,12),m,0,.17,0);b.scale.y=1.12;const dk=new THREE.MeshLambertMaterial({color:'#160b22'});for(const y of[.03,.31])lan.add(mesh(new THREE.CylinderGeometry(.065,.065,.05,16),dk,0,y,0));for(const y of[.11,.17,.23]){const r=mesh(new THREE.TorusGeometry(Math.sqrt(1-((y-.17)/.146)**2)*.131,.006,6,24),dk,0,y,0);r.rotation.x=PI/2;lan.add(r)}lan.add(b);g.add(lan);g.visible=false;scene.add(g);return{g,ring,glow,lan,m,h,k:0}});
-function seats(){SEATS.forEach((e,i)=>{const o=mo==='net'&&st?.ps&&st.ph!=='over'&&i<st.ps.length;e.g.visible=!!o;if(!o)return;const me=i===st.me,[x,z]=betAt(i,0,st.ps[i].hands.length>1?st.ps[i].hands.length:1),n=st.ps[i].hands.length,k=me?1:PK;e.g.position.set(me?n>1?0:x:seat(i).x,0,z);e.ring.visible=n<2;e.ring.scale.setScalar(k);e.lan.scale.setScalar(me?1:.8);e.lan.position.set(me?(n>1?-2.1:-.95):-.46*(cam.aspect>.85?1.25:1),0,me?0:.02);e.lan.visible=BJ.S.theme==='yokai';e.off=!st.ps[i].on})}
+  const lan=new THREE.Group(),m=basic({color:h}),b=mesh(new THREE.SphereGeometry(.13,18,12),m,0,.17,0);b.scale.y=1.12;const dk=new THREE.MeshLambertMaterial({color:'#160b22'});for(const y of[.03,.31])lan.add(mesh(new THREE.CylinderGeometry(.065,.065,.05,16),dk,0,y,0));for(const y of[.11,.17,.23]){const r=mesh(new THREE.TorusGeometry(Math.sqrt(1-((y-.17)/.146)**2)*.131,.006,6,24),dk,0,y,0);r.rotation.x=PI/2;lan.add(r)}lan.add(b);g.add(lan);const mk=mesh(new THREE.PlaneGeometry(.62,.68),basic({transparent:true,alphaTest:.05,side:THREE.DoubleSide}),0,.34,0);mk.rotation.x=-.42;mk.castShadow=true;g.add(mk);g.visible=false;scene.add(g);return{g,ring,glow,lan,mk,m,h,k:0,av:-1}});
+function seats(){SEATS.forEach((e,i)=>{const o=mo==='net'&&st?.ps&&st.ph!=='over'&&i<st.ps.length;e.g.visible=!!o;if(!o)return;const me=i===st.me,[x,z]=betAt(i,0,st.ps[i].hands.length>1?st.ps[i].hands.length:1),n=st.ps[i].hands.length,k=me?1:PK;e.g.position.set(me?n>1?0:x:seat(i).x,0,z);e.ring.visible=n<2;e.ring.scale.setScalar(k);e.lan.scale.setScalar(me?1:.8);e.lan.position.set(me?(n>1?-2.1:-.95):-.46*(cam.aspect>.85?1.25:1),0,me?0:.02);e.lan.visible=BJ.S.theme==='yokai';const av=st.ps[i].av||0;if(e.av!==av){e.av=av;maskTex(av).then(t=>{if(e.av===av){e.mk.material.map=t;e.mk.material.needsUpdate=true}})}const S0=me?1:(seat(i).s||.62)/.62;e.mk.scale.setScalar(me?1:.62*Math.min(1.3,S0));e.mk.position.set(me?(n>1?2.1:1):.46*(cam.aspect>.85?1.25:1),(me?.34:.22*Math.min(1.3,S0)),me?0:.02);e.mk.material.opacity=st.ps[i].on?1:.35;e.off=!st.ps[i].on})}
 let homeG=null,posterId=0;
 const extra=dt=>{if(mo==='net'&&st?.ps)SEATS.forEach((e,i)=>{if(!e.g.visible)return;const a=st.ph==='play'&&st.cur?.p===i||st.ph==='bet'&&st.ps[i]?.ready;e.k=lerp(e.k,a?1:0,1-Math.exp(-dt*6));const b=e.off?.12:.32+.68*e.k*(.94+.06*Math.sin(now*3));e.m.color.set(e.h).multiplyScalar(b*dimK);e.glow.material.opacity=e.k*.5*dimK;e.glow.position.x=e.lan.visible?e.lan.position.x:0;e.glow.scale.setScalar(1.5);e.ring.material.opacity=.3+.5*e.k});
   if(homeG)homeG.children.forEach((g,i)=>{const u=g.userData;if(!u.f)return;const t=now*u.f+u.p;g.position.set(u.x+Math.sin(t)*u.a,u.y+Math.sin(t*1.3)*.09,u.z+Math.cos(t)*u.a*.5);if(u.card){g.rotation.set(1.18+Math.sin(t*.9)*.12,u.ry+Math.sin(t*.7)*.22,u.rz)}else g.rotation.set(u.rx+t*.6,t*.8,u.rz)})};

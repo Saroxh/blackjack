@@ -6,6 +6,9 @@ for(const s of['','abc','é'.repeat(70),'x'.repeat(119)])assert.equal(sha256(s),
 for(const f of['../package.json','../desktop/package.json'])assert.equal(require(f).version,VERSION,'versions différentes');
 assert.equal(newShoe().reduce((a,n)=>a+hilo(n),0),0);
 const R=n=>Math.floor(Math.random()*n),stat={rounds:0,ins:0,splits:0,reprises:0,tournois:0};
+{ // duel: deux places, rien ne commence seul, le vainqueur est classé premier
+  const t=new Table('ABCDE',-7);t.join('a','A',1,3);t.bet('a',25);t.ready('a',2);assert.equal(t.ph,'bet');assert.equal(typeof t.join('b','B',3,99),'object');assert.equal(t.join('c','C',4),'full');t.ready('b',5);assert.notEqual(t.ph,'bet');const v=t.view('zzz',6);assert.equal(v.me,-1);assert.deepEqual([...v.ps].map(p=>p.av),[3,undefined]);
+  const r=Table.restore(JSON.parse(JSON.stringify(t.view('b',7))),'ABCDE','b',8);assert(r.tour.duel&&r.players[0].av===3)}
 for(const tour of[0,10]){
   let t=new Table('ABCDE',tour),now=1,stuck=0;t.join('p0','p0',now);
   for(let i=0;i<300000;i++){

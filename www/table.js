@@ -3,20 +3,21 @@
 'use strict';
 const DELAY={bet:25000,ins:15000,turn:30000,dealer:1000,done:6000,away:120000,grace:15000};
 class Table{
-  constructor(code,tour=0){Object.assign(this,{code,shuf:false,players:[],d:[],shoe:newShoe(),open:false,ph:'bet',at:0,cur:null,host:null,grace:0,tour:tour?{n:tour,r:0}:null})}
+  constructor(code,tour=0){Object.assign(this,{code,shuf:false,players:[],d:[],shoe:newShoe(),open:false,ph:'bet',at:0,cur:null,host:null,grace:0,tour:tour?{n:Math.abs(tour),r:0,...(tour<0?{duel:true}:{})}:null})} // tour négatif: duel à deux
+  get max(){return this.tour?.duel?2:5}
   tag(id){return sha256(this.code+':'+id).slice(0,24)}
   find(id){return this.players.find(p=>p.id===id)}
   present(p,now){return p.on||(!p.id&&now<this.grace)} // après une reprise, on laisse le temps de revenir
-  join(id,name,now){
+  join(id,name,now,av){
     let p=this.find(id);
     if(!p){const t=this.tag(id);p=this.players.find(x=>!x.id&&x.tag===t);if(p)p.id=id}
     if(!p){
       if(this.tour&&this.tour.r)return'tour';
-      if(this.players.length>=5&&this.ph==='bet')this.players=this.players.filter(x=>x.on);
-      if(this.players.length>=5)return'full';
+      if(this.players.length>=this.max&&this.ph==='bet')this.players=this.players.filter(x=>x.on);
+      if(this.players.length>=this.max)return'full';
       p={id,tag:this.tag(id),bank:1000,bet:25,ready:false,hands:[],ins:0,asked:true,net:0};this.players.push(p);
     }
-    this.host??=id;p.name=name;p.on=true;p.off=0;return p;
+    this.host??=id;p.name=name;if(Number.isInteger(av)&&av>=0&&av<12)p.av=av;p.on=true;p.off=0;return p;
   }
   drop(id,now,bye){const p=this.find(id);if(!p)return;p.on=false;p.off=bye?-Infinity:now;if(this.ph==='bet'){p.ready=false;this.check(now)}}
   bet(id,v){const p=this.find(id);if(!p||this.ph!=='bet'||p.ready||!Number.isInteger(v)||v<0||v%5||v>p.bank)return;p.bet=v}
@@ -25,6 +26,7 @@ class Table{
   check(now){ // départ quand tout le monde est prêt, sinon au bout du délai
     if(this.shuf)return;
     const on=this.players.filter(p=>p.on&&(!this.tour||p.bank>=5)),r=on.filter(p=>p.ready).length;
+    if(this.tour?.duel&&!this.tour.r&&on.length<2)return;
     if(r&&r===on.length)this.deal(now);else if(!r&&!(this.tour&&this.tour.r))this.at=0;else if(!this.at)this.at=now+DELAY.bet;
   }
   deal(now){
@@ -102,7 +104,7 @@ class Table{
     return{ph:this.ph,left:this.at?Math.max(0,this.at-now):0,open:this.open,cur:this.cur,tour:this.tour,ver:VERSION,shuf:!!this.shuf,deck:this.shoe.length,
       me:this.players.findIndex(p=>p.id===id),host:this.players.findIndex(p=>p.id===this.host),
       d:this.d.map((n,i)=>i===1&&!this.open?-1:n),
-      ps:this.players.map(({tag,name,bank,bet,ready,on,hands,ins,asked,net})=>({tag,name,bank,bet,ready,on,ins,asked,net,
+      ps:this.players.map(({tag,name,bank,bet,ready,on,hands,ins,asked,net,av})=>({tag,name,av,bank,bet,ready,on,ins,asked,net,
         hands:hands.map(({c,bet,done,res,split,ace,dbl})=>({c,bet,done,res,split,ace,dbl}))}))}}
   static restore(v,code,id,now){
     v=JSON.parse(JSON.stringify(v));const t=new Table(code);

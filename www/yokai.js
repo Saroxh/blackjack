@@ -21,6 +21,8 @@ const HEAD={
 Object.assign(HEAD,CLANS({INK,CREAM,RED,PINK,ACID,SHADE,phones}));
 // Valet, dame et roi de pique, cœur, trèfle et carreau.
 const COURT=[['karakasa','yurei','gasha'],['tanuki','chat','kitsune'],['karasu','yamauba','tengu'],['kappa','ningyo','umibozu']];
+// Masques des joueurs en ligne: les douze yōkai des figures.
+const MASKS=COURT.flat(),mask=(i,cls='mk')=>`<svg class="${cls}" viewBox="104 78 182 200" aria-hidden="true">${HEAD[MASKS[i%12]]().replace(/<(path|ellipse) class="mouth (joy|sad|talk)"[^>]*>/g,'').replace(/(\.\d*?[1-9])0+(?=\D)/g,'$1')}</svg>`;
 const sei=(id,c,bg)=>`<pattern id="${id}" width="16" height="8" patternUnits="userSpaceOnUse"><path d="M0 0h16v8H0z" fill="${bg}"/><g fill="none" stroke="${c}" stroke-width=".9"><circle cx="8" cy="8" r="7.400"/><circle cx="8" cy="8" r="4.800"/><circle cx="8" cy="8" r="2.200"/><circle cx="0" cy="12" r="7.400" fill="${bg}"/><circle cx="0" cy="12" r="4.800"/><circle cx="16" cy="12" r="7.400" fill="${bg}"/><circle cx="16" cy="12" r="4.800"/></g></pattern>`;
 const groove=x=>`<g transform="translate(${x} 182) scale(1 .3)"><g class="vinyl"><path d="M13-6a14.300 14.300 0 0 1 0 12L28 13a31 31 0 0 0 0-26zM-13 6a14.300 14.300 0 0 1 0-12L-28-13a31 31 0 0 0 0 26z" fill="#fff4e6" opacity=".2"/><circle cx="0" cy="0" r="2.500" fill="${INK}"/></g></g>`;
 // Silhouettes imprimées en décalé derrière le croupier, comme une couleur mal calée sur la planche.
@@ -60,4 +62,4 @@ const TABLES=[['Le temple',0,'#ff4d46','#8c0f1a','linear-gradient(#150a22,#2a114
 const BACK=['Tomoé',0,RED,()=>`<circle cx="50" cy="70" r="27" fill="none" stroke="${CREAM}" stroke-width="3"/><path d="M50 43a27 27 0 0 1 0 54 13.500 13.500 0 0 1 0-27 13.500 13.500 0 0 0 0-27z" fill="${CREAM}"/><path d="M15 15h16M15 15v16M85 125H69M85 125v-16M85 15H69M85 15v16M15 125h16M15 125v-16" stroke="${CREAM}" stroke-width="3.500" fill="none"/>`];
 const FELT=['Bois laqué',0,'#2b1540','#1a0d28','#0f0718','#0d0812'],CHIPS=['Vinyles',0,['#c8ff2e','#ff3d8b','#35e0c2','#ff8a2e','#a06bff'],'#0d0812'];
 const OUTFIT={yokai:{card:8,dealer:6,table:5,chips:5,back:5,felt:5},casino:{card:0,dealer:0,table:0,chips:0,back:0,felt:0}};
-return{HEAD,DEALERS,CARDS,TABLES,BACK,FELT,CHIPS,DECOR,OUTFIT,dealer,body}})();
+return{HEAD,MASKS,mask,DEALERS,CARDS,TABLES,BACK,FELT,CHIPS,DECOR,OUTFIT,dealer,body}})();

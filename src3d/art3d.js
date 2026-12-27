@@ -32,3 +32,6 @@ export const chipTex=(col,label,skin,ink)=>{const vin=skin===5,dark='#0b0610',ed
     x.fillStyle=vin?'#0d0812':ink;x.font=`900 ${label.length>2?label.length>3?38:46:56}px ${vin?'"Dela Gothic One"':'Zen, Figtree, sans-serif'}`;x.textAlign='center';x.textBaseline='middle';x.fillText(label,0,3)})),
   side:tex(canvas(256,16,x=>{x.fillStyle=col;x.fillRect(0,0,256,16);x.fillStyle=edge;for(let i=0;i<8;i++)x.fillRect(i*32+8,0,16,16)}))}};
 const PI4=Math.PI/4;
+
+/* masques des joueurs en ligne */
+const masks={};export const maskTex=i=>masks[i]??=raster(YOKAI.mask(i).replace(/<svg [^>]*>/,`<svg ${NS} viewBox="104 78 182 200" width="364" height="400"><style>.wink{display:none}</style>`),364,400).then(c=>tex(c,4));

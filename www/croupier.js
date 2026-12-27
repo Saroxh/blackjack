@@ -11,6 +11,8 @@ const Croupier=(root,id)=>{
   const look=(x=0,y=0)=>q('.eyes').style.transform=`translate(${x}px,${y}px)`;
   const mood=(m='',ms=0)=>{svg.dataset.mood=m;clearTimeout(moodT);if(ms)moodT=setTimeout(()=>svg.dataset.mood='',ms)};
   const say=(t,ms=1900)=>{clearTimeout(sayT);bub.textContent=t?T(t):'';bub.hidden=!t;if(!t)return;SFX.say(t);bub.style.animation='none';bub.offsetWidth;bub.style.animation='';if(!svg.dataset.mood)mood('talk',420);sayT=setTimeout(()=>bub.hidden=true,ms)};
+  // Réplique propre au croupier (repliques.js), avec sa voix.
+  const line=(k,ms=2300)=>{const L=REPLIQUES[Math.max(0,skin)]?.[k];if(!L)return;clearTimeout(sayT);bub.textContent=L[LANG==='en'?1:0];bub.hidden=false;SFX.speak('x-'+k);bub.style.animation='none';bub.offsetWidth;bub.style.animation='';if(!svg.dataset.mood)mood('talk',420);sayT=setTimeout(()=>bub.hidden=true,ms)};
   const stop=()=>{gen++;air.forEach(x=>x.remove());air.clear()};
   // Cartes marquées .new: elles partent face cachée du sabot, puis se retournent à l'arrivée.
   const launch=box=>{
@@ -45,5 +47,5 @@ const Croupier=(root,id)=>{
   const CLAP={win:()=>both([[0,0],[-24,.3],[-12,.5],[-24,.7],[0,1]],[[0,0],[26,.3],[14,.5],[26,.7],[0,1]],760),lose:nod,bust:shrug};
   const react=k=>{const R=REACT[skin]||CLAP;if(k==='bj'){R.win();setTimeout(()=>svg.isConnected&&R.win(),1350)}else(R[k]||nod)()};
   Croupier.all.push(dress);
-  return{react,launch,reveal,shrug,wink,tap,look,mood,say,nod,stop,toss}};
+  return{react,launch,reveal,shrug,wink,tap,look,mood,say,line,nod,stop,toss}};
 Croupier.all=[];
