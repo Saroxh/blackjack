@@ -4,7 +4,7 @@ const url='file://'+path.join(__dirname,'../www/index.html'),shots=process.env.S
 const step=(m,t)=>console.log(m,t?`(${Math.round((Date.now()-t)/100)/10} s)`:'');
 (async()=>{
   const b=await chromium.launch(exe),errs=[];
-  const open=async(n,w=360,h=740,br=b)=>{const p=await(await br.newContext({viewport:{width:w,height:h},permissions:br===b?[]:['camera']})).newPage();
+  const open=async(n,w=360,h=740,br=b)=>{const p=await(await br.newContext({locale:'fr-CA',viewport:{width:w,height:h},permissions:br===b?[]:['camera']})).newPage();
     p.on('pageerror',e=>errs.push(n+': '+e.stack));p.nom=n;
     await p.addInitScript(l=>{window.BJ_MOBILE=true;const f=window.fetch;window.fetch=(u,...a)=>/api\.github/.test(u)?Promise.reject(0):f(u,...a);if(l)window.BJ_PEER={host:'127.0.0.1',port:9000,path:'/',secure:false,config:{iceServers:[]}}},!!process.env.LOCAL_BROKER);
     await p.goto(url);await p.click('#netBtn');await p.fill('#n-name',n);return p};

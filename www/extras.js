@@ -1,9 +1,9 @@
 // Menu, défis du jour, boutique, exercice de comptage et avis de mise à jour. window.BJ relie les modules.
 'use strict';
-window.BJ={online:typeof RTCPeerConnection==='function'&&!window.BJ_SOLO};
+window.BJ={online:typeof RTCPeerConnection==='function'};
 {
 const $=i=>document.getElementById(i),today=()=>{const d=new Date();return[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-')};
-const pl=(n,w)=>`${n} ${w}${n>1?'s':''}`;
+const pl=(n,w)=>T(`${n} ${w}${(LANG==='en'?n!==1:n>1)?'s':''}`);BJ.pl=pl;
 /* id: [but, étoiles, texte] */
 const GOALS={play:[15,1,'Joue 15 manches'],win:[5,1,'Gagne 5 manches'],bust:[3,1,'Vois le croupier dépasser 3 fois'],coach:[10,1,'Fais 10 bons coups avec l\'entraîneur'],count:[1,1,'Réussis un exercice de comptage'],
   bj:[1,2,'Fais un blackjack'],dbl:[2,2,'Gagne 2 mains doublées'],split:[1,2,'Gagne une manche après avoir séparé'],streak:[3,2,'Gagne 3 manches de suite'],big:[1,2,'Gagne 250 jetons ou plus en une manche'],online:[3,2,'Joue 3 manches en ligne']};
@@ -13,59 +13,83 @@ function day(){
     while(c.length<3){const pool=all.filter(k=>!c.some(y=>y.k===k)&&(c.length||GOALS[k][1]===1));c.push({k:pool[x%pool.length],n:0});x=Math.floor(x/7)+13}S.day={d:t,c};BJ.save()}
   return S.day}
 let toastT;
-BJ.toast=m=>{const t=$('toast');t.textContent=m;try{t.hidePopover();}catch(e){}try{t.showPopover()}catch(e){}clearTimeout(toastT);toastT=setTimeout(()=>{try{t.hidePopover()}catch(e){}},3500)};
+BJ.toast=(m,raw)=>{const t=$('toast');t.textContent=raw?m:T(m);try{t.hidePopover();}catch(e){}try{t.showPopover()}catch(e){}clearTimeout(toastT);toastT=setTimeout(()=>{try{t.hidePopover()}catch(e){}},3500)};
 BJ.event=(k,n=1)=>{const c=day().c.find(c=>c.k===k),g=GOALS[k];if(!c||c.n>=g[0])return;
-  c.n=Math.min(g[0],Math.max(0,c.n+n));if(c.n>=g[0]){BJ.S.stars+=g[1];BJ.toast(`Défi réussi: ${g[2]}. +${pl(g[1],'étoile')}`)}BJ.save()};
+  c.n=Math.min(g[0],Math.max(0,c.n+n));if(c.n>=g[0]){BJ.S.stars+=g[1];BJ.toast(`${T('Défi réussi')}: ${T(g[2])}. +${pl(g[1],'étoile')}`,true)}BJ.save()};
 BJ.round=({hands,d,net,online})=>{const w=hands.filter(h=>h.res==='win');
   BJ.event('play');if(net>0)BJ.event('win');if(total(d).t>21)BJ.event('bust');if(hands.some(natural))BJ.event('bj');
   const x=w.filter(h=>h.dbl).length;if(x)BJ.event('dbl',x);if(net>0&&hands.length>1)BJ.event('split');if(net>=250)BJ.event('big');if(online)BJ.event('online');
   if(net>0)BJ.event('streak');else if(net<0)BJ.event('streak',-9)};
 
-/* menu */
-const sets=()=>document.querySelectorAll('[data-set]').forEach(b=>b.setAttribute('aria-pressed',!!BJ.S[b.dataset.set]));
-$('menuBtn').onclick=()=>{sets();volL();$('menu').showModal()};
-$('menu').addEventListener('click',e=>{const k=e.target.dataset?.set;if(!k)return;BJ.S[k]=!BJ.S[k];BJ.save();sets();if(k==='vib')SFX.buzz(true)});
-const VOL=[[0,'Aucun'],[.3,'Faible'],[.6,'Moyen'],[1,'Fort']],volL=()=>$('volBtn').dataset.l=(VOL.find(v=>v[0]===BJ.S.vol)||VOL[2])[1];
+/* accueil et réglages */
+const H=Croupier($('h-scene'),'c0');
+const sets=()=>{document.querySelectorAll('[data-set]').forEach(b=>{const on=!!BJ.S[b.dataset.set];b.setAttribute('aria-pressed',on);b.dataset.l=T(on?'Oui':'Non')});volL()};
+BJ.homeInfo=()=>{const S=BJ.S,d=day();$('h-bank').textContent=T(['play','ins','dealer'].includes(S.ph)?'Main en cours':BJ.fmt(S.bank)+' jetons');
+  $('goalsBtn').textContent=T(`Défis: ${d.c.filter(c=>c.n>=GOALS[c.k][0]).length} sur ${d.c.length}`);{const n=BJ.freeReady();$('freeBtn').textContent=T(n?`Jetons gratuits (${n})`:'Jetons gratuits');$('freeBtn').classList.toggle('ready',!!n)}document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===LANG))};
+let fan=0;
+BJ.home=()=>{$('home').hidden=false;$('net').hidden=true;BJ.homeInfo();H.mood('joy',2600);H.say('Bienvenue!');H.look(0,.4);
+  const p=[[0,24],[13,49],[39,11],[26,50]][fan++%4];$('h-cards').innerHTML=`<div class="row">${BJ.cardSvg(p[0],'new',350)}${BJ.cardSvg(p[1],'new',850)}</div>`;H.launch([$('h-cards')])};
+const leave=()=>{H.stop();$('home').hidden=true};BJ.leaveHome=leave;
+$('h-solo').onclick=()=>{leave();BJ.render();BJ.enter()};
+$('menuBtn').onclick=BJ.home;
+$('lg').onclick=e=>{const l=e.target.dataset.lang;if(!l||l===LANG)return;I18N.set(l);version();BJ.render();BJ.home()};
+$('setBtn').onclick=()=>{sets();$('settings').showModal()};
+$('settings').addEventListener('click',e=>{const k=e.target.dataset?.set;if(!k)return;BJ.S[k]=!BJ.S[k];BJ.save();sets();if(k==='vib')SFX.buzz(true)});
+$('count').addEventListener('close',BJ.homeInfo);
+const VOL=[[0,'Aucun'],[.3,'Faible'],[.6,'Moyen'],[1,'Fort']],volL=()=>$('volBtn').dataset.l=T((VOL.find(v=>v[0]===BJ.S.vol)||VOL[2])[1]);
 $('volBtn').onclick=()=>{BJ.S.vol=VOL[(VOL.findIndex(v=>v[0]===BJ.S.vol)+1)%4][0];BJ.save();volL();SFX.card();SFX.chip(.35)};
-$('rulesBtn').onclick=()=>{$('menu').close();$('rules').showModal()};
-$('goalsBtn').onclick=()=>{$('menu').close();$('shopMsg').textContent='';shop();$('goals').showModal()};
+$('rulesBtn').onclick=()=>{$('rules').showModal()};
 
 /* défis et boutique */
+function goals(){
+  $('stars').innerHTML=`${T('Tu as')} <b>${pl(BJ.S.stars,'étoile')}</b>. ${T('Les défis changent chaque jour.')}`;
+  $('goalList').innerHTML=day().c.map(c=>{const[n,s,t]=GOALS[c.k];return`<div class="goal"><span>${T(t)}</span><b>${T(c.n>=n?'Réussi':`${c.n} sur ${n}`)}</b><i style="--w:${c.n/n*100}%"></i><small>${pl(s,'étoile')}</small></div>`}).join('')}
+$('goalsBtn').onclick=()=>{goals();$('goals').showModal()};
+/* boutique: lettre d'identifiant, clé dans S, titre, monnaie, [nom, prix], aperçu */
+const obj=L=>L.map(x=>[x.n,x.p]);let tab='c';
+const SHOP={c:['card','Cartes',0,()=>obj(ART.CARDS),i=>`<div class="pv two">${[11,37].map(n=>`<svg viewBox="0 0 100 140">${ART.card(n,i)}</svg>`).join('')}</div>`],
+  d:['dealer','Croupiers',0,()=>obj(ART.DEALERS),i=>`<div class="pv" style="background:var(--room)">${ART.dealer('sd'+i,i).replace('viewBox="0 0 260 200"','viewBox="70 -2 120 136"').replace('class="dealer"','class="dealer" style="overflow:hidden;aspect-ratio:auto"')}</div>`],
+  t:['table','Tables',0,()=>BJ.TABLES,i=>{const t=BJ.TABLES[i];return`<div class="pv" style="background:linear-gradient(#0000 60%,${t[2]} 60% 66%,${t[3]} 66% 76%,var(--felt) 76%),${t[4]}"></div>`}],
+  j:['chips','Jetons',0,()=>BJ.CHIPS,i=>`<div class="pv" style="--t:${BJ.CHIPS[i][3]}"><div class="chip" data-k="${i}" style="--c:${BJ.CHIPS[i][2][1]}">25</div></div>`],
+  b:['back','Dos',1,()=>BJ.BACKS,i=>`<div class="pv">${BJ.backN(i,'',0)}</div>`],
+  f:['felt','Tapis',1,()=>BJ.FELTS,i=>{const x=BJ.FELTS[i];return`<div class="pv"><em style="background:radial-gradient(circle at 50% 25%,${x[2]},${x[3]} 45%,${x[4]})"></em></div>`}]};
 function shop(){
-  const S=BJ.S;$('stars').innerHTML=`Tu as <b>${pl(S.stars,'étoile')}</b>. Les défis changent chaque jour.`;
-  $('goalList').innerHTML=day().c.map(c=>{const[n,s,t]=GOALS[c.k];return`<div class="goal"><span>${t}</span><b>${c.n>=n?'Réussi':`${c.n} sur ${n}`}</b><i style="--w:${c.n/n*100}%"></i><small>${pl(s,'étoile')}</small></div>`}).join('');
-  const list=(id,L,key,pic)=>$(id).innerHTML=L.map((x,i)=>{const own=S.own.includes(id[0]+i);return`<button data-buy="${id[0]}${i}" aria-pressed="${S[key]===i}">${pic(x,i)}${x[0]}<small>${S[key]===i?'Choisi':own?'Choisir':pl(x[1],'étoile')}</small></button>`}).join('');
-  list('backs',BJ.BACKS,'back',(x,i)=>BJ.backN(i,'',0));list('felts',BJ.FELTS,'felt',x=>`<em style="background:radial-gradient(circle at 50% 25%,${x[2]},${x[3]} 45%,${x[4]})"></em>`)}
-$('goals').addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b)return;const S=BJ.S,id=b.dataset.buy,i=+id[1],isB=id[0]==='b',it=(isB?BJ.BACKS:BJ.FELTS)[i];
-  if(!S.own.includes(id)){if(S.stars<it[1]){$('shopMsg').textContent=`Il te manque ${pl(it[1]-S.stars,'étoile')} pour ${it[0]}.`;return}
-    S.stars-=it[1];S.own.push(id);SFX.win();$('shopMsg').textContent=it[0]+' débloqué!'}else{SFX.flip();$('shopMsg').textContent=''}
-  S[isB?'back':'felt']=i;BJ.dress();BJ.render();shop()});
+  const S=BJ.S,[key,,star,list,pic]=SHOP[tab];$('s-bank').innerHTML=`<b>${BJ.fmt(S.bank)}</b> ${T('jetons')}, <b>${pl(S.stars,'étoile')}</b>`;
+  $('s-tabs').innerHTML=Object.entries(SHOP).map(([k,v])=>`<button data-tab="${k}" class="${k===tab?'x':''}">${T(v[1])}</button>`).join('');
+  $('s-list').innerHTML=list().map((x,i)=>{const own=S.own.includes(tab+i);return`<button data-buy="${tab}${i}" aria-pressed="${S[key]===i}">${pic(i)}<span>${T(x[0])}</span><small>${S[key]===i?T('Choisi'):own?T('Choisir'):star?pl(x[1],'étoile'):T(BJ.fmt(x[1])+' jetons')}</small></button>`}).join('')}
+$('shopBtn').onclick=()=>{$('shopMsg').textContent='';shop();$('shop').showModal()};$('shop').addEventListener('close',()=>BJ.homeInfo());
+$('shop').addEventListener('click',e=>{const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;$('shopMsg').textContent='';return shop()}
+  const b=e.target.closest('[data-buy]');if(!b)return;const S=BJ.S,id=b.dataset.buy,i=+id.slice(1),[key,,star,list]=SHOP[id[0]],it=list()[i],cur=star?'stars':'bank';$('shopMsg').textContent='';
+  if(!S.own.includes(id)){if(S[cur]<it[1]){$('shopMsg').textContent=T('Il te manque {0} pour {1}.',star?pl(it[1]-S.stars,'étoile'):T(BJ.fmt(it[1]-S.bank)+' jetons'),T(it[0]));return}
+    S[cur]-=it[1];S.own.push(id);SFX.win();$('shopMsg').textContent=T('{0} débloqué!',T(it[0]))}else SFX.flip();
+  S[key]=i;BJ.dress();BJ.save();BJ.render();shop()});
 
 /* comptage */
 let cT,cfg={n:20,ms:1100},sum=0;
 const SPD=[['Lent',1700],['Moyen',1100],['Rapide',650]],LEN=[20,40,52];
-const cstart=()=>{clearTimeout(cT);$('cbody').innerHTML=`<p>De 2 à 6, ajoute 1. De 7 à 9, rien. Pour 10, figures et as, enlève 1. Garde le total en tête, puis donne-le à la fin.</p>
-  <h3>Vitesse</h3><div class="g">${SPD.map(([t,ms])=>`<button data-ms="${ms}" class="${cfg.ms===ms?'x':''}">${t}</button>`).join('')}</div>
-  <h3>Cartes</h3><div class="g">${LEN.map(n=>`<button data-len="${n}" class="${cfg.n===n?'x':''}">${n}</button>`).join('')}</div>
-  <p style="margin:14px 0 0">Série en cours: <b>${BJ.S.cs||0}</b>, record: <b>${BJ.S.csTop||0}</b></p><div class="g"><button data-x>Fermer</button><button class="x" data-c="go">Commencer</button></div>`};
+const cstart=()=>{clearTimeout(cT);$('cbody').innerHTML=`<p>${T('De 2 à 6, ajoute 1. De 7 à 9, rien. Pour 10, figures et as, enlève 1. Garde le total en tête, puis donne-le à la fin.')}</p>
+  <h3>${T('Vitesse')}</h3><div class="g">${SPD.map(([t,ms])=>`<button data-ms="${ms}" class="${cfg.ms===ms?'x':''}">${T(t)}</button>`).join('')}</div>
+  <h3>${T('Cartes')}</h3><div class="g">${LEN.map(n=>`<button data-len="${n}" class="${cfg.n===n?'x':''}">${n}</button>`).join('')}</div>
+  <p style="margin:14px 0 0">${T('Série en cours')}: <b>${BJ.S.cs||0}</b>, ${T('record')}: <b>${BJ.S.csTop||0}</b></p><div class="g"><button data-x>${T('Fermer')}</button><button class="x" data-c="go">${T('Commencer')}</button></div>`};
 const crun=()=>{const deck=newShoe().slice(0,cfg.n);sum=deck.reduce((a,n)=>a+hilo(n),0);let i=0;
-  $('cbody').innerHTML='<div id="showcard">Prêt?</div><p id="cn" style="margin-top:10px"></p><button class="full" data-c="stop" style="text-align:center">Arrêter</button>';
-  const next=()=>{if(i>=deck.length)return cask();$('showcard').innerHTML=BJ.cardSvg(deck[i++],'flip',0);$('cn').textContent=`Carte ${i} sur ${deck.length}`;SFX.card();cT=setTimeout(next,cfg.ms)};cT=setTimeout(next,900)};
-const cask=()=>{$('cbody').innerHTML='<p>Quel est ton total?</p><div class="step"><button data-c="-" aria-label="Moins">−</button><output id="cv">0</output><button data-c="+" aria-label="Plus">+</button></div><button class="x full" data-c="ok" style="text-align:center">Vérifier</button>'};
+  $('cbody').innerHTML=`<div id="showcard">${T('Prêt?')}</div><p id="cn" style="margin-top:10px"></p><button class="full" data-c="stop" style="text-align:center">${T('Arrêter')}</button>`;
+  const next=()=>{if(i>=deck.length)return cask();$('showcard').innerHTML=BJ.cardSvg(deck[i++],'flip',0);$('cn').textContent=T(`Carte ${i} sur ${deck.length}`);SFX.card();cT=setTimeout(next,cfg.ms)};cT=setTimeout(next,900)};
+const cask=()=>{$('cbody').innerHTML=`<p>${T('Quel est ton total?')}</p><div class="step"><button data-c="-" aria-label="${T('Moins')}">−</button><output id="cv">0</output><button data-c="+" aria-label="${T('Plus')}">+</button></div><button class="x full" data-c="ok" style="text-align:center">${T('Vérifier')}</button>`};
 const sg=n=>n>0?'+'+n:n<0?'−'+-n:'0';
-$('countBtn').onclick=()=>{$('menu').close();cstart();$('count').showModal()};
+$('countBtn').onclick=()=>{cstart();$('count').showModal()};
 $('count').addEventListener('close',()=>clearTimeout(cT));
 $('count').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const S=BJ.S,k=b.dataset.c;
   if(b.dataset.ms){cfg.ms=+b.dataset.ms;cstart()}else if(b.dataset.len){cfg.n=+b.dataset.len;cstart()}
   else if(k==='go')crun();else if(k==='stop'||k==='again')cstart();
   else if(k==='+'||k==='-'){const o=$('cv');o.value=sg((o._n=(o._n||0)+(k==='+'?1:-1)));SFX.pop()}
   else if(k==='ok'){const ok=($('cv')._n||0)===sum;S.cs=ok?(S.cs||0)+1:0;S.csTop=Math.max(S.csTop||0,S.cs);BJ.save();ok?SFX.win():SFX.lose();
-    $('cbody').innerHTML=`<p style="font:400 28px/1.2 'Yeseva One',Georgia,serif">${ok?'Exact!':'Raté, c\'était '+sg(sum)}</p><p>Série en cours: <b>${S.cs}</b>, record: <b>${S.csTop}</b></p><div class="g"><button data-x>Fermer</button><button class="x" data-c="again">Recommencer</button></div>`;if(ok)BJ.event('count')}});
+    $('cbody').innerHTML=`<p style="font:400 28px/1.2 'Yeseva One',Georgia,serif">${ok?T('Exact!'):T('Raté, c\'était {0}',sg(sum))}</p><p>${T('Série en cours')}: <b>${S.cs}</b>, ${T('record')}: <b>${S.csTop}</b></p><div class="g"><button data-x>${T('Fermer')}</button><button class="x" data-c="again">${T('Recommencer')}</button></div>`;if(ok)BJ.event('count')}});
 
 /* mise à jour: la page des versions doit être publique pour que cet avis fonctionne */
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]>y[i];return false};
 const URL_='https://github.com/Saroxh/blackjack/releases/latest';
-BJ.outdated=v=>{if(!/^\d+\.\d+\.\d+$/.test(v)||!newer(v,VERSION)||BJ.told===v)return;BJ.told=v;$('ver').innerHTML=`Version ${VERSION}. <a href="${URL_}" target="_blank" rel="noopener" style="color:#a3182f;font-weight:700">Télécharger la ${v}</a>`;BJ.toast(`La version ${v} est disponible. Le lien est dans le menu.`)};
-BJ.boot=()=>{$('ver').textContent='Version '+VERSION;day();if(window.BJ_SOLO)return;
+BJ.outdated=v=>{if(!/^\d+\.\d+\.\d+$/.test(v)||!newer(v,VERSION)||BJ.told===v)return;BJ.told=v;version();BJ.toast(`La version ${v} est disponible. Le lien est dans les réglages.`)};
+const version=()=>{$('ver').textContent=T('Version '+VERSION);if(BJ.told)$('ver').insertAdjacentHTML('beforeend',`. <a href="${URL_}" target="_blank" rel="noopener" style="color:#a3182f;font-weight:700">${T('Télécharger la '+BJ.told)}</a>`)};
+BJ.boot=()=>{version();BJ.home();
   fetch('https://api.github.com/repos/Saroxh/blackjack/releases/latest').then(r=>r.ok?r.json():null).then(j=>j&&BJ.outdated(String(j.tag_name).replace(/^v/,''))).catch(()=>{})};
 }

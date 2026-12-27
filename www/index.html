@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Table de blackjack</title>
-<meta name="claude:search" content="Jeu de blackjack (21) en français, jouable seul contre le croupier avec des jetons fictifs. On mise, tire, reste, double, sépare les paires et prend l'assurance; un bouton Conseil donne la stratégie de base. Tapis rouge de casino, cartes illustrées, jetons colorés et statistiques. Blackjack card game, casino 21.">
+<title>Blackjack</title>
 <style>
 @font-face{font-family:Figtree;font-weight:300 900;src:url(fonts/figtree.woff2) format('woff2')}
 @font-face{font-family:'Yeseva One';src:url(fonts/yeseva-one.woff2) format('woff2')}
@@ -24,17 +23,17 @@ h1{font:400 22px/1 'Yeseva One',Georgia,serif;margin:0;flex:1}
 .bk{display:flex;align-items:center;gap:7px;margin-right:6px}
 .bk i{width:20px;height:20px;border-radius:50%;background:var(--hot);border:4px dashed var(--rail);outline:2px solid var(--hot)}
 header button{background:#ffffff1a;padding:0 12px;min-height:44px;font-size:14px}
-#netBtn{background:var(--hot);color:#2e0510}
 @media(max-width:480px){header>h1{display:none}.bk{flex:1}}
 </style>
 <header><h1>Blackjack</h1><div class="bk" aria-label="Jetons restants"><i></i><span id="bank"></span></div>
-<button id="netBtn">En ligne</button><button id="menuBtn">Menu</button></header>
+<button id="menuBtn">Menu</button></header>
 
 <style>
 main{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:0 10px 10px;background:radial-gradient(110% 80% at 50% 30%,var(--glow),var(--felt) 45%,var(--deep));border-radius:22px 22px 0 0;overflow-x:clip}
 #dealer{--cw:var(--dcw)}
 .scene{position:relative;flex:none;align-self:stretch;margin:0 -10px;height:var(--sh);display:flex;justify-content:center;overflow:clip;
- background:repeating-linear-gradient(90deg,#0000 0 46px,#00000026 46px 48px,#ffffff08 48px 50px) top/100% 82% no-repeat,linear-gradient(var(--rail),#2a1a22) top/100% 82% no-repeat}
+}
+.scene::before{content:'';position:absolute;inset:0 0 auto;height:82%;background:var(--room)}.scene>*{position:relative}.scene>.say{position:absolute}
 .dealer{height:100%;width:auto;aspect-ratio:1.3;overflow:visible;flex:none;display:block}
 .dealer g{transform-box:view-box}.dealer .foreR{transform-origin:200px 157px}.dealer .armR{transform-origin:182px 124px}.dealer .foreL{transform-origin:64px 170px}.dealer .head{transform-origin:130px 95px}
 .dealer .eyes{transition:transform .22s}.dealer .lids{transform-origin:130px 59px;animation:blink 4.6s infinite}.dealer .body{animation:breathe 4s ease-in-out infinite}
@@ -74,6 +73,10 @@ footer{padding:12px 12px max(12px,var(--sb));display:grid;gap:10px;width:100%;ma
 .g{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
 .a{background:#ffffff1f;min-height:54px}.p{background:var(--hot);color:#2e0510;min-height:54px;font-size:18px}
 .chip{width:56px;height:56px;min-height:0;border-radius:50%;padding:0;display:grid;place-items:center;font:800 16px/1 Figtree,system-ui,sans-serif;color:var(--t,#fff);background:radial-gradient(circle,var(--c) 0 52%,#fff 53% 57%,transparent 58%),repeating-conic-gradient(var(--c) 0 30deg,#fff 30deg 45deg);box-shadow:0 3px 0 #0006}
+body[data-chips='1'] .chip:not([data-k]),.chip[data-k='1']{background:radial-gradient(circle,#fff8 0 44%,#0000 46%),radial-gradient(circle,var(--c) 0 62%,#0000 63%),repeating-conic-gradient(var(--c) 0 20deg,#fff 20deg 40deg);box-shadow:0 3px 0 #0004}
+body[data-chips='2'] .chip:not([data-k]),.chip[data-k='2']{background:radial-gradient(circle,var(--c) 0 48%,#f0cf7a 49% 54%,var(--c) 55% 60%,#0000 61%),repeating-conic-gradient(#f0cf7a 0 12deg,#17171d 12deg 45deg);box-shadow:0 0 0 1.5px #f0cf7a,0 4px 0 #0006}
+body[data-chips='3'] .chip:not([data-k]),.chip[data-k='3']{background:radial-gradient(circle,#0c0a18 0 60%,var(--c) 62% 66%,#0c0a18 68%);box-shadow:0 0 0 2px var(--c),0 0 14px var(--c)}
+body[data-chips='4'] .chip:not([data-k]),.chip[data-k='4']{border-radius:0;clip-path:polygon(28% 0,72% 0,100% 28%,100% 72%,72% 100%,28% 100%,0 72%,0 28%);background:conic-gradient(from 22deg,#fff6 0 45deg,#0000 0 90deg,#fff3 0 135deg,#0004 0 180deg,#0002 0 225deg,#0005 0 270deg,#fff2 0 315deg,#fff4 0),var(--c)}
 button.chip:active{transform:translateY(3px)}
 #chips{display:flex;justify-content:space-between;max-width:420px;width:100%;margin:auto}
 #hint.tip{background:#fff;color:#8a1026}
@@ -85,19 +88,20 @@ dl{display:grid;grid-template-columns:1fr auto;margin:0 0 16px}dt,dd{margin:0;pa
 dialog button{background:#2e051014;color:#2e0510}dialog .x{background:#a3182f;color:#fff}
 @media(min-width:700px) and (min-height:600px){:root{--cw:clamp(72px,13vh,150px);--sh:clamp(120px,23vh,300px)}.say{font-size:17px;max-width:210px}}
 .tog{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;margin-bottom:8px}
-.tog::after{content:'Non';font-weight:800;color:#8a6a6e}.tog[data-l]::after{content:attr(data-l)!important;color:#a3182f}.tog[aria-pressed=true]::after{content:'Oui';color:#a3182f}
+.tog::after{content:attr(data-l);font-weight:800;color:#8a6a6e}.tog[aria-pressed=true]::after,#volBtn::after{color:#a3182f}
 dialog .full{width:100%;margin-bottom:8px;text-align:left}
 dialog p{margin:0 0 14px}dialog h3{margin:18px 0 8px;font-size:17px}dialog .g{margin-top:10px}
 .goal{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid #2e051022}
 .goal i{grid-column:1/-1;height:8px;border-radius:9px;background:#2e05101f;overflow:hidden}.goal i::before{content:'';display:block;height:100%;width:var(--w);background:#a3182f}
-.shop{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+#s-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#s-tabs button{padding:0 4px;min-height:44px;font-size:14px}
+.shop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.shop small{font-size:13px}.shop .pv{width:100%;height:92px;display:grid;place-items:center;overflow:hidden;border-radius:8px}.shop .pv svg{height:100%;width:auto;max-width:none}.shop .pv.two svg{height:74px;margin:0 -8px}.shop .pv.two{display:flex;justify-content:center;align-items:center}
 .shop button{padding:6px 2px;display:grid;justify-items:center;gap:6px;font-size:13px;min-height:0;align-content:start}
-.shop svg{width:100%;max-width:58px;height:auto}.shop em{display:block;width:100%;max-width:58px;aspect-ratio:1;border-radius:50%}
+.shop em{display:block;width:74px;aspect-ratio:1;border-radius:50%}
 .shop [aria-pressed=true]{outline:3px solid #a3182f}
 #showcard{display:grid;place-items:center;height:210px;background:var(--felt);border-radius:14px;color:#fff5ec;font:400 30px 'Yeseva One',Georgia,serif}
 #showcard svg{height:180px;width:auto}
 .step{display:flex;justify-content:center;align-items:center;gap:18px;margin:14px 0}.step output{font:800 40px/1 Figtree,sans-serif;min-width:2.2em;text-align:center}.step button{width:64px;min-height:56px;font-size:28px}
-#toast{position:fixed;z-index:20;left:50%;top:calc(var(--st) + 66px);transform:translateX(-50%);background:#fff8f2;color:#2e0510;font-weight:700;padding:12px 18px;border-radius:14px;box-shadow:0 4px 0 #0005;max-width:min(92vw,420px);text-align:center;border:0}
+#toast{position:fixed;z-index:20;inset:auto;margin:0;width:max-content;left:50%;top:calc(var(--st) + 66px);transform:translateX(-50%);background:#fff8f2;color:#2e0510;font-weight:700;padding:12px 18px;border-radius:14px;box-shadow:0 4px 0 #0005;max-width:min(92vw,420px);text-align:center;border:0}
 </style>
 <footer id="foot"></footer>
 
@@ -142,6 +146,25 @@ dialog p{margin:0 0 14px}dialog h3{margin:18px 0 8px;font-size:17px}dialog .g{ma
 #n-time{display:inline-block;min-width:3em;font-weight:800;color:var(--hot);min-height:1.4em}
 #n-msg{margin:0;font:400 clamp(20px,5.4vw,28px)/1.2 'Yeseva One',Georgia,serif;text-align:center}
 </style>
+<style>
+#home{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;overflow-y:auto;overflow-x:clip;padding:var(--st) var(--sr) max(14px,var(--sb)) var(--sl);background:radial-gradient(120% 60% at 50% 62%,var(--glow),var(--felt) 50%,var(--deep));--sh:clamp(130px,27vh,360px);--cw:clamp(50px,9.5vh,104px)}
+#home::before{content:'';position:absolute;inset:0 0 auto;height:calc(var(--st) + 118px + var(--sh)*.79);background:var(--room)}
+#home>*{position:relative}#home .scene{margin:0}#home .scene::before{display:none}
+.bar{display:flex;justify-content:space-between;padding:8px 10px;min-height:60px}.bar button{background:#ffffff1a;min-height:44px;font-size:15px}
+#lang,#lg{display:flex;gap:5px}#lg [aria-pressed=true]{background:#fff8f2;color:#2e0510}
+#home h1{flex:none;text-align:center;font-size:clamp(46px,8.2vh,84px);height:58px;color:#fff5ec}
+#home h1::after{content:'';display:block;width:92px;height:3px;border-radius:3px;background:var(--hot);margin:8px auto 0}
+#h-cards{display:flex;justify-content:center;margin-top:-6px;height:calc(var(--cw)*1.28)}#h-cards .row{gap:6px}#h-cards .row svg+svg{margin:0}#h-cards svg:first-child{rotate:-7deg}#h-cards svg:last-child{rotate:7deg}
+#home nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:min(100% - 28px,520px);margin:auto}
+#home nav button{background:#00000042;min-height:52px;line-height:1.15}#home nav .big{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;min-height:62px;font-size:21px;padding:0 20px;background:#fff8f2;color:#2e0510}#home nav #h-solo{background:var(--hot)}#home nav .ready{background:#fff8f22e;box-shadow:inset 0 0 0 2px var(--hot)}#home nav small{font-size:14px;font-weight:700;opacity:.75}
+@media(min-width:700px){#home nav{grid-template-columns:repeat(6,minmax(0,1fr));width:min(100% - 40px,680px)}#home nav button{grid-column:span 2}#home nav .big{grid-column:span 3;flex-direction:column;justify-content:center;gap:5px;min-height:86px;font-size:24px}}
+@media(max-height:560px){#home{--sh:120px}#h-cards{display:none}}
+</style>
+<div id="home"><div class="bar"><div id="lang"><button id="setBtn">Réglages</button><button id="rulesBtn">Règles</button></div><div id="lg" data-raw><button data-lang="fr">FR</button><button data-lang="en">EN</button></div></div>
+<h1 data-raw>Blackjack</h1><div class="scene" id="h-scene"></div><div id="h-cards"></div>
+<nav><button class="big" id="h-solo"><span>Jouer seul</span><small id="h-bank" data-raw></small></button><button class="big" id="netBtn"><span>Jouer en ligne</span><small>Jusqu'à 5 joueurs</small></button>
+<button id="freeBtn">Jetons gratuits</button><button id="arcBtn">Salle de jeux</button><button id="shopBtn">Boutique</button><button id="goalsBtn">Défis</button><button id="countBtn">Compter les cartes</button><button id="statsBtn">Statistiques</button></nav></div>
+
 <div id="net" hidden>
 <div id="lobby"><h2>Jouer en ligne</h2><p>Jusqu'à 5 joueurs à la même table contre le croupier. Chacun reçoit 1 000 jetons.</p>
 <label>Ton nom<input id="n-name" maxlength="14" autocomplete="off" enterkeyhint="done"></label>
@@ -149,13 +172,13 @@ dialog p{margin:0 0 14px}dialog h3{margin:18px 0 8px;font-size:17px}dialog .g{ma
 <button class="p" id="n-create">Créer une table</button><hr>
 <label>Code reçu d'un ami<input id="n-code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"></label>
 <div class="g"><button class="a" id="n-scan">Scanner un code</button><button class="a" id="n-join">Rejoindre</button></div>
-<div class="err" id="n-err" role="status"></div><button class="a" id="n-back">Retour au solo</button></div>
+<div class="err" id="n-err" role="status"></div><button class="a" id="n-back">Retour au menu</button></div>
 <div id="game" hidden><header><h1 id="n-title"></h1><button id="n-invite">Inviter</button><button id="n-quit">Quitter</button></header>
 <main><div id="n-top"><div class="scene" id="n-scene"></div><div id="n-mid"><p id="n-msg" role="status"></p><span id="n-time"></span></div></div><section class="hand" id="n-dealer" aria-label="Main du croupier"></section>
 <section id="n-seats" aria-label="Autres joueurs"></section><section class="hand" id="n-me" aria-label="Ta main"></section></main>
 <footer id="n-foot"></footer></div></div>
 
-<dialog id="n-dlg"><h2>Inviter des amis</h2><div id="n-qr"></div><p id="n-big"></p><p>Dans l'app: En ligne, puis Scanner un code. Le code tapé à la main marche aussi.</p><div class="g"><button id="n-copy">Copier le code</button><button class="x" data-x>Fermer</button></div></dialog>
+<dialog id="n-dlg"><h2>Inviter des amis</h2><div id="n-qr"></div><p id="n-big"></p><p>Dans l'app: Jouer en ligne, puis Scanner un code. Le code tapé à la main marche aussi.</p><div class="g"><button id="n-copy">Copier le code</button><button class="x" data-x>Fermer</button></div></dialog>
 <dialog id="n-cdlg"><h2>Scanner un code</h2><video id="n-cam" playsinline muted></video><p id="n-cmsg" role="status"></p><button class="x full" data-x style="text-align:center">Fermer</button></dialog>
 <dialog id="n-rdlg"><h2>Réagir</h2><div id="n-pick"></div></dialog>
 
@@ -168,17 +191,42 @@ dialog p{margin:0 0 14px}dialog h3{margin:18px 0 8px;font-size:17px}dialog .g{ma
 <li>Séparer: deux cartes de même valeur deviennent deux mains, jusqu'à quatre. Des as séparés reçoivent une seule carte chacun.</li>
 <li>Assurance: si le croupier montre un as, une demi-mise payée 2 pour 1 s'il a un blackjack.</li>
 <li>Le sabot contient 6 paquets, mélangés quand il en reste le quart.</li>
-<li>Conseil indique le coup de la stratégie de base. L'entraîneur, dans le menu, juge chacun de tes coups.</li><li>Les jetons sont fictifs.</li></ul>
+<li>Conseil indique le coup de la stratégie de base. L'entraîneur, dans les réglages, juge chacun de tes coups.</li><li>Les jetons sont fictifs.</li></ul>
 <p>Clavier: T tirer, R rester, D doubler, S séparer, C conseil, Entrée distribuer.</p>
 <button class="x full" data-x style="text-align:center">Fermer</button></dialog>
-<dialog id="menu"><h2>Menu</h2>
-<button class="full" id="goalsBtn">Défis et boutique</button><button class="full" id="countBtn">S'exercer à compter les cartes</button><button class="full" id="statsBtn">Statistiques</button><button class="full" id="rulesBtn">Règles</button>
-<h3>Réglages</h3><button class="tog" data-set="coach">Entraîneur de stratégie</button><button class="tog" id="volBtn">Volume des sons</button><button class="tog" data-set="vib">Vibrations</button>
+<dialog id="settings"><h2>Réglages</h2>
+<button class="tog" data-set="coach">Entraîneur de stratégie</button><button class="tog" id="volBtn">Volume des sons</button><button class="tog" data-set="vib">Vibrations</button>
 <p id="ver" style="font-size:14px;margin:8px 0 12px"></p><button class="x full" data-x style="text-align:center">Fermer</button></dialog>
-<dialog id="goals"><h2>Défis du jour</h2><p id="stars"></p><div id="goalList"></div><h3>Dos de cartes</h3><div class="shop" id="backs"></div><h3>Tapis</h3><div class="shop" id="felts"></div><p id="shopMsg" role="status" style="margin-top:12px;font-weight:700;min-height:1.4em"></p><button class="x full" data-x style="text-align:center">Fermer</button></dialog>
-<dialog id="count"><h2>Compter les cartes</h2><div id="cbody"></div></dialog>
+<dialog id="goals"><h2>Défis du jour</h2><p id="stars"></p><div id="goalList" style="margin-bottom:16px"></div><button class="x full" data-x style="text-align:center">Fermer</button></dialog>
+<style>
+#free h3{margin-bottom:4px}#free section p{font-size:15px;margin:0 0 10px}#free button{min-height:50px}#f-bank{font-weight:800;font-size:20px;margin:0 0 2px!important}
+#f-msg{position:sticky;top:0;z-index:2;text-align:center;font:400 24px/1.2 'Yeseva One',Georgia,serif;color:#a3182f;min-height:30px;margin:0;background:#fff8f2}
+#f-wheel svg{display:block;width:min(74%,250px);margin:0 auto 12px}
+#f-days{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:0!important;margin:0 0 10px!important}#f-days li{background:#2e051010;border-radius:10px;padding:8px 2px;text-align:center;margin:0;display:grid;font-size:16px}#f-days li:last-child{grid-column:span 2}#f-days small{font-size:13px}#f-days .now{background:var(--hot)}#f-days .got{opacity:.45;text-decoration:line-through}
+.jar{height:34px;border-radius:12px;background:#2e05101a;overflow:hidden;position:relative;margin-bottom:10px}.jar i{display:block;height:100%;background:var(--hot)}.jar b{position:absolute;inset:0;display:grid;place-items:center}
+</style>
+<dialog id="free"><h2>Jetons gratuits</h2><p id="f-bank" data-raw></p><p>Pour le solo seulement. Rien à acheter, jamais.</p><p id="f-msg" role="status"></p>
+<section><h3>Roue gratuite</h3><p>Un tour toutes les 4 heures.</p><div id="f-wheel" data-raw></div><button class="x full" id="f-spin" data-raw style="text-align:center"></button></section>
+<section><h3>Bonus du jour</h3><ul id="f-days"></ul><button class="x full" id="f-day" data-raw style="text-align:center"></button></section>
+<section><h3>Tirelire</h3><p>Elle se remplit de 100 jetons par heure, même app fermée.</p><div class="jar"><i id="f-fill"></i><b id="f-pig" data-raw></b></div><button class="x full" id="f-take" data-raw style="text-align:center"></button></section>
+<section><h3>Échanger des étoiles</h3><p id="f-star" data-raw></p><button class="x full" id="f-swap" data-raw style="text-align:center"></button></section>
+<button class="full" data-x style="text-align:center;margin-top:6px">Fermer</button></dialog>
+<dialog id="shop"><h2>Boutique</h2><p id="s-bank" data-raw></p><div id="s-tabs" data-raw></div><p id="shopMsg" role="status" style="margin:10px 0 8px;font-weight:700;min-height:1.4em"></p><div class="shop" id="s-list"></div><button class="x full" data-x style="text-align:center;margin-top:16px">Fermer</button></dialog>
+<style>
+#arcade p{font-size:15px}#a-bank{font-weight:800;font-size:20px!important;margin:0 0 10px!important}#a-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:14px}#a-tabs button{padding:0 4px;font-size:14px;min-height:46px}
+#a-out{text-align:center;font:400 23px/1.2 'Yeseva One',Georgia,serif;color:#a3182f;min-height:30px;margin:10px 0!important}
+.slot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:linear-gradient(#c4162f,#7d0f20);padding:14px;border-radius:18px;box-shadow:inset 0 0 0 4px #f0b93a}
+.reel{height:104px;overflow:hidden;border-radius:10px;background:linear-gradient(#d9d2c8,#fff 30% 70%,#d9d2c8)}.reel div{display:flex;flex-direction:column}.reel svg{height:104px;padding:18px 0;flex:none}.slot.win .reel{box-shadow:0 0 0 4px #ffd23f}
+.pay{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;font-size:15px}.pay span{display:flex;align-items:center;gap:2px}.pay svg{width:19px;height:19px}.pay b{margin-left:auto}
+.scr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;touch-action:none;background:#f0b93a;padding:12px;border-radius:16px}.scr button{min-height:74px;padding:0;font-size:20px;background:repeating-linear-gradient(45deg,#9aa3b2 0 7px,#b6bdc9 7px 14px);color:#0000}.scr button.o{background:#fffdf7;color:#2e0510}.scr button.w{background:#ffd23f;box-shadow:inset 0 0 0 3px #a3182f}
+.hl{display:grid;place-items:center;gap:6px;background:var(--felt);border-radius:16px;padding:14px;color:#fff5ec}.hl svg{height:176px;width:auto}
+.bets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}.bets button{padding:0;min-height:46px}#arcade .p{background:#a3182f;color:#fff}
+</style>
+<dialog id="arcade"><h2>Salle de jeux</h2><p id="a-bank" data-raw></p><div id="a-tabs" data-raw></div><div id="a-body" data-raw></div><button class="full" data-x style="text-align:center;margin-top:14px">Fermer</button></dialog>
+<dialog id="count"><h2>Compter les cartes</h2><div id="cbody" data-raw></div></dialog>
 <output id="toast" popover="manual"></output>
 
+<script src="i18n.js"></script>
 <script src="lib/capacitor.js"></script>
 <script src="logic.js"></script>
 <script src="samples.js"></script>
@@ -186,13 +234,15 @@ dialog p{margin:0 0 14px}dialog h3{margin:18px 0 8px;font-size:17px}dialog .g{ma
 <script src="art.js"></script>
 <script src="croupier.js"></script>
 <script src="extras.js"></script>
+<script src="free.js"></script>
+<script src="arcade.js"></script>
 <script>
 {
 
-const $=i=>document.getElementById(i),KEY='blackjack-v1',fmt=n=>n.toLocaleString('fr-CA',{maximumFractionDigits:1});
+const $=i=>document.getElementById(i),KEY='blackjack-v1',fmt=n=>n.toLocaleString(LANG==='en'?'en-CA':'fr-CA',{maximumFractionDigits:1});
 const CH=[[5,'#d5304a'],[25,'#1f8a5b'],[100,'#23232b'],[500,'#6b3fa0'],[1000,'#e08a00']];
 const NAMES={hit:'Tirer',stand:'Rester',double:'Doubler',split:'Séparer'};
-const fresh=()=>({bank:1000,bet:25,shoe:newShoe(),d:[],hands:[],cur:0,ph:'bet',ins:0,open:false,msg:'Place ta mise',st:{n:0,w:0,l:0,p:0,bj:0,top:1000,cn:0,cok:0},vol:.6,vib:true,coach:false,stars:0,own:['b0','f0'],back:0,felt:0,streak:0,day:null});
+const fresh=()=>({bank:1000,bet:25,shoe:newShoe(),d:[],hands:[],cur:0,ph:'bet',ins:0,open:false,msg:'Place ta mise',st:{n:0,w:0,l:0,p:0,bj:0,top:1000,cn:0,cok:0},vol:.6,vib:true,coach:false,stars:0,own:['b0','f0','c0','d0','t0','j0'],back:0,felt:0,card:0,dealer:0,table:0,chips:0,streak:0,day:null});
 let S,seen=new Set(),tip='',note='',run=0;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -208,32 +258,42 @@ const BACKS=[
   ['Étoiles',4,'#3b2463',()=>G(5,y=>G(3,x=>`<path d="M0-9 2.6-3 9-2.5 4 1.7 5.6 8 0 4.5-5.6 8-4 1.7-9-2.5-2.6-3z" fill="${(x+y)%2?'#fff':'#ffd23f'}" transform="translate(${23+x*27} ${20+y*25})"/>`))],
   ['Soleil',6,'#e08a00',()=>G(12,i=>`<path d="M50 70 44 14h12z" fill="#fff3c4" transform="rotate(${i*30} 50 70)"/>`)+'<circle cx="50" cy="70" r="17" fill="#c8203a"/>']];
 const FELTS=[['Rouge',0,'#c4243f','#a3182f','#5c0a1c','#2e0510'],['Nuit',2,'#2f5b9c','#1f3f75','#0e1f42','#08112a'],['Casino',2,'#238a5c','#146b45','#083d27','#04210f'],['Prune',3,'#8147a6','#5d2f7e','#321548','#1b0929'],['Ébène',5,'#4b4650','#322e37','#19161d','#0c0a0f']];
-const backN=(k,cls,delay)=>`<svg class="${cls}" data-d="${delay}" data-back="1" viewBox="0 0 100 140" role="img" aria-label="carte cachée"><rect width="100" height="140" rx="8" fill="#fffdf8"/><rect x="7" y="7" width="86" height="126" rx="5" fill="${BACKS[k][2]}"/>${BACKS[k][3]()}</svg>`;
+const backN=(k,cls,delay)=>`<svg class="${cls}" data-d="${delay}" data-back="1" viewBox="0 0 100 140" role="img" aria-label="${T('carte cachée')}"><rect width="100" height="140" rx="8" fill="#fffdf8"/><rect x="7" y="7" width="86" height="126" rx="5" fill="${BACKS[k][2]}"/>${BACKS[k][3]()}</svg>`;
 const back=(cls,delay)=>backN(S.back,cls,delay);
-const dress=()=>{const f=FELTS[S.felt],r=document.documentElement.style;['--glow','--felt','--deep','--rail'].forEach((v,i)=>r.setProperty(v,f[i+2]))};
+// [nom, prix en jetons, bordure claire, bordure foncée, décor]
+const TABLES=[['Acajou',0,'#a3642f','#6b3a1c','repeating-linear-gradient(90deg,#0000 0 46px,#00000026 46px 48px,#ffffff08 48px 50px),linear-gradient(var(--rail),#2a1a22)'],
+  ['Marbre',4000,'#f0cf7a','#b58a2c','linear-gradient(115deg,#0000 0 22%,#ffffff14 22.5% 23.2%,#0000 24% 51%,#ffffff10 51.5% 52%,#0000 53% 78%,#ffffff12 78.5% 79%,#0000 80%),linear-gradient(#1c1d24,#34363f)'],
+  ['Coucher de soleil',8000,'#d9a566','#9a6a35','radial-gradient(circle at 78% 92%,#ffd98a 0 9%,#ffb35c88 9.5% 15%,#0000 26%),linear-gradient(#35235c,#a03a63 62%,#e2734a)'],
+  ['Las Vegas',12000,'#ff5fd0','#5a1b8c','repeating-linear-gradient(90deg,#0000 0 34px,#ff5fd02e 34px 36px,#0000 36px 70px,#38f0ff2e 70px 72px),radial-gradient(90% 80% at 50% 100%,#7a2bb8,#0000),linear-gradient(#150a30,#2c1258)'],
+  ['Espace',18000,'#aab6cc','#4d5a75','radial-gradient(circle at 16% 34%,#d7a6ff 0 4%,#8b5bd6 4.2% 6.500%,#0000 7%),radial-gradient(1.500px 1.500px at 12px 18px,#fff,#0000),radial-gradient(1.500px 1.500px at 58px 47px,#fffc,#0000),radial-gradient(2px 2px at 91px 9px,#ffe9a8,#0000),radial-gradient(1px 1px at 34px 66px,#fff,#0000),linear-gradient(#080b1e,#1b1f4a)']]
+  .map(t=>[...t.slice(0,4),t[4].replace('6.500%','6.5%').replaceAll('1.500px','1.5px')]);
+// [nom, prix, couleurs par valeur, couleur du texte]
+const CHIPS=[['Classique',0,['#d5304a','#1f8a5b','#23232b','#6b3fa0','#e08a00'],'#fff'],['Bonbon',3000,['#ff8fab','#7ed6b5','#8fb8ff','#c9a0ff','#ffc46b'],'#3a1630'],['Or et noir',7000,['#8a5a20','#3b3b46','#17171d','#6e1423','#b8860b'],'#ffe9ae'],['Néon',11000,['#ff3f8e','#12d6a3','#1fa8ff','#a24bff','#ffb01f'],'#fff'],['Pierres précieuses',16000,['#c1123f','#0d8a55','#1b4fc4','#7a24b5','#d98a00'],'#fff']];
+const dress=()=>{const f=FELTS[S.felt],t=TABLES[S.table],c=CHIPS[S.chips],r=document.documentElement.style;['--glow','--felt','--deep','--rail'].forEach((v,i)=>r.setProperty(v,f[i+2]));
+  r.setProperty('--edge1',t[2]);r.setProperty('--edge2',t[3]);r.setProperty('--room',t[4]);r.setProperty('--t',c[3]);document.body.dataset.chips=S.chips;CH.forEach((x,i)=>x[1]=c[2][i]);ART.skin=S.card;Croupier.all.forEach(d=>d(S.dealer))};
 
 const C=Croupier($('scene'),'c1');
 
 /* affichage */
 const cards=(c,hide,base,step)=>c.map((n,i)=>{const h=hide&&i===1,k=h?'h'+n:n,isNew=!seen.has(k),fl=isNew&&seen.has('h'+n);seen.add(k);
   const cls=fl?'flip':isNew?'new':'',dl=isNew&&!fl?base+i*step:0;return h?back(cls,dl):cardSvg(n,cls,dl)}).join('');
-const show=(c,end)=>{const{t,soft}=total(c);return bj(c)?'21':soft&&t<21&&!end?`${t-10} ou ${t}`:t};
+const show=(c,end)=>{const{t,soft}=total(c);return bj(c)?'21':soft&&t<21&&!end?T(`${t-10} ou ${t}`):t};
 const canS=h=>h.c.length===2&&val(h.c[0])===val(h.c[1])&&S.hands.length<4&&S.bank>=h.bet;
 const canD=h=>h.c.length===2&&S.bank>=h.bet;
 const pile=v=>{const out=[];for(const[x,c]of[...CH].reverse())while(v>=x&&out.length<8){out.push([x,c]);v-=x}return out.map(([x,c],i)=>`<div class="chip" style="--c:${c};top:${-i*6-8}px">${x}</div>`).join('')};
-const btn=(act,label,cls='a',dis)=>`<button id="${act}" data-a="${act}" class="${cls}"${dis?' disabled':''}>${label}</button>`;
+const btn=(act,label,cls='a',dis)=>`<button id="${act}" data-a="${act}" class="${cls}"${dis?' disabled':''}>${T(label)}</button>`;
 function render(dealt){
   const bet=S.ph==='bet',hide=!S.open;
   $('bank').textContent=fmt(S.bank-(bet?S.bet:0));
-  $('msg').textContent=S.msg;$('coach').innerHTML=note;
-  $('dealer').innerHTML=S.d.length?`<div class="row">${cards(S.d,hide,dealt?330:0,dealt?660:0)}</div><div class="tag ${dealt?'late':''}">Croupier <b>${hide?show(S.d.slice(0,1)):show(S.d,total(S.d).t>16)}</b></div>`:`<div class="row">${back('',0)}${back('',0)}</div><div class="tag">Croupier</div>`;
+  $('msg').textContent=T(S.msg);$('coach').innerHTML=note;
+  $('dealer').innerHTML=S.d.length?`<div class="row">${cards(S.d,hide,dealt?330:0,dealt?660:0)}</div><div class="tag ${dealt?'late':''}">${T('Croupier')} <b>${hide?show(S.d.slice(0,1)):show(S.d,total(S.d).t>16)}</b></div>`:`<div class="row">${back('',0)}${back('',0)}</div><div class="tag">${T('Croupier')}</div>`;
   $('hands').className=S.hands.length>1?'many':'';
-  $('hands').innerHTML=bet?`<button id="spot" data-a="undo" aria-label="Mise ${S.bet}, toucher pour retirer un jeton"><div id="pile">${pile(S.bet)}</div><span>${S.bet?fmt(S.bet):'Mise'}</span></button>`:
+  $('hands').innerHTML=bet?`<button id="spot" data-a="undo" aria-label="${T(`Mise ${S.bet}, toucher pour retirer un jeton`)}"><div id="pile">${pile(S.bet)}</div><span>${S.bet?fmt(S.bet):T('Mise')}</span></button>`:
     S.hands.map((h,i)=>{const act=S.ph==='play'&&i===S.cur,t=total(h.c).t;
-      return `<div class="hand ${act?'on':S.ph==='play'&&S.hands.length>1?'wait':h.res==='win'?'win':''}"><div class="row">${cards(h.c,0,0,dealt?660:0)}</div><div class="tag ${dealt?'late':''}"><b>${show(h.c,h.done||h.res)}</b> ${h.res?{win:natural(h)?'Blackjack':'Gagné',push:'Égalité',lose:t>21?'Dépassé':'Perdu'}[h.res]:t>21?'Dépassé':'Mise '+fmt(h.bet)}</div></div>`}).join('');
+      return `<div class="hand ${act?'on':S.ph==='play'&&S.hands.length>1?'wait':h.res==='win'?'win':''}"><div class="row">${cards(h.c,0,0,dealt?660:0)}</div><div class="tag ${dealt?'late':''}"><b>${show(h.c,h.done||h.res)}</b> ${T(h.res?{win:natural(h)?'Blackjack':'Gagné',push:'Égalité',lose:t>21?'Dépassé':'Perdu'}[h.res]:t>21?'Dépassé':'Mise '+fmt(h.bet))}</div></div>`}).join('');
   const f=$('foot'),h=S.hands[S.cur];
   if(bet){f.innerHTML=S.bank<5?btn('refill','Reprendre 1 000 jetons','p'):
-    `<div id="chips">${CH.map(([v,c])=>`<button class="chip" id="c${v}" data-c="${v}" style="--c:${c}" aria-label="Ajouter ${v}"${S.bet+v>S.bank?' disabled':''}>${v}</button>`).join('')}</div><div class="g">${btn('clear','Effacer','a',!S.bet)}${btn('deal','Distribuer','p',!S.bet)}</div>`}
+    `<div id="chips">${CH.map(([v,c])=>`<button class="chip" id="c${v}" data-c="${v}" style="--c:${c}" aria-label="${T(`Ajouter ${v}`)}"${S.bet+v>S.bank?' disabled':''}>${v}</button>`).join('')}</div><div class="g">${btn('clear','Effacer','a',!S.bet)}${btn('deal','Distribuer','p',!S.bet)}</div>`}
   else if(S.ph==='ins')f.innerHTML=`<div class="g">${btn('insNo','Non merci')}${btn('insYes','Assurer pour '+fmt(h.bet/2),'p')}</div>`;
   else if(S.ph==='play')f.innerHTML=`<div class="g">${btn('hit','Tirer','p')}${btn('stand','Rester','p')}</div><div class="g">${btn('double','Doubler','a',!canD(h))}${btn('split','Séparer','a',!canS(h))}${btn('hint',tip||'Conseil',tip?'a tip':'a')}</div>`;
   else if(S.ph==='done'){const same=S.last<=S.bank&&S.last>0;f.innerHTML=`<div class="g">${btn('change',S.bank<5?'Continuer':'Changer la mise',same?'a':'p')}${same?btn('again','Rejouer '+fmt(S.last),'p'):''}</div>`}
@@ -285,7 +345,7 @@ const play=k=>S.ph==='play'&&A[k]();
 function judge(k){ // entraîneur: compare le coup à la stratégie de base
   const h=S.hands[S.cur],best=advise(h.c,S.d[0],canD(h),canS(h)),hinted=!!tip;note='';if(!S.coach||hinted)return;
   S.st.cn=(S.st.cn||0)+1;if(k===best)S.st.cok=(S.st.cok||0)+1;
-  note=k===best?'Bon coup':`${show(h.c)} contre ${show(S.d.slice(0,1))}: <b>${NAMES[best]}</b> était mieux`;BJ.event(k===best?'coach':'')}
+  note=k===best?T('Bon coup'):`${show(h.c)} ${T('contre')} ${show(S.d.slice(0,1))}: <b>${T(NAMES[best])}</b> ${T('était mieux')}`;BJ.event(k===best?'coach':'')}
 const A={
   undo(){if(S.ph!=='bet'||!S.bet)return;const c=[...CH].reverse().find(x=>x[0]<=S.bet);S.bet-=c[0];SFX.chip();render()},
   clear(){S.bet=0;render()},deal,
@@ -301,17 +361,17 @@ const A={
 $('foot').onclick=$('hands').onclick=e=>{const t=e.target.closest('button');if(!t||t.disabled)return;
   if(t.dataset.c){const v=+t.dataset.c;if(S.ph==='bet'&&S.bet+v<=S.bank){S.bet+=v;SFX.chip();SFX.buzz();render()}}else A[t.dataset.a]?.();
   if(e.detail===0)document.getElementById(t.id)?.focus()};
-addEventListener('keydown',e=>{if(document.querySelector('dialog[open],#net:not([hidden])')||e.ctrlKey||e.metaKey||e.repeat)return;const k={t:'hit',r:'stand',d:'double',s:'split',c:'hint'}[e.key.toLowerCase()];
+addEventListener('keydown',e=>{if(document.querySelector('dialog[open],#net:not([hidden]),#home:not([hidden])')||e.ctrlKey||e.metaKey||e.repeat)return;const k={t:'hit',r:'stand',d:'double',s:'split',c:'hint'}[e.key.toLowerCase()];
   if(k)play(k);else if(e.key==='Enter'&&!e.target.closest('button'))S.ph==='bet'?deal():S.ph==='done'&&($('again')||$('change')).click()});
-$('statsBtn').onclick=()=>{$('menu').close();const s=S.st;$('dl').innerHTML=[['Manches jouées',s.n],['Gagnées',s.n?`${s.w} (${Math.round(s.w/s.n*100)} %)`:0],['Perdues',s.l],['Égalités',s.p],['Blackjacks',s.bj],['Record de jetons',fmt(s.top)],['Bons coups (entraîneur)',s.cn?`${Math.round((s.cok||0)/s.cn*100)} % sur ${s.cn}`:'—']].map(([x,y])=>`<dt>${x}</dt><dd>${y}</dd>`).join('');$('stats').showModal()};
-$('reset').onclick=()=>{run++;const{vol,vib,coach,stars,own,back,felt,day}=S;S={...fresh(),vol,vib,coach,stars,own,back,felt,day};note='';seen.clear();$('stats').close();render()};
+$('statsBtn').onclick=()=>{const s=S.st;$('dl').innerHTML=[['Manches jouées',s.n],['Gagnées',s.n?`${s.w} (${Math.round(s.w/s.n*100)}${LANG==='en'?'':' '}%)`:0],['Perdues',s.l],['Égalités',s.p],['Blackjacks',s.bj],['Record de jetons',fmt(s.top)],['Bons coups (entraîneur)',s.cn?T(`${Math.round((s.cok||0)/s.cn*100)} % sur ${s.cn}`):'—']].map(([x,y])=>`<dt>${T(x)}</dt><dd>${y}</dd>`).join('');$('stats').showModal()};
+$('reset').onclick=()=>{run++;const{vol,vib,coach,stars,own,back,felt,card,dealer,table,chips,day,free}=S;S={...fresh(),vol,vib,coach,stars,own,back,felt,card,dealer,table,chips,day,free};note='';seen.clear();$('stats').close();render();BJ.homeInfo()};
 document.querySelectorAll('dialog').forEach(d=>d.onclick=e=>{if(e.target===d||e.target.closest('[data-x]'))d.close()});
 
-const start=d=>{let o=d&&d.st?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-  S=o&&o.st&&o.shoe?{...fresh(),...o}:fresh();if(o&&o.snd===false&&o.vol===undefined)S.vol=0;S.d.forEach((n,i)=>seen.add(i===1&&!S.open?'h'+n:n));S.hands.forEach(h=>h.c.forEach(n=>seen.add(n)));dress();render();if(S.ph==='bet')C.say('Faites vos jeux');BJ.boot();if(S.ph==='dealer')dealer(400)};
-Object.assign(BJ,{CH,NAMES,BACKS,FELTS,fmt,cardSvg,back,backN,show,pile,dress,save,render});Object.defineProperty(BJ,'S',{get:()=>S});
-const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
-hot?.ready?hot.ready(start):start(hot?.data);
+const start=()=>{let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  S=o&&o.st&&o.shoe?{...fresh(),...o}:fresh();S.own=[...new Set([...S.own,'c0','d0','t0','j0'])];if(o&&o.snd===false&&o.vol===undefined)S.vol=0;S.d.forEach((n,i)=>seen.add(i===1&&!S.open?'h'+n:n));S.hands.forEach(h=>h.c.forEach(n=>seen.add(n)));dress();render();BJ.boot();if(S.ph==='dealer')dealer(400)};
+Object.assign(BJ,{CH,NAMES,BACKS,FELTS,TABLES,CHIPS,fmt,cardSvg,back,backN,show,pile,dress,save,render});Object.defineProperty(BJ,'S',{get:()=>S});
+BJ.enter=()=>{if(S.ph==='bet')C.say('Faites vos jeux')};
+start();
 }
 </script>
 <script src="lib/peerjs.min.js"></script>

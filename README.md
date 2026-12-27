@@ -25,11 +25,17 @@ Touche **En ligne**, crée une table et envoie le code à tes amis. Android, iPh
 
 ## Solo
 
-Entraîneur de stratégie, exercice de comptage Hi-Lo, défis quotidiens, dos de cartes et tapis à débloquer: tout est dans **Menu**.
+Au menu de départ: entraîneur de stratégie, comptage Hi-Lo, défis quotidiens, jetons gratuits (roue, bonus, tirelire), salle de jeux (machine à sous, carte à gratter, plus ou moins) et boutique d'habillages pour les cartes, le croupier, la table et les jetons.
+
+Tous les jetons sont fictifs. Il n'y a rien à acheter et rien à gagner en argent.
+
+## Langues
+
+Français et anglais, avec les boutons FR et EN du menu. Le français est la langue source; les traductions sont dans `www/i18n.js`. Un test échoue si un texte n'est pas traduit.
 
 ## Modifier
 
-Dans `www/`: `index.html` (interface et solo), `logic.js` (règles et numéro de version), `extras.js` (défis, boutique, comptage), `sound.js` et `samples.js` (sons), `art.js` (dessins des cartes et du croupier), `croupier.js` (ses gestes), `table.js` (table à plusieurs), `online.js` (connexion). Ouvre `index.html` dans un navigateur pour l'essayer.
+Dans `www/`: `index.html` (interface et solo), `logic.js` (règles et numéro de version), `extras.js` (défis, boutique, comptage), `sound.js` et `samples.js` (sons), `art.js` (dessins des cartes et du croupier), `croupier.js` (ses gestes), `free.js` (jetons gratuits), `arcade.js` (salle de jeux), `table.js` (table à plusieurs), `online.js` (connexion). Ouvre `index.html` dans un navigateur pour l'essayer.
 
 Chaque push sur `main` recompile toutes les versions avec GitHub Actions. Pour créer une nouvelle Release, change le numéro au même moment dans `www/logic.js`, `package.json` et `desktop/package.json` (avec `npm version X.Y.Z --no-git-tag-version` dans les deux dossiers); un test vérifie qu'ils concordent.
 

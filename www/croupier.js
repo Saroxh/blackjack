@@ -1,15 +1,16 @@
 // Le croupier: gestes, regard, humeur, et vol des cartes du sabot jusqu'à leur place.
 'use strict';
 const Croupier=(root,id)=>{
-  root.innerHTML=ART.dealer(id)+'<div class="say" hidden></div>';
-  const svg=root.querySelector('svg'),q=c=>svg.querySelector(c),bub=root.querySelector('.say'),calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+  root.innerHTML='<div class="say" hidden></div>';let svg,skin=-1;
+  const dress=k=>{if(k===skin)return;skin=k;svg?.remove();root.insertAdjacentHTML('afterbegin',ART.dealer(id,k));svg=root.querySelector('svg')};dress(0);
+  const q=c=>svg.querySelector(c),bub=root.querySelector('.say'),calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
   let gen=0,sayT,moodT;const air=new Set();
   const go=(el,frames,o)=>calm()?null:el.animate(frames,{fill:'none',...o});
   const rot=(...a)=>a.map(([d,offset,easing])=>({transform:`rotate(${d}deg)`,offset,...(easing?{easing}:{})}));
   const toss=()=>{go(q('.foreR'),rot([0,0],[-20,.22],[24,.62,'ease-out'],[0,1]),{duration:430,easing:'ease-in-out'});go(q('.armR'),rot([0,0],[-3,.22],[8,.62],[0,1]),{duration:430})};
   const look=(x=0,y=0)=>q('.eyes').style.transform=`translate(${x}px,${y}px)`;
   const mood=(m='',ms=0)=>{svg.dataset.mood=m;clearTimeout(moodT);if(ms)moodT=setTimeout(()=>svg.dataset.mood='',ms)};
-  const say=(t,ms=1900)=>{clearTimeout(sayT);bub.textContent=t;bub.hidden=!t;if(!t)return;bub.style.animation='none';bub.offsetWidth;bub.style.animation='';if(!svg.dataset.mood)mood('talk',420);sayT=setTimeout(()=>bub.hidden=true,ms)};
+  const say=(t,ms=1900)=>{clearTimeout(sayT);bub.textContent=t?T(t):'';bub.hidden=!t;if(!t)return;bub.style.animation='none';bub.offsetWidth;bub.style.animation='';if(!svg.dataset.mood)mood('talk',420);sayT=setTimeout(()=>bub.hidden=true,ms)};
   const stop=()=>{gen++;air.forEach(x=>x.remove());air.clear()};
   // Cartes marquées .new: elles partent face cachée du sabot, puis se retournent à l'arrivée.
   const launch=box=>{
@@ -27,4 +28,6 @@ const Croupier=(root,id)=>{
   };
   const reveal=()=>{go(q('.foreL'),rot([0,0],[-16,.4],[7,.75],[0,1]),{duration:480,easing:'ease-in-out'});look(-.8,2);SFX.flip()};
   const nod=()=>go(q('.head'),[{transform:'none'},{transform:'translateY(4px) rotate(1.5deg)'},{transform:'none'}],{duration:420,easing:'ease-in-out'});
+  Croupier.all.push(dress);
   return{launch,reveal,look,mood,say,nod,stop,toss}};
+Croupier.all=[];
