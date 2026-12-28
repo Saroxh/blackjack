@@ -144,3 +144,5 @@ body>main::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:2
 #maj .full{display:flex;align-items:center;justify-content:center;text-align:center}#maj .jar[hidden]{display:none}#maj .news{margin:0 0 14px;padding-left:20px;font-size:15px}#maj .news li{margin-bottom:6px}#maj .lnk{color:inherit;padding:14px 6px;font-size:15px;font-weight:600}#maj p{font-size:15px}
 body>header{pointer-events:none}body>header>*{pointer-events:auto}
 @media(max-height:480px){#majBtn{top:calc(var(--st) + 6px)}}
+/* iPhone: la barre et le titre du menu gardent leur propre calque */
+#home .bar{z-index:3}#home h1{z-index:2}
