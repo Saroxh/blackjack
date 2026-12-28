@@ -146,3 +146,4 @@ body>header{pointer-events:none}body>header>*{pointer-events:auto}
 @media(max-height:480px){#majBtn{top:calc(var(--st) + 6px)}}
 /* iPhone: la barre et le titre du menu gardent leur propre calque */
 #home .bar{z-index:3}#home h1{z-index:2}
+.loans.two{grid-template-columns:1fr 1fr}.owe{font-weight:800;font-size:14px;color:#ff7a7f}

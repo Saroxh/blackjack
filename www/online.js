@@ -117,7 +117,7 @@ function receive(c,m){
 }
 function apply(id,m,now){
   if(m.t==='re'){const p=tbl.players.findIndex(x=>x.id===id);if(!REACT[m.k]||p<0)return;for(const c of links.keys())if(c.open)c.send({t:'re',p,k:m.k});return bubble(p,m.k)}
-  if(m.t==='bet')tbl.bet(id,m.v);else if(m.t==='ready')tbl.ready(id,now);else if(m.t==='refill')tbl.refill(id);else if(m.t==='again')tbl.again(id);
+  if(m.t==='bet')tbl.bet(id,m.v);else if(m.t==='ready')tbl.ready(id,now);else if(m.t==='refill')tbl.refill(id);else if(m.t==='loan')tbl.loan(id,m.k);else if(m.t==='again')tbl.again(id);
   else if(m.t==='ins')tbl.insure(id,m.v===true,now);else if(m.t==='act')tbl.act(id,m.k,now);else return;push()}
 function push(){const now=Date.now(),spec=[...links.values()].filter(l=>l.spec).length,see=id=>({...tbl.view(id,now),spec});for(const[c,l]of links)try{if(c.open)c.send({t:'st',s:see(l.id)})}catch(e){}update(see(myId))}
 
@@ -185,6 +185,9 @@ function update(v){
   if(v.ph==='play'){const q=(v.ps.length+v.cur.p-v.me)%v.ps.length;C.look(q?(v.cur.p<v.me?-1.8:1.8):0,1.6)}
   const my=v.ph==='play'&&!v.sp&&v.cur.p===v.me,was=old&&old.ph==='play'&&old.cur.p===old.me;if(my&&!was){SFX.turn();SFX.buzz()}
   if(dealing)$('game').style.setProperty('--ld',(v.ps.length+1)*2*.23+.35+'s');
+  // un prêt vient d'être accordé
+  if(old&&!v.tour)v.ps.forEach((p,i)=>{const q=old.ps.find(x=>x.tag===p.tag);if(!(p.debt>0)||!q||q.debt>0)return;if(i===v.me&&!v.sp){bet=p.bet;BJ.lend(p.bank,p.debt,'n-bank')}else B.toast(T('{0} emprunte {1} à Bakeneko.',p.name,B.fmt(p.bank)),true)});
+  if(old&&v.ph==='done'&&enters&&me?.paid)setTimeout(()=>B.toast(me.debt?T('Prêt remboursé: {0}. Reste {1}.',B.fmt(me.paid),B.fmt(me.debt)):T('Prêt remboursé. Tu ne dois plus rien.'),true),1600);
   tip='';render();dealing=false;if(v.ph==='done'&&enters&&old)payAll(v)}
 // Chaque mise part vers la banque ou revient payée devant son joueur.
 function payAll(v){const L=[];v.ps.forEach((p,i)=>{const root=i===v.me?$('n-me'):$('n-seats').children[i-(i>v.me)];if(!root)return;const to=root.querySelector(i===v.me?'#n-say':'strong');[...root.querySelectorAll('.hand')].forEach((el,j)=>{const h=p.hands[j];if(h)L.push({el,bet:h.bet,res:h.res,pay:payout(h,v.d),to})})});Stage.pay($('n-scene'),L,h=>{const b=Stage.box(h.to);return b&&Stage.spot(b.x+b.w/2,b.y+b.h/2,24)})}
@@ -208,13 +211,13 @@ function render(){
     p.hands.length?`<div class="hs">${p.hands.map((h,j)=>hand(h,i,j)).join('')}</div>`:`<div class="tag">${T(!p.on?'Déconnecté':tour&&p.bank<LV.min?'Éliminé':v.ph==='bet'?p.ready?'Prêt, '+B.fmt(p.bet):'Mise…':'Attend')}</div>`}</div>`).join('')||`<div class="seat alone" style="max-width:320px;align-content:center;min-height:72px"><strong>${T('Personne d\'autre pour l\'instant')}</strong><span>${T('Touche Inviter pour partager la table')}</span></div>`;
   $('n-me').className='hand'+(me.hands.length>1?' many':'');
   $('n-me').innerHTML=(me.hands.length?`<div class="hs">${me.hands.map((h,j)=>hand(h,v.me,j,1)).join('')}</div>`:v.ph==='bet'&&!out&&!v.sp?`<button id="spot" style="width:118px;height:118px" data-n="undo" aria-label="${T(`Mise ${bet}, toucher pour retirer un jeton`)}"><div id="pile">${B.pile(bet)}</div><span>${bet?B.fmt(bet):T('Mise')}</span></button>`:'')+
-    `<div id="n-say">${bub(v.me)||`<span>${mk(me)}${esc(me.name)}: <b id="n-bank">${B.fmt(me.bank-(v.ph==='bet'?bet:0))}</b></span>`}${v.spec?`<span class="sp" aria-label="${T(v.spec+' spectateurs')}">${ic('eye')}${v.spec}</span>`:''}${alone||v.sp?'':`<button class="ib" data-n="react" aria-label="${T('Réagir')}">${ic('smile')}</button>`}</div>`;
+    `<div id="n-say">${bub(v.me)||`<span>${mk(me)}${esc(me.name)}: <b id="n-bank">${B.fmt(me.bank-(v.ph==='bet'?bet:0))}</b></span>`}${me.debt?`<span class="owe">${T('Dette')} ${B.fmt(me.debt)}</span>`:''}${v.spec?`<span class="sp" aria-label="${T(v.spec+' spectateurs')}">${ic('eye')}${v.spec}</span>`:''}${alone||v.sp?'':`<button class="ib" data-n="react" aria-label="${T('Réagir')}">${ic('smile')}</button>`}</div>`;
   $('n-msg').textContent=T(v.shuf?'Le croupier mélange':v.sp&&v.ph!=='play'?v.ph==='dealer'?'Le croupier joue':v.ph==='done'?'Manche terminée':'Tu regardes la partie':v.ph==='bet'&&tour?.duel&&alone?'En attente de ton adversaire':v.ph==='bet'?out?'Tu es éliminé':me.ready?'En attente des autres':tour?`Manche ${tour.r+1} sur ${tour.n}: ta mise`:'Place ta mise':v.ph==='ins'?me.asked?'Les autres décident':'Une assurance?':
     v.ph==='play'?my?me.hands.length>1?`À toi, main ${v.cur.h+1} sur ${me.hands.length}`:'À toi de jouer':T('Au tour de {0}',v.ps[v.cur.p].name):
     v.ph==='dealer'?'Le croupier joue':!me.hands.length?'Manche terminée':me.net>0?'Gagné! +'+B.fmt(me.net):me.net<0?'Perdu, −'+B.fmt(-me.net):'Égalité, mise rendue');
   let f='';
   if(v.sp)f=!tour?.r&&(v.ph==='bet'?v.ps.filter(p=>p.on):v.ps).length<(tour?.duel?2:5)?btn('sit','Prendre une place','p'):'';
-  else if(v.ph==='bet')f=out?'':me.bank<LV.min?btn('refill','Reprendre '+B.fmt(LV.bank)+' jetons','p'):me.ready?btn('ready','Changer ma mise'):
+  else if(v.ph==='bet')f=out?'':me.bank<LV.min?v.loans?btn('broke','Se refaire','p'):btn('refill','Reprendre '+B.fmt(LV.bank)+' jetons','p'):me.ready?btn('ready','Changer ma mise'):
     `<div id="chips">${LV.chips.map(x=>`<button class="chip" data-chip="${x}" style="--c:${B.cc(x)}" aria-label="${T(`Ajouter ${x}`)}"${bet+x>me.bank?' disabled':''}>${B.lab(x)}</button>`).join('')}</div><div class="g">${btn('clear','Effacer','a',!bet)}${btn('ready',alone?tour&&!tour.r?'Commencer seul':'Jouer':'Prêt','p',bet<LV.min)}</div>`;
   else if(v.ph==='ins'&&!me.asked)f=`<div class="g">${btn('insNo','Non merci')}${btn('insYes','Assurer pour '+B.fmt(me.hands[0].bet/2),'p')}</div>`;
   else if(my){const h=me.hands[v.cur.h],two=h.c.length===2&&me.bank>=h.bet;
@@ -234,6 +237,7 @@ function press(a){
   else if(a==='clear')setBet(0);
   else if(a==='again')send({t:a});
   else if(a==='react'){$('n-pick').innerHTML=REACT.map((t,k)=>`<button data-re="${k}">${T(t)}</button>`).join('');$('n-rdlg').showModal()}
+  else if(a==='broke'){const L=STAKES[V.stake]||STAKES[0];BJ.brokeNet(L.bank,me.debt,k=>{bet=Math.max(25,L.min);send(k?{t:'loan',k}:{t:'refill'})})}
   else if(a==='refill'){bet=Math.max(25,(STAKES[V.stake]||STAKES[0]).min);send({t:a})}
   else if(a==='ready')send({t:a});
   else if(a==='insYes'||a==='insNo')send({t:'ins',v:a==='insYes'});

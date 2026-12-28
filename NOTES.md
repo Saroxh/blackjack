@@ -1,7 +1,7 @@
-**Blackjack 3.1.1: corrections**
+**Blackjack 3.1.2: le prêt en ligne**
 
-- « Jouer seul » répond de nouveau quand il te reste moins de jetons que la mise minimum de ta table. « Changer de table » aussi.
-- Menu sur iPhone: la barre du haut (jetons, règles, réglages) ne devrait plus disparaître en revenant d'une partie.
+- À sec en partie libre, tu peux emprunter à Bakeneko deux ou cinq fois les jetons de départ. Il prend ensuite le quart de chaque gain. Repartir gratuitement avec les jetons de départ reste possible.
+- Il faut que la personne qui crée la table ait la 3.1.2.
 
 Nouveautés de la 3.1: carrière, défi du jour, Nuit des pouvoirs, mises spéciales, succès, masques, duels et spectateurs en ligne, jackpot, fièvre, prêt et rédemption.
 

@@ -8,6 +8,9 @@ assert.equal(newShoe().reduce((a,n)=>a+hilo(n),0),0);
 const R=n=>Math.floor(Math.random()*n),stat={rounds:0,ins:0,splits:0,reprises:0,tournois:0};
 { // table à mise élevée
   const t=new Table('ABCDE',0,3),p=t.join('a','A',1);assert.equal(p.bank,100000);assert.equal(p.bet,500);t.bet('a',100);t.ready('a',2);assert.equal(t.ph,'bet');t.bet('a',1000);t.ready('a',3);assert.notEqual(t.ph,'bet');const r=Table.restore(JSON.parse(JSON.stringify(t.view('a',4))),'ABCDE','a',5);assert.equal(r.min,500);assert.equal(new Table('X',0,9).stake,0);const u=new Table('ABCDE',0,3),q=u.join('b','B',1);q.bank=300;u.refill('b');assert.equal(q.bank,100000)}
+{ // prêt en ligne
+  const t=new Table('ABCDE'),p=t.join('a','A',1);t.loan('a',5);assert.equal(p.bank,1000);p.bank=0;t.loan('a',3);assert.equal(p.bank,0);t.loan('a',5);assert.deepEqual([p.bank,p.debt,p.bet],[5000,5500,25]);t.d=[9,22];p.hands=[{c:[0,10],bet:100}];p.bank-=100;t.settle(2);assert.deepEqual([p.net,p.paid,p.debt,p.bank],[150,38,5462,5112]);assert.equal(Table.restore(JSON.parse(JSON.stringify(t.view('a',3))),'ABCDE','a',4).players[0].debt,5462);t.ph='bet';p.bank=0;t.loan('a',2);assert.equal(p.bank,0);t.refill('a');assert.deepEqual([p.bank,p.debt],[1000,5462]);
+  const u=new Table('ABCDE',10),q=u.join('b','B',1);q.bank=0;u.loan('b',2);assert.equal(q.bank,0)}
 { // duel: deux places, rien ne commence seul, le vainqueur est classé premier
   const t=new Table('ABCDE',-7);t.join('a','A',1,3);t.bet('a',25);t.ready('a',2);assert.equal(t.ph,'bet');assert.equal(typeof t.join('b','B',3,99),'object');assert.equal(t.join('c','C',4),'full');t.ready('b',5);assert.notEqual(t.ph,'bet');const v=t.view('zzz',6);assert.equal(v.me,-1);assert.deepEqual([...v.ps].map(p=>p.av),[3,undefined]);
   const r=Table.restore(JSON.parse(JSON.stringify(t.view('b',7))),'ABCDE','b',8);assert(r.tour.duel&&r.players[0].av===3)}

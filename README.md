@@ -24,6 +24,7 @@ Touche **Jouer en ligne**, crée une table et envoie le code à tes amis. Androi
 - **Inviter** affiche un code QR; **Scanner un code** le lit.
 - Partie libre, tournoi de 10 manches avec classement, ou duel à deux. Chacun choisit son masque de yōkai.
 - Quatre niveaux de mise: 5, 25, 100 ou 500 au minimum.
+- À sec en partie libre: un prêt de Bakeneko, ou un nouveau départ gratuit.
 - Table pleine ou tournoi commencé: on regarde la partie, puis on prend une place quand elle se libère.
 - Sur une grosse mise, toute la table voit le croupier retourner ses cartes une à une.
 - Si l'hôte part, un invité reprend la table et la manche continue. Les places sont gardées 2 minutes.

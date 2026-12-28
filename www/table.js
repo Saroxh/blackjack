@@ -26,6 +26,8 @@ class Table{
   drop(id,now,bye){const p=this.find(id);if(!p)return;p.on=false;p.off=bye?-Infinity:now;if(this.ph==='bet'){p.ready=false;this.check(now)}}
   bet(id,v){const p=this.find(id);if(!p||this.ph!=='bet'||p.ready||!Number.isInteger(v)||v<0||v%5||v>p.bank)return;p.bet=v}
   refill(id){const p=this.find(id);if(p&&!this.tour&&this.ph==='bet'&&p.bank<this.min)Object.assign(p,this.start)}
+  // Prêt de Bakeneko: deux ou cinq fois les jetons de départ, à rendre avec 10 % de plus, un quart de chaque gain.
+  loan(id,k){const p=this.find(id);if(!p||this.tour||this.ph!=='bet'||p.bank>=this.min||p.debt>0||k!==2&&k!==5)return;Object.assign(p,this.start,{ready:false});p.bank*=k;p.debt=Math.round(p.bank*1.1)}
   ready(id,now){const p=this.find(id);if(!p||this.shuf||this.ph!=='bet'||p.bet<this.min||p.bet>p.bank)return;p.ready=!p.ready;this.check(now)}
   check(now){ // départ quand tout le monde est prêt, sinon au bout du délai
     if(this.shuf)return;
@@ -73,7 +75,7 @@ class Table{
     const dbj=bj(this.d);
     for(const p of this.players){if(!p.hands.length)continue;let back=p.ins&&dbj?p.ins*3:0,put=p.ins;
       for(const h of p.hands){const w=payout(h,this.d);back+=w;put+=h.bet;h.res=w>h.bet?'win':w===h.bet?'push':'lose'}
-      p.bank+=back;p.net=back-put}
+      p.bank+=back;p.net=back-put;p.paid=0;if(p.debt>0&&p.net>0){p.paid=Math.min(p.debt,Math.ceil(p.net/4));p.debt-=p.paid;p.bank-=p.paid}}
     this.ph='done';this.at=now+DELAY.done;
   }
   clear(now){
@@ -107,10 +109,10 @@ class Table{
     return true;
   }
   view(id,now){ // la carte cachée, le sabot et les identifiants ne quittent jamais l'hôte
-    return{ph:this.ph,stake:this.stake,sus:!!this.sus&&this.ph==='dealer',left:this.at?Math.max(0,this.at-now):0,open:this.open,cur:this.cur,tour:this.tour,ver:VERSION,shuf:!!this.shuf,deck:this.shoe.length,
+    return{ph:this.ph,stake:this.stake,loans:true,sus:!!this.sus&&this.ph==='dealer',left:this.at?Math.max(0,this.at-now):0,open:this.open,cur:this.cur,tour:this.tour,ver:VERSION,shuf:!!this.shuf,deck:this.shoe.length,
       me:this.players.findIndex(p=>p.id===id),host:this.players.findIndex(p=>p.id===this.host),
       d:this.d.map((n,i)=>i===1&&!this.open?-1:n),
-      ps:this.players.map(({tag,name,bank,bet,ready,on,hands,ins,asked,net,av})=>({tag,name,av,bank,bet,ready,on,ins,asked,net,
+      ps:this.players.map(({tag,name,bank,bet,ready,on,hands,ins,asked,net,av,debt,paid})=>({tag,name,av,debt:debt||0,paid:paid||0,bank,bet,ready,on,ins,asked,net,
         hands:hands.map(({c,bet,done,res,split,ace,dbl})=>({c,bet,done,res,split,ace,dbl}))}))}}
   static restore(v,code,id,now){
     v=JSON.parse(JSON.stringify(v));const t=new Table(code,0,v.stake);

@@ -12,7 +12,7 @@ function draw(){const s=S(),b=broke(),n=BJ.lvl();$('br-t').textContent=T(b?'Plus
       `<div class="loans">${LOANS.map(([v,l])=>`<button data-loan="${v}"${n<l?' disabled':''}><b>${fmt(v)}</b><small>${T(n<l?'Niveau '+l:'à rendre: '+fmt(v*FEE))}</small></button>`).join('')}</div>`}</section>`+
     (b?`<button class="full" data-w="free">${T('Voir les jetons gratuits')}</button>`:'')}
 /* Bakeneko apporte le prêt: deux yeux dans le noir, puis la lumière, une pile poussée sur la table et le sceau de la dette. Toucher pour passer. */
-async function lend(v,due){
+async function lend(v,due,to='bank'){
   if(!Anim.full())return;const d=document.createElement('div');d.id='lend';d.setAttribute('role','status');
   const cat=id=>ART.dealer(id,8),one=BJ.pile(v>5000?1000:v/10,1);
   d.innerHTML=`<div class="moon"></div><div class="cat">${cat('ld1')}<div class="dk">${cat('ld2')}</div></div><div class="heap">${[4,6,5].map(n=>`<div>${Array.from({length:n},(_,i)=>one.replace(/top:[^;"]*/,`top:${-i*8}px`)).join('')}</div>`).join('')}</div><p class="sum">+<span>0</span></p><p class="seal"><small>${T('Dette')}</small><b>${fmt(due)}</b></p>`;
@@ -32,11 +32,15 @@ async function lend(v,due){
   an(q('.sum'),[{opacity:0,transform:'translate(-50%,14px)'},{opacity:1,transform:'translate(-50%,0)'}],{duration:350,delay:1950});at(1950,()=>Stage.count(q('.sum span'),0,v,fmt));
   an(q('.seal'),[{opacity:0,transform:'rotate(4deg) scale(2.1)'},{opacity:1,transform:'rotate(-9deg) scale(.94)',offset:.75},{opacity:1,transform:'rotate(-9deg) scale(1)'}],{duration:380,delay:2650,easing:'cubic-bezier(.5,0,.9,.4)'});at(2900,()=>{SFX.thump(70);SFX.buzz(true)});at(3150,()=>{day.dataset.wink=''});
   at(4100,end);await over;all.forEach(a=>{try{a.finish()}catch(e){}});
-  const b=Stage.box($('bank')),h=Stage.box(heap);const out=d.animate([{opacity:1},{opacity:0}],{duration:320*K,fill:'forwards'});
+  const b=Stage.box($(to)),h=Stage.box(heap);const out=d.animate([{opacity:1},{opacity:0}],{duration:320*K,fill:'forwards'});
   if(b&&h)for(let i=0;i<6;i++)Stage.fly(one,{x:h.x+h.w/2-20+(i-3)*9,y:h.y+h.h-40,w:40,h:40},{x:b.x+b.w/2-10,y:b.y,w:20,h:20},{delay:i*60,dur:460,fade:true});
   await out.finished.catch(()=>{});d.remove()}
 BJ.lend=lend;
 BJ.broke=()=>{draw();$('pret').showModal()};
+// En ligne: repartir gratuitement avec le minimum, ou emprunter plus. cb(0): gratuit, cb(2 ou 5): prêt.
+BJ.brokeNet=(start,debt,cb)=>{$('br-t').textContent=T('Plus de jetons');
+  $('br-b').innerHTML=`<section class="card"><div class="who"><div class="pv">${face(8)}</div><div><h3>${T('Le prêt de Bakeneko')}</h3><p>${debt>0?T('Il te reste {0} jetons à rembourser. Bakeneko prend le quart de chaque gain à cette table.',fmt(debt)):T('Des jetons tout de suite. Tu rends 10 % de plus: Bakeneko prend le quart de chaque gain à cette table.')}</p></div></div>${debt>0?`<p><small>${T('Rembourse d\'abord ce prêt pour en prendre un autre.')}</small></p>`:`<div class="loans two">${[2,5].map(k=>`<button data-nl="${k}"><b>${fmt(start*k)}</b><small>${T('à rendre: '+fmt(Math.round(start*k*FEE)))}</small></button>`).join('')}</div>`}</section><button class="full" data-nl="0">${T('Reprendre '+fmt(start)+' jetons, sans dette')}</button>`;
+  $('br-b').querySelectorAll('[data-nl]').forEach(b=>b.onclick=()=>{$('pret').close();cb(+b.dataset.nl)});$('pret').showModal()};
 const redeem=()=>{const s=S();if(s.slots.redemption)BJ.toMode('redemption');else{const v=s.redeem.v=TRY[s.redeem.i];BJ.toMode('redemption',{bank:v,bet:v,last:v,shoe:[],stop:1,tbl:0,dealer:YUREI,table:7});setTimeout(()=>S().mode==='redemption'&&BJ.solo.line('defi'),700)}BJ.enter()};
 $('pret').addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.disabled)return;const s=S(),k=t.dataset.w,v=+t.dataset.loan;
   if(k==='redeem'&&broke()){$('pret').close();redeem()}
