@@ -25,7 +25,10 @@ export const DV=[-205,-60,800,220];
 export const decorTex=async n=>{const L=YOKAI.DECOR[n]().match(/<svg class="yk"[\s\S]*?<\/svg>/g).map(s=>s.replace(/<svg [^>]*>/,`<svg ${NS} viewBox="${DV.join(' ')}" width="1600" height="440">`));return Promise.all(L.slice(0,3).map(s=>raster(s,1600,440).then(c=>tex(c,4))))};
 
 /* jetons: vinyles pour la rave, bandes claires pour les autres séries */
-export const chipTex=(col,label,skin,ink)=>{const vin=skin===5,dark='#0b0610',edge=vin?dark:skin===2?'#f0cf7a':skin===3?'#0c0a18':'#ffffff';return{
+// Relief des jetons: rainures de la tranche, anneau et bord surélevés.
+const reliefs={};const relief=vin=>reliefs[vin]??={top:canvas(256,256,x=>{x.fillStyle='#888';x.fillRect(0,0,256,256);x.translate(128,128);const r=(a,w,c)=>{x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.arc(0,0,a,0,7);x.stroke()};r(120,14,'#fff');r(109,5,'#333');if(vin){for(let a=102;a>66;a-=6)r(a,2.4,'#555');r(62,4,'#ddd')}else{r(88,5,'#eee');r(80,4,'#333')}}),side:canvas(256,16,x=>{x.fillStyle='#999';x.fillRect(0,0,256,16);for(let i=0;i<64;i++){x.fillStyle=i%2?'#444':'#ddd';x.fillRect(i*4,3,3,10)}x.fillStyle='#fff';x.fillRect(0,0,256,2);x.fillRect(0,14,256,2)})};
+const bump=c=>{const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t};
+export const chipTex=(col,label,skin,ink)=>{const vin=skin===5,re=relief(vin),dark='#0b0610',edge=vin?dark:skin===2?'#f0cf7a':skin===3?'#0c0a18':'#ffffff';return{bt:bump(re.top),bs:bump(re.side),
   top:tex(canvas(256,256,x=>{x.translate(128,128);const d=(r,f)=>{x.beginPath();x.arc(0,0,r,0,7);x.fillStyle=f;x.fill()};d(128,col);
     if(vin){d(117,dark);x.strokeStyle='#38244c';x.lineWidth=1.6;for(let r=112;r>66;r-=5){x.beginPath();x.arc(0,0,r,0,7);x.stroke()}x.globalAlpha=.16;x.fillStyle='#fff';for(const a of[.5,3.6]){x.beginPath();x.moveTo(0,0);x.arc(0,0,116,a,a+.5);x.fill()}x.globalAlpha=1;d(62,col)}
     else{x.fillStyle=edge;for(let i=0;i<8;i++){x.beginPath();x.moveTo(0,0);x.arc(0,0,128,i*PI4,i*PI4+.32);x.fill()}d(92,col);d(80,edge);d(75,col)}
