@@ -24,13 +24,14 @@ const MUSIC=(()=>{
     if(level>=2){if(s%8===4)V.clap(ac,o,t);if(s%2===0)V.hat(ac,o,t,s%4===2?1.2:.6);else if(drop)V.hat(ac,o,t+sw,.5)}
     if(level>=3&&s%2===0)V.koto(ac,o,t,SCALE[PLUCK[bar][s/2]]-(s%4?12:0),s%8?.75:1);
     if(level>=4&&s%2===0){const n=LEAD[bar][s/2];if(n>=0)V.flute(ac,o,t,SCALE[n]+(drop?0:0),S16*3.4)}};
-  const api={vol:()=>0,step,S16,beat:()=>{}};let bus,lp,timer=0,next=0,i=0,level=0,drop=0,on=false;
+  const api={vol:()=>0,step,S16,beat:()=>{}};let bus,lp,timer=0,next=0,i=0,level=0,drop=0,on=false,deck=null;
   const pump=()=>{const ac=SFX.ctx();if(!ac||ac.state!=='running')return;if(next<ac.currentTime)next=ac.currentTime+.06;
     while(next<ac.currentTime+.22){step(ac,bus,next,i,drop>0?4:level,drop>0);if(i%4===0){const d=(next-ac.currentTime)*1000;setTimeout(()=>on&&api.beat(i),Math.max(0,d))}if(i%16===15&&drop>0)drop--;i++;next+=S16}};
   api.start=async()=>{on=true;if(timer||!api.vol())return;const ac=SFX.ctx();if(!ac||!await SFX.awake(ac)||timer||!on)return;
     if(!bus){bus=ac.createGain();lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5000;const c=ac.createDynamicsCompressor();c.threshold.value=-20;c.ratio.value=4;bus.connect(lp).connect(c).connect(ac.destination)}
-    bus.gain.cancelScheduledValues(0);bus.gain.setValueAtTime(0,ac.currentTime);bus.gain.linearRampToValueAtTime(api.vol()*.5,ac.currentTime+2);next=0;i=0;timer=setInterval(pump,60)};
-  api.stop=()=>{on=false;if(!timer)return;const ac=SFX.ctx(1);bus.gain.cancelScheduledValues(0);bus.gain.setTargetAtTime(0,ac.currentTime,.25);const t=timer;timer=0;setTimeout(()=>clearInterval(t),900)};
+    bus.gain.cancelScheduledValues(0);bus.gain.setValueAtTime(0,ac.currentTime);bus.gain.linearRampToValueAtTime(api.vol()*.5,ac.currentTime+2);next=0;i=0;deck=api.deck?.ready()?api.deck:null;deck?.play(ac,bus);timer=setInterval(deck?()=>deck?.tick():pump,60)};
+  api.stop=()=>{on=false;if(!timer)return;const ac=SFX.ctx(1);bus.gain.cancelScheduledValues(0);bus.gain.setTargetAtTime(0,ac.currentTime,.25);const t=timer,d=deck;timer=0;deck=null;setTimeout(()=>{clearInterval(t);if(!deck)d?.pause()},900)};
+  api.swap=()=>{const again=on;api.stop();if(again)setTimeout(api.start,950)};Object.defineProperty(api,'playing',{get:()=>!!timer});
   api.setVol=()=>{if(!api.vol())return api.stop();if(!timer){on=true;return api.start()}bus.gain.setTargetAtTime(api.vol()*.5,SFX.ctx(1).currentTime,.15)};
   const veil=(f,ms)=>{if(!timer)return;const t=SFX.ctx(1).currentTime;lp.frequency.cancelScheduledValues(t);lp.frequency.setTargetAtTime(f,t,.08);lp.frequency.setTargetAtTime(5000,t+ms/1000,.5)};
   api.win=()=>{level=Math.min(4,level+1)};api.lose=bust=>{level=Math.max(0,level-(bust?2:1));drop=0;if(bust)veil(260,2400)};

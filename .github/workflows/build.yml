@@ -26,7 +26,7 @@ jobs:
           npx playwright install --with-deps chromium
           timeout 540 node tests/online.e2e.js
       - name: Aventure, prêt et rédemption
-        run: timeout 500 node tests/aventure.e2e.js && timeout 200 node tests/pret.e2e.js && node tests/maj.e2e.js
+        run: timeout 500 node tests/aventure.e2e.js && timeout 200 node tests/pret.e2e.js && node tests/maj.e2e.js && node tests/musique.e2e.js
       - name: Tous les écrans, en français et en anglais
         run: timeout 500 node tests/ecrans.e2e.js
       - name: Voix des croupiers
