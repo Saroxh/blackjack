@@ -21,15 +21,15 @@ jobs:
           cp www/index.html /tmp/base.html; mkdir out
           for V in avant apres; do
             cp /tmp/base.html www/index.html
-            [ $V = apres ] && echo '<style>#home .bar,#home h1{z-index:2}</style>' >> www/index.html
+            [ $V = apres ] && echo '<style>#home .bar,#home h1{z-index:2}.v3d.glide #home>*{animation:none!important}</style>' >> www/index.html
             cat >> www/index.html <<'H'
-          <script>setTimeout(()=>{BJ.S.tbl=3;BJ.S.bank=300;BJ.setTheme('casino');BJ.save();BJ.home()},9000);setTimeout(()=>{BJ.setTheme('yokai');BJ.save();BJ.home()},27000)</script>
+          <script>const C=q=>document.querySelector(q)?.click();setTimeout(()=>{BJ.S.tbl=0;BJ.S.bank=300;BJ.S.mus=0;BJ.setTheme('casino');BJ.save();BJ.home();setInterval(()=>{C('#h-solo');setTimeout(()=>C('[data-sit="0"]'),600);setTimeout(()=>C('#menuBtn'),4000)},13000)},9000)</script>
           H
             npx cap sync ios >/dev/null
             xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator -destination "id=$ID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO build 2>&1 | tail -2
             APP=build/Build/Products/Release-iphonesimulator/App.app; BID=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' $APP/Info.plist)
             xcrun simctl uninstall $ID $BID || true; xcrun simctl install $ID $APP; xcrun simctl launch $ID $BID
-            for i in 1 2 3 4 5; do sleep 7; xcrun simctl io $ID screenshot out/$V-$i.png; done
+            sleep 14; for i in 1 2 3 4 5 6 7 8; do sleep 3; xcrun simctl io $ID screenshot out/$V-$i.png; done
             xcrun simctl terminate $ID $BID
           done
       - name: Images dans le journal
