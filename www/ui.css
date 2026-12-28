@@ -159,3 +159,4 @@ body>header{pointer-events:none}body>header>*{pointer-events:auto}
 .v3d .chip,.v3d #spot{touch-action:none}
 .v3d.secret #hands .hand .tag b,.v3d.secret #n-me .hand .tag b{font-size:0}.v3d.secret #hands .hand .tag b::after,.v3d.secret #n-me .hand .tag b::after{content:'?';font-size:18px}
 @media(min-width:1000px) and (min-height:600px){#home nav{width:min(100% - 40px,800px)}}
+@media(min-width:1000px) and (min-height:560px){.v3d #gtip{color:#fff!important;opacity:1!important;font-weight:600;text-shadow:0 0 4px #000,0 0 6px #000,0 1px 8px #000!important}}
