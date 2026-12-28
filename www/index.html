@@ -446,7 +446,7 @@ function render(dealt){
       return `<div class="hand ${act?'on':S.ph==='play'&&S.hands.length>1?'wait':h.res==='win'?'win':''}"><div class="row">${cards(h.c,0,0,dealt?660*BJ.pace():0)}</div><div class="tr"><div class="stake">${stake(h.bet)}</div><div class="tag ${dealt?'late':''}"><b>${h.c.includes(hold)?show(h.c.slice(0,1)):show(h.c,h.done||h.res)}</b> ${T(h.res?{win:natural(h)?'Blackjack':'Gagné',push:'Égalité',lose:t>21?'Dépassé':'Perdu'}[h.res]:t>21?'Dépassé':'Mise '+fmt(h.bet))}</div></div></div>`}).join('');
   const f=$('foot'),h=S.hands[S.cur];
   $('gtip').textContent=S.ph==='play'&&S.gest&&S.seenG<4?T('Touche le tapis pour tirer, glisse pour rester'):'';
-  if(S.ph==='cut')f.innerHTML='';else if(bet){f.innerHTML=modeOver()?btn('modeEnd','Voir le résultat','p'):S.bank<5?S.mode==='solo'?btn('broke','Se refaire','p'):btn('refill','Reprendre 1 000 jetons','p'):S.bank<rule().min?`<div class="g">${btn('tables','Changer de table','p')}${btn('gift','Jetons gratuits')}</div>`:
+  if(S.ph==='cut')f.innerHTML='';else if(bet){f.innerHTML=modeOver()?btn('modeEnd','Voir le résultat','p'):S.bank<5?S.mode==='solo'?btn('broke','Se refaire','p'):btn('refill','Reprendre 1 000 jetons','p'):S.bank<rule().min?`<div class="g">${btn('toTables','Changer de table','p')}${btn('gift','Jetons gratuits')}</div>`:
     (sideOK()?`<div class="g side">${[['p','Paire','25'],['t','21+3','100']].map(([k,n,m])=>`<button data-side="${k}" class="${S.side?.[k]?'x':''}" aria-label="${T(n)} ${S.side?.[k]||0}"><span>${T(n)}</span><b>${S.side?.[k]?fmt(S.side[k]):T('jusqu\'à ×'+m)}</b></button>`).join('')}</div>`:'')+`<div id="chips">${rule().chips.map(v=>`<button class="chip" id="c${v}" data-c="${v}" style="--c:${cc(v)}" aria-label="${T(`Ajouter ${v}`)}"${S.bet+v>Math.min(S.bank-sideSum(),rule().max)?' disabled':''}>${lab(v)}</button>`).join('')}</div><div class="g">${btn('clear','Effacer','a',!S.bet)}${btn('deal','Distribuer','p',S.bet<rule().min)}</div>`}
   else if(S.ph==='ins')f.innerHTML=`<div class="g">${btn('insNo','Non merci')}${btn('insYes','Assurer pour '+fmt(h.bet/2),'p')}</div>`;
   else if(S.ph==='play'&&S.ask)f.innerHTML=`<div class="g">${btn('noUndo','Accepter')}${btn('undoHit','Annuler le coup','p')}</div>`;
@@ -538,7 +538,7 @@ function judge(k){ // entraîneur: compare le coup à la stratégie de base
 const A={
   undo(){if(S.ph!=='bet'||!S.bet)return;S.bet-=[...rule().chips].reverse().find(x=>x<=S.bet)||S.bet;SFX.chip();render()},
   clear(){S.bet=0;render()},deal,
-  broke(){BJ.broke()},tables(){BJ.tables()},gift(){BJ.free()},modeEnd(){BJ.modeEnd()},
+  broke(){BJ.broke()},toTables(){BJ.tables()},gift(){BJ.free()},modeEnd(){BJ.modeEnd()},
   pw_eye(){if(!(S.pw?.eye>0)||S.eye)return;S.pw.eye--;S.eye=true;BJ.count?.('powers');SFX.flip();C.mood('joy',1500);render()},
   pw_swap(){if(!(S.pw?.swap>0))return;S.pw.swap--;BJ.count?.('powers');const h=S.hands[S.cur];S.shoe.unshift(h.c.pop());h.c.push(draw());SFX.card();advance()},
   undoHit(){if(!S.ask)return;S.pw.undo--;S.ask=false;BJ.count?.('powers');S.shoe.unshift(S.hands[S.cur].c.pop());SFX.card();S.msg='À toi de jouer';render()},noUndo(){if(!S.ask)return;S.ask=false;advance()},

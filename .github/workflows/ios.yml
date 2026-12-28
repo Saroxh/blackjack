@@ -1,0 +1,37 @@
+name: Capture iPhone
+on:
+  push:
+    branches: [ios-essai]
+permissions:
+  contents: read
+jobs:
+  sim:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: npm ci && npm run build
+      - name: Captures
+        run: |
+          xcrun simctl list devices available | grep iPhone | head -8
+          ID=$(xcrun simctl list devices available | grep -E "iPhone (16|17) \(" | head -1 | grep -oE "[0-9A-F-]{36}")
+          xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b | tail -1
+          cp www/index.html /tmp/base.html; mkdir out
+          for V in avant apres; do
+            cp /tmp/base.html www/index.html
+            [ $V = apres ] && echo '<style>#home .bar,#home h1{z-index:2}</style>' >> www/index.html
+            cat >> www/index.html <<'H'
+          <script>setTimeout(()=>{BJ.S.tbl=3;BJ.S.bank=300;BJ.setTheme('casino');BJ.save();BJ.home()},9000);setTimeout(()=>{BJ.setTheme('yokai');BJ.save();BJ.home()},27000)</script>
+          H
+            npx cap sync ios >/dev/null
+            xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator -destination "id=$ID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO build 2>&1 | tail -2
+            APP=build/Build/Products/Release-iphonesimulator/App.app; BID=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' $APP/Info.plist)
+            xcrun simctl uninstall $ID $BID || true; xcrun simctl install $ID $APP; xcrun simctl launch $ID $BID
+            for i in 1 2 3 4 5; do sleep 7; xcrun simctl io $ID screenshot out/$V-$i.png; done
+            xcrun simctl terminate $ID $BID
+          done
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: captures, path: out }
