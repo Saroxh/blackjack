@@ -156,3 +156,5 @@ body>header{pointer-events:none}body>header>*{pointer-events:auto}
 #settings #spotUrl{min-height:46px;padding:0 12px;border-radius:10px;border:0;background:rgb(var(--tint)/.1);color:inherit;font-family:var(--fb)}
 #o-file{display:grid;gap:10px}#o-file[hidden]{display:none}#mz-list{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:230px;overflow-y:auto}#mz-list:empty{display:none}#mz-list li{display:flex;align-items:center;gap:8px;margin:0;padding:2px 2px 2px 12px;border-radius:10px;background:rgb(var(--tint)/.07);font-size:15px}#mz-list .on{box-shadow:inset 3px 0 0 var(--hot)}#mz-list span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mz-list button{min-width:44px;min-height:44px;background:none;box-shadow:none;font-size:22px}#o-file .fine{margin:0}
 #settings .set[hidden],#settings h3[hidden]{display:none}
+.v3d .chip,.v3d #spot{touch-action:none}
+.v3d.secret #hands .hand .tag b,.v3d.secret #n-me .hand .tag b{font-size:0}.v3d.secret #hands .hand .tag b::after,.v3d.secret #n-me .hand .tag b::after{content:'?';font-size:18px}

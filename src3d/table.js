@@ -2,9 +2,9 @@
 import * as THREE from 'three';
 import{Reflector}from'three/examples/jsm/objects/Reflector.js';
 export const makeTable=res=>{
-  const shader={name:'Laque',uniforms:{color:{value:null},tDiffuse:{value:null},textureMatrix:{value:null},time:{value:0},hype:{value:0},refl:{value:1},beat:{value:0},ring_:{value:1},dim:{value:1},cloth:{value:0},rain:{value:0},snow:{value:0},c1:{value:new THREE.Color()},c2:{value:new THREE.Color()},c3:{value:new THREE.Color()},la_:{value:new THREE.Color()},lb_:{value:new THREE.Color()}},
+  const shader={name:'Laque',uniforms:{color:{value:null},tDiffuse:{value:null},textureMatrix:{value:null},time:{value:0},hype:{value:0},refl:{value:1},beat:{value:0},ring_:{value:1},dim:{value:1},cloth:{value:0},rain:{value:0},snow:{value:0},pool:{value:1},c1:{value:new THREE.Color()},c2:{value:new THREE.Color()},c3:{value:new THREE.Color()},la_:{value:new THREE.Color()},lb_:{value:new THREE.Color()}},
   vertexShader:`uniform mat4 textureMatrix;varying vec4 vUv;varying vec3 vP;void main(){vUv=textureMatrix*vec4(position,1.);vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-  fragmentShader:`uniform sampler2D tDiffuse;uniform float time,hype,refl,beat,ring_,dim,cloth,rain,snow;uniform vec3 c1,c2,c3,la_,lb_;varying vec4 vUv;varying vec3 vP;
+  fragmentShader:`uniform sampler2D tDiffuse;uniform float time,hype,refl,beat,ring_,dim,cloth,rain,snow,pool;uniform vec3 c1,c2,c3,la_,lb_;varying vec4 vUv;varying vec3 vP;
   float ring(vec2 p,float r,float w,float a){float d=abs(length(p)-r);return 1.-smoothstep(w,w+a*1.2,d);}
   // vagues en écailles: la rangée la plus proche cache les autres
   float waves(vec2 p){float R=.62,a=length(fwidth(p));float v=0.;bool hit=false;for(int k=0;k<5&&!hit;k++){float row=floor(p.y/(R*.5))+2.-float(k);float ox=mod(row,2.)*R;vec2 c=vec2((floor((p.x-ox)/(2.*R))+.5)*2.*R+ox,row*R*.5);vec2 q=p-c;if(length(q)<R){hit=true;v=ring(q,R*.95,.010,a)+ring(q,R*.68,.007,a)+ring(q,R*.41,.007,a);}}return clamp(v,0.,1.);}
@@ -18,7 +18,9 @@ export const makeTable=res=>{
     vec3 col=mix(vec3(.026,.007,.055),vec3(.006,.002,.012),smoothstep(-4.,6.,p.y));
     float g=waves(p+vec2(0.,.1));float spark=step(.93,hash(floor(p*46.)))*pow(max(0.,sin(time*1.3+hash(floor(p*46.))*40.)),8.);
     col+=gold*g*(.03+.34*smoothstep(-1.,5.,p.y))*(1.+spark*3.);
-    if(cloth>.5){float rr=length((p-vec2(0.,.2))*vec2(.85,.7));col=mix(c1,c2,smoothstep(0.,3.2,rr));col=mix(col,c3,smoothstep(2.6,7.5,rr));col*=.86+.2*noise(p*90.)+.08*noise(p*vec2(17.,23.));}
+    if(cloth>.5){float rr=length((p-vec2(0.,.2))*vec2(.85,.7));col=mix(c1,c2,smoothstep(0.,3.2,rr));col=mix(col,c3,smoothstep(2.6,7.5,rr));
+      // feutre: fibres croisées, petits poils pris dans la lumière rasante
+      float fa=1./(1.+length(fwidth(p))*60.);float w1=noise(p*vec2(210.,34.)),w2=noise(p*vec2(38.,190.)),fz=noise(p*330.);col*=.84+.17*noise(p*90.)+.08*noise(p*vec2(17.,23.))+fa*(.26*(w1+w2-1.)+.12*(fz-.5));col+=c1*(.05+.1*fres)*w1*w2;}
     vec3 dr=rain>.5?drops(p):vec3(0.);
     float n=2.+refl*0.;vec4 uv=vUv;float bl=(cloth>.5?.004:.0011)+.0008*clamp(p.y+4.2,0.,8.);vec3 r=vec3(0.);if(refl>.5){vec2 q=uv.xy/uv.w+dr.xy*.03;for(int i=-2;i<=2;i++)for(int j=-1;j<=1;j++)r+=texture2D(tDiffuse,q+vec2(float(j)*.7,float(i))*bl*(1.+.0*n)).rgb;r/=15.;}
     col+=r*(cloth>.5?.045:.32+.55*fres);col+=(la_+lb_)*.10*dr.z;
@@ -28,6 +30,8 @@ export const makeTable=res=>{
     vec2 b=p-vec2(0.,-.3);col=mix(col,vec3(1.,.48,.66)*.8,ring(b,.72,.012,length(fwidth(p)))*.8*ring_);
     if(snow>0.){float far=max(smoothstep(1.9,3.6,abs(p.x)),smoothstep(-2.7,-3.9,p.y)),f=noise(p*2.3)*.6+noise(p*7.)*.3+noise(p*31.)*.1;float a=smoothstep(1.-far*snow*1.05,1.12-far*snow*1.05,f+.12);col=mix(col,vec3(.72,.66,.86)*(.85+.25*noise(p*50.)),clamp(a,0.,1.)*.92);}
     col*=1.-.55*smoothstep(4.5,9.,length(p*vec2(.8,1.)));
+    // lampe suspendue: un rond de lumière chaude au centre de la table
+    if(pool>.5){float L=length((p-vec2(0.,.1))*vec2(.92,.7));float h=exp(-L*L*.16);col=col*(.74+.62*h)+vec3(1.,.72,.42)*h*(cloth>.5?.035:.028);}
     gl_FragColor=vec4(col*dim,1.);
     #include <colorspace_fragment>
   }`};

@@ -156,7 +156,7 @@ function recover(){
     serve(()=>Table.restore(V,code,myId,Date.now()),()=>setTimeout(step,1200))};
   step();
 }
-Stage.gestures(document.querySelector('#game main'),e=>(!e||!window.V3?.live('net')||e.clientY>innerHeight*.42)&&B.S.gest&&V&&myTurn(V)&&!document.querySelector('dialog[open]'),k=>press(k));
+Stage.gestures(document.querySelector('#game main'),e=>!window.V3?.busy()&&(!e||!window.V3?.live('net')||e.clientY>innerHeight*.42)&&B.S.gest&&V&&myTurn(V)&&!document.querySelector('dialog[open]'),k=>press(k));
 const send=m=>{if(role==='host'&&tbl)apply(myId,m,Date.now());else if(conn?.open)conn.send(m)};
 function bubble(p,k){const me=bubs[p]={k};SFX.pop();render();setTimeout(()=>{if(bubs[p]===me){delete bubs[p];if(V)render()}},2600)}
 
