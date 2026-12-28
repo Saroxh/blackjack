@@ -17,7 +17,7 @@ function open() {
   // Le jeu est entièrement local: aucune navigation.
   win.webContents.on('will-navigate', e => e.preventDefault());
   win.webContents.setWindowOpenHandler(({ url }) => { // seule la page des versions peut s'ouvrir, dans le navigateur
-    if (url.startsWith('https://github.com/Saroxh/blackjack/')) shell.openExternal(url);
+    if (url.startsWith('https://github.com/Saroxh/blackjack/') || /^https:\/\/open\.spotify\.com\/(playlist|album|track|artist)\/[A-Za-z0-9]{22}$/.test(url)) shell.openExternal(url);
     return { action: 'deny' };
   });
   win.webContents.on('before-input-event', (e, k) => {

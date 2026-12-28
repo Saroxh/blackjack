@@ -16,13 +16,21 @@ if(!available)$('netBtn').hidden=true;
 const lobby=()=>{BJ.leaveHome();$('net').hidden=false;$('n-name').value||=store('bj-name')||'';say('');masks();stakes();$('n-av').querySelector('[aria-pressed=true]').scrollIntoView({inline:'center',block:'nearest'})};
 $('netBtn').onclick=lobby;
 $('n-back').onclick=()=>{stop();BJ.home()};
-let stake=0;const stakes=()=>{$('n-stk').innerHTML=STAKES.map((x,i)=>`<button data-stk="${i}" aria-pressed="${i===stake}">${B.fmt(x.min)}</button>`).join('');$('n-stkt').textContent=T('Mise minimum {0}, {1} jetons au départ',B.fmt(STAKES[stake].min),B.fmt(STAKES[stake].bank))};
+let stake=0;const stakes=()=>{const free=mode===0,b=B.S.bank;if(free&&b<STAKES[stake].min)stake=0;$('n-stk').innerHTML=STAKES.map((x,i)=>`<button data-stk="${i}" aria-pressed="${i===stake}"${free&&i&&b<x.min?' disabled':''}>${B.fmt(x.min)}</button>`).join('');$('n-stkt').textContent=free?T('Mise minimum {0}. Tu joues avec tes {1} jetons.',B.fmt(STAKES[stake].min),B.fmt(b)):T('Mise minimum {0}. Chacun reçoit {1} jetons, à part.',B.fmt(STAKES[stake].min),B.fmt(STAKES[stake].bank))};
 $('n-stk').onclick=e=>{const b=e.target.closest('[data-stk]');if(!b)return;stake=+b.dataset.stk;SFX.chip();stakes()};
-$('lobby').addEventListener('click',e=>{const m=e.target.dataset?.mode;if(m===undefined)return;mode=+m;document.querySelectorAll('#lobby [data-mode]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.mode===mode))});
+$('lobby').addEventListener('click',e=>{const m=e.target.dataset?.mode;if(m===undefined)return;mode=+m;document.querySelectorAll('#lobby [data-mode]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.mode===mode));stakes()});
 $('n-create').onclick=()=>{begin();host()};
 const goJoin=()=>{const c=$('n-code').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==5)return say('Le code a 5 caractères.');begin();code=c;join(20000,why=>stop(why))};
 $('n-join').onclick=goJoin;$('n-code').onkeydown=e=>{if(e.key==='Enter')goJoin()};
-$('n-quit').onclick=()=>stop('');
+/* Un seul porte-jetons: en partie libre, on joue avec les jetons du solo. Le solo est mis à jour à la fin de chaque manche. */
+let mySum=0,known=0,owe=0,left='';
+const wallet=()=>{const w={bank:B.S.bank,debt:B.S.debt||0,left:left===code};mySum=0;known=B.S.bank;owe=w.debt;return w},mine=v=>v&&!v.sp&&v.ps[v.me]?.own?v.ps[v.me]:null,inHand=v=>['ins','play','dealer'].includes(v.ph)&&v.ps[v.me].hands.length>0;
+// Bonus, prêt ou niveau gagné pendant qu'on est assis: la table en est prévenue.
+const track=()=>{if(!mine(V))return;const d=B.S.bank-known,b=B.S.debt||0;if(!d&&b===owe)return;mySum+=d;known=B.S.bank;owe=b;setTimeout(()=>send({t:'purse',sum:mySum,debt:owe}),0)};
+const bankIn=v=>{const me=mine(v);if(!me)return;left='';track();me.bank=Math.max(0,me.bank+mySum-(me.sum||0));me.sum=mySum;if(!inHand(v)||v.ph==='done')pocket(me.bank)};
+const pocket=n=>{const s=B.S;if(s.bank===n)return;s.bank=known=n;s.st.top=Math.max(s.st.top,n-(s.debt||0));if(s.ph==='bet'&&s.bet>n){s.bet=0;s.side=null}B.save()};
+// Partir en pleine manche: la mise est perdue, comme en quittant une vraie table.
+$('n-quit').onclick=()=>{const me=mine(V);if(me){track();if(inHand(V)){pocket(me.bank);left=code}}stop('')};
 const say=t=>$('n-err').textContent=T(t);
 const busy=x=>['n-create','n-join','n-scan'].forEach(i=>$(i).disabled=x);
 const name=()=>clean($('n-name').value);
@@ -78,7 +86,7 @@ const netErr=e=>['network','server-error','socket-error','socket-closed'].includ
 /* hôte. Le service de PeerJS n'accepte qu'un appareil par code: c'est lui qui départage deux hôtes. */
 function host(){
   const s=session;code=rnd(5).map(b=>ABC[b%ABC.length]).join('');
-  serve(()=>{const t=new Table(code,mode,stake);t.join(myId,name(),Date.now(),avatar());return t},(why,e)=>{if(s!==session)return;e?.type==='unavailable-id'?host():stop(netErr(e||{}))});
+  serve(()=>{const t=new Table(code,mode,stake);t.join(myId,name(),Date.now(),avatar(),wallet());return t},(why,e)=>{if(s!==session)return;e?.type==='unavailable-id'?host():stop(netErr(e||{}))});
 }
 function serve(make,fail){
   kill()?.destroy();const s=session,p=peer=new Peer(PRE+code,window.BJ_PEER||{}),mine=()=>s===session&&p===peer;let up=false;
@@ -102,7 +110,7 @@ function receive(c,m){
     if(m.v!==PROTO)return no('Vos versions sont différentes. Mettez tous l\'app à jour.');
     if(typeof m.id!=='string'||!/^[0-9a-f]{32}$/.test(m.id)||m.id===myId)return no('Connexion refusée.');
     if(tbl.stake&&!(m.sp>=1))return no('Cette table demande la version 3.1 du jeu.'); // les anciennes versions ne connaissent que la mise de 5
-    const p=m.sp===2&&!tbl.players.some(p=>p.id===m.id)?'full':tbl.join(m.id,clean(m.name),now,m.av); // sp 2: il regardait déjà, il ne s'assoit pas tout seul
+    const p=m.sp===2&&!tbl.players.some(p=>p.id===m.id)?'full':tbl.join(m.id,clean(m.name),now,m.av,m.w); // sp 2: il regardait déjà, il ne s'assoit pas tout seul
     if(typeof p==='string'&&m.sp>=1){for(const[o,x]of links)if(x.id===m.id){links.delete(o);o.close()}links.set(c,{id:m.id,heard:now,said:0,spec:true,name:clean(m.name),av:m.av});return push()} // plus de place: il regarde
     if(p==='full')return no('La table est pleine.');if(p==='tour')return no('Le tournoi est déjà commencé.');
     for(const[o,x]of links)if(x.id===m.id){links.delete(o);o.close()}
@@ -110,14 +118,14 @@ function receive(c,m){
   }
   l.heard=now;
   if(m.t==='p')return c.send({t:'p'});
-  if(l.spec){if(m.t==='sit'){const p=tbl.join(l.id,l.name,now,l.av);if(typeof p==='object')l.spec=false;return push()}if(m.t!=='bye')return}
+  if(l.spec){if(m.t==='sit'){const p=tbl.join(l.id,l.name,now,l.av,m.w);if(typeof p==='object')l.spec=false;return push()}if(m.t!=='bye')return}
   if(m.t==='bye'){links.delete(c);tbl.drop(l.id,now,true);c.close();return push()}
   if(m.t==='re'){if(now-l.said<900)return;l.said=now}
   apply(l.id,m,now);
 }
 function apply(id,m,now){
   if(m.t==='re'){const p=tbl.players.findIndex(x=>x.id===id);if(!REACT[m.k]||p<0)return;for(const c of links.keys())if(c.open)c.send({t:'re',p,k:m.k});return bubble(p,m.k)}
-  if(m.t==='bet')tbl.bet(id,m.v);else if(m.t==='ready')tbl.ready(id,now);else if(m.t==='refill')tbl.refill(id);else if(m.t==='loan')tbl.loan(id,m.k);else if(m.t==='again')tbl.again(id);
+  if(m.t==='bet')tbl.bet(id,m.v);else if(m.t==='ready')tbl.ready(id,now);else if(m.t==='refill')tbl.refill(id);else if(m.t==='purse')tbl.purse(id,m.sum,m.debt);else if(m.t==='again')tbl.again(id);
   else if(m.t==='ins')tbl.insure(id,m.v===true,now);else if(m.t==='act')tbl.act(id,m.k,now);else return;push()}
 function push(){const now=Date.now(),spec=[...links.values()].filter(l=>l.spec).length,see=id=>({...tbl.view(id,now),spec});for(const[c,l]of links)try{if(c.open)c.send({t:'st',s:see(l.id)})}catch(e){}update(see(myId))}
 
@@ -127,13 +135,13 @@ function join(ms,fail){
   const lost=why=>{if(!mine()||over)return;over=true;clearTimeout(opening);clearInterval(beat);p.destroy();seated?recover():fail(why)};
   opening=setTimeout(()=>lost('Connexion impossible. Essaie un autre réseau.'),ms);
   p.on('open',()=>{if(!mine())return;const c=conn=p.connect(PRE+code,{reliable:true});
-    c.on('open',()=>{heard=Date.now();c.send({t:'hi',v:PROTO,ver:VERSION,id:myId,name:name(),av:avatar(),sp:V?.sp?2:1});
+    c.on('open',()=>{heard=Date.now();c.send({t:'hi',v:PROTO,ver:VERSION,id:myId,name:name(),av:avatar(),sp:V?.sp?2:1,w:wallet()});
       beat=setInterval(()=>{if(Date.now()-heard>15000)return lost();try{c.send({t:'p'})}catch(e){}},4000)});
     c.on('data',m=>{if(!mine()||over)return;heard=Date.now();
       if(m?.t==='no')return stop(String(m.m));
       if(m?.t==='end'){ended=true;return lost()}
       if(m?.t==='re'){if(REACT[m.k]&&V?.ps[m.p])bubble(m.p,m.k);return}
-      if(m?.t==='st'&&m.s){clearTimeout(opening);seated=true;ended=false;const first=!V;role='guest';if(first){if(m.s.stake)BJ.toast(T('Mise minimum {0}, {1} jetons au départ',B.fmt((STAKES[m.s.stake]||STAKES[0]).min),B.fmt((STAKES[m.s.stake]||STAKES[0]).bank)),true);enter();BJ.outdated(String(m.s.ver))}update(m.s)}});
+      if(m?.t==='st'&&m.s){clearTimeout(opening);seated=true;ended=false;const first=!V;role='guest';if(first){if(m.s.stake)BJ.toast(T('Mise minimum: {0}',B.fmt((STAKES[m.s.stake]||STAKES[0]).min)),true);enter();BJ.outdated(String(m.s.ver))}update(m.s)}});
     c.on('close',()=>lost('La table s\'est fermée.'))});
   p.on('error',e=>lost(e.type==='peer-unavailable'?'Aucune table avec ce code.':netErr(e)));
 }
@@ -148,7 +156,7 @@ function recover(){
     serve(()=>Table.restore(V,code,myId,Date.now()),()=>setTimeout(step,1200))};
   step();
 }
-Stage.gestures(document.querySelector('#game main'),e=>(!e||!window.V3?.live('net')||e.clientY>innerHeight*.42)&&B.S.gest&&V?.ph==='play'&&!V.sp&&V.cur.p===V.me&&!document.querySelector('dialog[open]'),k=>press(k));
+Stage.gestures(document.querySelector('#game main'),e=>(!e||!window.V3?.live('net')||e.clientY>innerHeight*.42)&&B.S.gest&&V&&myTurn(V)&&!document.querySelector('dialog[open]'),k=>press(k));
 const send=m=>{if(role==='host'&&tbl)apply(myId,m,Date.now());else if(conn?.open)conn.send(m)};
 function bubble(p,k){const me=bubs[p]={k};SFX.pop();render();setTimeout(()=>{if(bubs[p]===me){delete bubs[p];if(V)render()}},2600)}
 
@@ -162,6 +170,10 @@ function suspense(old,v){
   (async()=>{await Anim.nap(old.open?850:450);if(id!==susN||!V)return;held=null;C.reveal();render();await(window.V3?.live('net')?Promise.race([V3.turned(n),new Promise(r=>setTimeout(r,2600))]):Anim.nap(350));if(id!==susN||!V)return;veiled=null;SFX.flip();render();if(queued){const q=queued;setTimeout(()=>{if(id===susN&&V&&queued===q)update(q)},250)}})();
 }
 
+/* une main dépasse 21: tout le monde le voit */
+function busts(old,v){if(!old||v.ph!=='play'||old.ph!=='play')return;v.ps.forEach((p,i)=>p.hands.forEach((h,j)=>{const t=total(h.c).t,b=old.ps[i]?.hands[j];if(t<22||!b||total(b.c).t>21)return;
+  const s=session;setTimeout(()=>{if(s!==session||!V)return;SFX.thump(70);if(i===v.me&&!v.sp)SFX.buzz();else SFX.lose?.();C.mood('joy',1800)},800)}))}
+
 /* affichage */
 let queued=null;
 function update(v){
@@ -169,9 +181,9 @@ function update(v){
   if(veiled!==null&&V&&(v.d.length!==V.d.length||v.ph!==V.ph)&&v.ph!=='bet'){queued=v;return}queued=null;
   $('game').dataset.role=role;if(!v.ps.length)return;
   // Spectateur: on voit la table depuis la place du premier joueur, sans y toucher.
-  v.sp=v.me<0;if(v.sp)v.me=0;const old=V;if(v.sp&&!old?.sp)BJ.toast(v.tour?.r?'Le tournoi est déjà commencé: tu regardes la partie.':'La table est pleine: tu regardes la partie.');V=v;until=v.left?Date.now()+v.left:0;const me=v.sp?null:v.ps[v.me];
+  v.sp=v.me<0;if(v.sp)v.me=0;const old=V;if(v.sp&&!old?.sp)BJ.toast(v.tour?.r?'Le tournoi est déjà commencé: tu regardes la partie.':'La table est pleine: tu regardes la partie.');bankIn(v);V=v;until=v.left?Date.now()+v.left:0;const me=v.sp?null:v.ps[v.me];
   if(!old||old.ph!==v.ph||old.sp&&!v.sp){if(v.ph==='bet'){bet=me?.bet||0;seen.clear()}
-    if(v.ph==='done'&&me?.hands.length&&old){if(me.net>0)me.hands.some(natural)?0:MUSIC.win();else if(me.net<0)MUSIC.lose(me.hands.every(h=>total(h.c).t>21));B.level();if(me.net>0){SFX.buzz(true);if(me.hands.some(natural)){const M=document.querySelector('#game main');MUSIC.hush(500);Anim.flash(M,()=>{MUSIC.drop(true);B.level();SFX.big();Stage.party(M);Anim.paint(M,'bj')})}else if(total(v.d).t>21)Anim.paint(document.querySelector('#game main'),'dbust')}else if(me.net<0&&me.hands.every(h=>total(h.c).t>21)){const M=document.querySelector('#game main');Stage.shake(M);Anim.paint(M,'bust')}B.round({hands:me.hands,d:v.d,net:me.net,online:true})}
+    if(v.ph==='done'&&me?.hands.length&&old){if(me.net>0)me.hands.some(natural)?0:MUSIC.win();else if(me.net<0)MUSIC.lose(me.hands.every(h=>total(h.c).t>21));B.level();if(me.net>0){SFX.buzz(true);if(me.hands.some(natural)){const M=document.querySelector('#game main');MUSIC.hush(500);Anim.flash(M,()=>{MUSIC.drop(true);B.level();SFX.big();Stage.party(M);Anim.paint(M,'bj')})}else if(total(v.d).t>21)Anim.paint(document.querySelector('#game main'),'dbust')}else if(me.net<0&&me.hands.every(h=>total(h.c).t>21)){const M=document.querySelector('#game main');Stage.shake(M);Anim.paint(M,'bust')}B.round({hands:me.hands,d:v.d,net:me.net,online:true,own:me.own});if(me.own){const g=B.garnish(me.net);if(g&&B.S.debt)setTimeout(()=>B.toast(T('Prêt remboursé: {0}. Reste {1}.',B.fmt(g),B.fmt(B.S.debt)),true),1600);B.save()}}
     if(v.ph==='over'&&old&&!v.sp&&ranks(v)[0].i===v.me){SFX.big();if(v.ps.length>1){BJ.count(v.tour?.duel?'duo':'tour');BJ.xp(100);BJ.check()}}}
   if(old&&v.ps[v.host]&&old.ps[old.host]&&v.ps[v.host].tag!==old.ps[old.host].tag)B.toast(v.host===v.me&&!v.sp?'L\'hôte est parti. Tu tiens maintenant la table.':T('{0} tient maintenant la table.',v.ps[v.host].name),v.host!==v.me||v.sp);
   if(old&&v.ps.length>old.ps.length&&v.me!==v.ps.length-1)SFX.pop();
@@ -183,11 +195,10 @@ function update(v){
   suspense(old,v);
   if(v.ph==='done'&&enters&&old){const t=total(v.d).t;setTimeout(()=>C.react(me?.hands.some(natural)&&me.net>0?'bj':t>21?'bust':me?.net>0?'win':me?.net<0?'lose':'nod'),120);C.look(0,.6);if(t>21){C.mood('joy',3000);C.say('Je dépasse!')}else C.say(bj(v.d)?'Blackjack!':t+' pour la banque')}
   if(v.ph==='play'){const q=(v.ps.length+v.cur.p-v.me)%v.ps.length;C.look(q?(v.cur.p<v.me?-1.8:1.8):0,1.6)}
-  const my=v.ph==='play'&&!v.sp&&v.cur.p===v.me,was=old&&old.ph==='play'&&old.cur.p===old.me;if(my&&!was){SFX.turn();SFX.buzz()}
+  const my=myTurn(v),was=old&&old.ph==='play'&&old.cur.p===old.me;if(my&&!was){SFX.turn();SFX.buzz()}
   if(dealing)$('game').style.setProperty('--ld',(v.ps.length+1)*2*.23+.35+'s');
-  // un prêt vient d'être accordé
-  if(old&&!v.tour)v.ps.forEach((p,i)=>{const q=old.ps.find(x=>x.tag===p.tag);if(!(p.debt>0)||!q||q.debt>0)return;if(i===v.me&&!v.sp){bet=p.bet;BJ.lend(p.bank,p.debt,'n-bank')}else B.toast(T('{0} emprunte {1} à Bakeneko.',p.name,B.fmt(p.bank)),true)});
-  if(old&&v.ph==='done'&&enters&&me?.paid)setTimeout(()=>B.toast(me.debt?T('Prêt remboursé: {0}. Reste {1}.',B.fmt(me.paid),B.fmt(me.debt)):T('Prêt remboursé. Tu ne dois plus rien.'),true),1600);
+  if(old&&!v.tour)v.ps.forEach((p,i)=>{const q=old.ps.find(x=>x.tag===p.tag);if(p.debt>0&&q&&!q.debt&&(i!==v.me||v.sp))B.toast(T('{0} emprunte à Bakeneko.',p.name),true)});
+  busts(old,v);track();
   tip='';render();dealing=false;if(v.ph==='done'&&enters&&old)payAll(v)}
 // Chaque mise part vers la banque ou revient payée devant son joueur.
 function payAll(v){const L=[];v.ps.forEach((p,i)=>{const root=i===v.me?$('n-me'):$('n-seats').children[i-(i>v.me)];if(!root)return;const to=root.querySelector(i===v.me?'#n-say':'strong');[...root.querySelectorAll('.hand')].forEach((el,j)=>{const h=p.hands[j];if(h)L.push({el,bet:h.bet,res:h.res,pay:payout(h,v.d),to})})});Stage.pay($('n-scene'),L,h=>{const b=Stage.box(h.to);return b&&Stage.spot(b.x+b.w/2,b.y+b.h/2,24)})}
@@ -195,13 +206,14 @@ function payAll(v){const L=[];v.ps.forEach((p,i)=>{const root=i===v.me?$('n-me')
 const row=(c,k,seat=0)=>`<div class="row">${c.map((n,i)=>{const id=k+i+':'+n,isNew=!seen.has(id),fl=isNew&&seen.has(k+i+':-1');seen.add(id);
   const cls=fl?'flip':isNew?'new':'',d=dealing&&i<2?(i*(V.ps.length+1)+seat)*230*B.pace():0;return n<0?B.back(cls,d):B.cardSvg(n,cls,d)}).join('')}</div>`;
 const RES=h=>T(h.res?{win:natural(h)?'Blackjack':'Gagné',push:'Égalité',lose:total(h.c).t>21?'Dépassé':'Perdu'}[h.res]:total(h.c).t>21?'Dépassé':'');
-const hand=(h,p,j,big)=>{const act=V.ph==='play'&&V.cur.p===p&&V.cur.h===j;
-  return `<div class="hand ${act?'on':h.res==='win'?'win':''}">${row(h.c,p+'/',p)}<div class="tr"><div class="stake">${B.stake(h.bet)}</div><div class="tag ${dealing?'late':''}"><b>${B.show(h.c,h.done||h.res)}</b>${RES(h)||(big?' '+T('Mise '+B.fmt(h.bet)):'')}</div></div></div>`};
+const over21=h=>total(h.c).t>21;
+const hand=(h,p,j,big)=>{const act=V.ph==='play'&&V.cur.p===p&&V.cur.h===j,k='x'+p+'/'+j,bs=over21(h)&&!h.res,fresh=bs&&!seen.has(k);if(bs)seen.add(k);
+  return `<div class="hand ${bs?'bust':act?'on':h.res==='win'?'win':''}">${bs?`<span class="bst${fresh?' new':''}">${T('Dépassé')}!</span>`:''}${row(h.c,p+'/',p)}<div class="tr"><div class="stake">${B.stake(h.bet)}</div><div class="tag ${dealing?'late':''}"><b>${B.show(h.c,h.done||h.res)}</b>${RES(h)||(big?' '+T('Mise '+B.fmt(h.bet)):'')}</div></div></div>`};
 const btn=(a,l,c='a',d)=>`<button data-n="${a}" class="${c}"${d?' disabled':''}>${T(l)}</button>`;
 const ranks=v=>v.ps.map((p,i)=>({i,p})).sort((a,b)=>b.p.on-a.p.on||b.p.bank-a.p.bank); // un joueur parti passe derrière
 const bub=i=>bubs[i]?`<div class="bub">${T(REACT[bubs[i].k])}</div>`:'';
 function render(){
-  const v=V,me=v.ps[v.me],my=v.ph==='play'&&!v.sp&&v.cur.p===v.me;if(!me)return;if(v.sp)bet=me.ready?me.bet:0;const mk=p=>YOKAI.mask(avOf(p));
+  const v=V,me=v.ps[v.me],my=myTurn(v);if(!me)return;if(v.sp)bet=me.ready?me.bet:0;const mk=p=>YOKAI.mask(avOf(p));
   const alone=v.ps.length===1,tour=v.tour,over=v.ph==='over',LV=STAKES[v.stake]||STAKES[0],out=tour&&me.bank<LV.min;
   $('n-dealer').hidden=$('n-seats').hidden=over;$('game').classList.toggle('over',over);
   if(over){window.V3?.net({v,bet:0});$('n-time').textContent='';let last=0;const R=ranks(v);$('n-me').className='hand';$('n-me').innerHTML=`<ol class="rank">${R.map(({p,i},k)=>{if(!k||p.bank!==R[k-1].p.bank||p.on!==R[k-1].p.on)last=k+1;return`<li><b>${last}</b><span>${esc(p.name)}${i===v.me?' '+T('(toi)'):p.on?'':' '+T('(parti)')}</span><b>${B.fmt(p.bank)}</b></li>`}).join('')}</ol>`;
@@ -213,35 +225,36 @@ function render(){
   $('n-me').innerHTML=(me.hands.length?`<div class="hs">${me.hands.map((h,j)=>hand(h,v.me,j,1)).join('')}</div>`:v.ph==='bet'&&!out&&!v.sp?`<button id="spot" style="width:118px;height:118px" data-n="undo" aria-label="${T(`Mise ${bet}, toucher pour retirer un jeton`)}"><div id="pile">${B.pile(bet)}</div><span>${bet?B.fmt(bet):T('Mise')}</span></button>`:'')+
     `<div id="n-say">${bub(v.me)||`<span>${mk(me)}${esc(me.name)}: <b id="n-bank">${B.fmt(me.bank-(v.ph==='bet'?bet:0))}</b></span>`}${me.debt?`<span class="owe">${T('Dette')} ${B.fmt(me.debt)}</span>`:''}${v.spec?`<span class="sp" aria-label="${T(v.spec+' spectateurs')}">${ic('eye')}${v.spec}</span>`:''}${alone||v.sp?'':`<button class="ib" data-n="react" aria-label="${T('Réagir')}">${ic('smile')}</button>`}</div>`;
   $('n-msg').textContent=T(v.shuf?'Le croupier mélange':v.sp&&v.ph!=='play'?v.ph==='dealer'?'Le croupier joue':v.ph==='done'?'Manche terminée':'Tu regardes la partie':v.ph==='bet'&&tour?.duel&&alone?'En attente de ton adversaire':v.ph==='bet'?out?'Tu es éliminé':me.ready?'En attente des autres':tour?`Manche ${tour.r+1} sur ${tour.n}: ta mise`:'Place ta mise':v.ph==='ins'?me.asked?'Les autres décident':'Une assurance?':
-    v.ph==='play'?my?me.hands.length>1?`À toi, main ${v.cur.h+1} sur ${me.hands.length}`:'À toi de jouer':T('Au tour de {0}',v.ps[v.cur.p].name):
+    v.ph==='play'&&over21(v.ps[v.cur.p].hands[v.cur.h])?v.cur.p===v.me&&!v.sp?T('Tu dépasses: {0}',total(v.ps[v.cur.p].hands[v.cur.h].c).t):T('{0} dépasse: {1}',v.ps[v.cur.p].name,total(v.ps[v.cur.p].hands[v.cur.h].c).t):v.ph==='play'?my?me.hands.length>1?`À toi, main ${v.cur.h+1} sur ${me.hands.length}`:'À toi de jouer':T('Au tour de {0}',v.ps[v.cur.p].name):
     v.ph==='dealer'?'Le croupier joue':!me.hands.length?'Manche terminée':me.net>0?'Gagné! +'+B.fmt(me.net):me.net<0?'Perdu, −'+B.fmt(-me.net):'Égalité, mise rendue');
   let f='';
   if(v.sp)f=!tour?.r&&(v.ph==='bet'?v.ps.filter(p=>p.on):v.ps).length<(tour?.duel?2:5)?btn('sit','Prendre une place','p'):'';
-  else if(v.ph==='bet')f=out?'':me.bank<LV.min?v.loans?btn('broke','Se refaire','p'):btn('refill','Reprendre '+B.fmt(LV.bank)+' jetons','p'):me.ready?btn('ready','Changer ma mise'):
+  else if(v.ph==='bet')f=out?'':me.bank<LV.min?me.own?btn('broke','Se refaire','p'):btn('refill','Reprendre '+B.fmt(LV.bank)+' jetons','p'):me.ready?btn('ready','Changer ma mise'):
     `<div id="chips">${LV.chips.map(x=>`<button class="chip" data-chip="${x}" style="--c:${B.cc(x)}" aria-label="${T(`Ajouter ${x}`)}"${bet+x>me.bank?' disabled':''}>${B.lab(x)}</button>`).join('')}</div><div class="g">${btn('clear','Effacer','a',!bet)}${btn('ready',alone?tour&&!tour.r?'Commencer seul':'Jouer':'Prêt','p',bet<LV.min)}</div>`;
   else if(v.ph==='ins'&&!me.asked)f=`<div class="g">${btn('insNo','Non merci')}${btn('insYes','Assurer pour '+B.fmt(me.hands[0].bet/2),'p')}</div>`;
   else if(my){const h=me.hands[v.cur.h],two=h.c.length===2&&me.bank>=h.bet;
     f=`<div class="g">${btn('hit','Tirer','p')}${btn('stand','Rester','p')}</div><div class="g">${btn('double','Doubler','a',!two)}${btn('split','Séparer','a',!canSplit(h,me))}${btn('hint',tip||'Conseil',tip?'a tip':'a')}</div>`}
   if(v.shuf)f='';$('n-foot').innerHTML=f;clock();window.V3?.net({v:{...v,ps:v.ps.map(p=>({...p,av:avOf(p)}))},bet,dealing,held});if(!window.V3?.live('net'))C.launch([$('n-dealer'),$('n-seats'),$('n-me')]);
 }
+const myTurn=v=>v.ph==='play'&&!v.sp&&v.cur.p===v.me&&!v.ps[v.me].hands[v.cur.h]?.done;
 const canSplit=(h,me)=>h.c.length===2&&me.bank>=h.bet&&val(h.c[0])===val(h.c[1])&&me.hands.length<4;
-const clock=()=>{const s=until&&V&&['bet','ins','play'].includes(V.ph)?Math.ceil((until-Date.now())/1000):0;$('n-time').textContent=s>0?s+' s':''};
-setInterval(()=>{if(V&&until)clock()},250);
+const clock=()=>{const s=until&&V&&['bet','ins','play'].includes(V.ph)&&!(V.ph==='play'&&V.ps[V.cur.p].hands[V.cur.h]?.done)?Math.ceil((until-Date.now())/1000):0;$('n-time').textContent=s>0?s+' s':''};
+setInterval(()=>{if(V&&until)clock();track()},250);
 
 $('n-pick').onclick=e=>{const k=e.target.dataset.re;if(k===undefined)return;$('n-rdlg').close();if(Date.now()-lastSay<1000)return;lastSay=Date.now();send({t:'re',k:+k})};
 const setBet=x=>{bet=x;send({t:'bet',v:x});SFX.chip();SFX.buzz();render()};
 function press(a){
   const me=V?.ps[V.me];if(!me)return;
-  if(V.sp){if(a==='sit')send({t:'sit'});return}
+  if(V.sp){if(a==='sit')send({t:'sit',w:wallet()});return}
   if(a==='undo'){if(V.ph==='bet'&&!me.ready&&bet)setBet(bet-([...(STAKES[V.stake]||STAKES[0]).chips].reverse().find(x=>x<=bet)||bet))}
   else if(a==='clear')setBet(0);
   else if(a==='again')send({t:a});
   else if(a==='react'){$('n-pick').innerHTML=REACT.map((t,k)=>`<button data-re="${k}">${T(t)}</button>`).join('');$('n-rdlg').showModal()}
-  else if(a==='broke'){const L=STAKES[V.stake]||STAKES[0];BJ.brokeNet(L.bank,me.debt,k=>{bet=Math.max(25,L.min);send(k?{t:'loan',k}:{t:'refill'})})}
+  else if(a==='broke')BJ.brokeNet((STAKES[V.stake]||STAKES[0]).min,()=>{bet=Math.max(25,(STAKES[V.stake]||STAKES[0]).min);send({t:'bet',v:bet});track()});
   else if(a==='refill'){bet=Math.max(25,(STAKES[V.stake]||STAKES[0]).min);send({t:a})}
   else if(a==='ready')send({t:a});
   else if(a==='insYes'||a==='insNo')send({t:'ins',v:a==='insYes'});
-  else if(V.ph==='play'&&V.cur.p===V.me){
+  else if(myTurn(V)){
     if(a==='hint'){const h=me.hands[V.cur.h];tip=B.NAMES[advise(h.c,V.d[0],h.c.length===2&&me.bank>=h.bet,canSplit(h,me))]+'!';render()}
     else{send({t:'act',k:a})}}
 }

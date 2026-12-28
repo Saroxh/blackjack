@@ -1,7 +1,12 @@
-**Blackjack 3.1.2: le prêt en ligne**
+**Blackjack 3.2: tes jetons, partout**
 
-- À sec en partie libre, tu peux emprunter à Bakeneko deux ou cinq fois les jetons de départ. Il prend ensuite le quart de chaque gain. Repartir gratuitement avec les jetons de départ reste possible.
-- Il faut que la personne qui crée la table ait la 3.1.2.
+- En ligne, en partie libre, tu joues avec les jetons de ton solo. Les tournois et les duels gardent des jetons à part, égaux pour tous. Quitter en pleine main fait perdre la mise.
+- De vraies piles de jetons devant chaque joueur, qui grandissent avec sa fortune.
+- Quand quelqu'un dépasse 21, toute la table le voit avant de passer au suivant.
+- Le prêt de Bakeneko et les jetons gratuits, sans quitter la table en ligne.
+- La mise de chaque joueur s'affiche enfin sur la table 3D.
+- Musique: choisis Spotify dans les réglages pour jouer avec ta playlist.
+- Pour jouer ensemble avec vos jetons, mettez tous la 3.2.
 
 Nouveautés de la 3.1: carrière, défi du jour, Nuit des pouvoirs, mises spéciales, succès, masques, duels et spectateurs en ligne, jackpot, fièvre, prêt et rédemption.
 

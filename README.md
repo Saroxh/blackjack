@@ -24,7 +24,8 @@ Touche **Jouer en ligne**, crée une table et envoie le code à tes amis. Androi
 - **Inviter** affiche un code QR; **Scanner un code** le lit.
 - Partie libre, tournoi de 10 manches avec classement, ou duel à deux. Chacun choisit son masque de yōkai.
 - Quatre niveaux de mise: 5, 25, 100 ou 500 au minimum.
-- À sec en partie libre: un prêt de Bakeneko, ou un nouveau départ gratuit.
+- En partie libre, chacun joue avec les jetons de son solo. Chaque appareil annonce les siens: c'est fait pour jouer entre amis, pas contre des tricheurs. Tournois et duels: jetons à part.
+- À sec: un prêt de Bakeneko ou les jetons gratuits, sans quitter la table.
 - Table pleine ou tournoi commencé: on regarde la partie, puis on prend une place quand elle se libère.
 - Sur une grosse mise, toute la table voit le croupier retourner ses cartes une à une.
 - Si l'hôte part, un invité reprend la table et la manche continue. Les places sont gardées 2 minutes.
@@ -51,7 +52,7 @@ Français et anglais, dans les réglages. Le français est la langue source; les
 
 ## Modifier
 
-Dans `www/`: `index.html` (interface et solo), `logic.js` (règles et numéro de version), `extras.js` (défis, boutique, comptage), `sound.js` et `samples.js` (sons), `art.js` (dessins des cartes et du croupier), `croupier.js` (ses gestes), `free.js` (jetons gratuits), `arcade.js` (salle de jeux), `stage.js` (jetons, sabot, gestes, effets), `voices.js` (voix et ambiance), `yokai.js` (dessins de la rave), `clans.js` (les douze figures), `anim.js` (grands moments et transitions), `music.js` (musique jouée en direct), `transfer.js` (transfert de sauvegarde), `modes.js` (aventure), `progress.js` (niveaux, succès, profil), `pret.js` (prêt et rédemption), `fievre.js` (fièvre et jackpot), `maj.js` (mise à jour), `repliques.js` (répliques de chaque croupier), `table.js` (table à plusieurs), `online.js` (connexion). `ui.js` et `ui.css` (icônes et interface), `voix/` (voix des croupiers). La table 3D (Three.js et Rapier) est dans `src3d/`: `npm install && npm run build` l'assemble dans `www/lib/table3d.js`; sans ce fichier, le jeu reste en 2D. Ouvre `index.html` dans un navigateur pour l'essayer.
+Dans `www/`: `index.html` (interface et solo), `logic.js` (règles et numéro de version), `extras.js` (défis, boutique, comptage), `sound.js` et `samples.js` (sons), `art.js` (dessins des cartes et du croupier), `croupier.js` (ses gestes), `free.js` (jetons gratuits), `arcade.js` (salle de jeux), `stage.js` (jetons, sabot, gestes, effets), `voices.js` (voix et ambiance), `yokai.js` (dessins de la rave), `clans.js` (les douze figures), `anim.js` (grands moments et transitions), `music.js` (musique jouée en direct), `transfer.js` (transfert de sauvegarde), `modes.js` (aventure), `progress.js` (niveaux, succès, profil), `pret.js` (prêt et rédemption), `fievre.js` (fièvre et jackpot), `maj.js` (mise à jour), `spotify.js` (musique Spotify en arrière-plan), `repliques.js` (répliques de chaque croupier), `table.js` (table à plusieurs), `online.js` (connexion). `ui.js` et `ui.css` (icônes et interface), `voix/` (voix des croupiers). La table 3D (Three.js et Rapier) est dans `src3d/`: `npm install && npm run build` l'assemble dans `www/lib/table3d.js`; sans ce fichier, le jeu reste en 2D. Ouvre `index.html` dans un navigateur pour l'essayer.
 
 Chaque push sur `main` recompile toutes les versions avec GitHub Actions. Pour créer une nouvelle Release, change le numéro au même moment dans `www/logic.js`, `package.json` et `desktop/package.json` (avec `npm version X.Y.Z --no-git-tag-version` dans les deux dossiers); un test vérifie qu'ils concordent. Mets aussi à jour `NOTES.md`, le texte de la Release.
 

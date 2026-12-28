@@ -30,11 +30,11 @@ const xp=n=>{const a=level();S().xp+=n;const b=level();if(b>a){const g=b*100;S()
 const EXCL=()=>[['b',BJ.BACKS],['f',BJ.FELTS],['j',BJ.CHIPS]].flatMap(([k,L])=>L.map((x,i)=>[k+i,x[0],x[1]?.a])).filter(x=>x[2]);
 const check=()=>{for(const[id,n,,goal,v,st]of ACH)if(!S().ach.includes(id)&&v()>=goal){S().ach.push(id);S().stars+=st;const sk=EXCL().find(x=>x[2]===id);if(sk&&!S().own.includes(sk[0]))S().own.push(sk[0]);tell(`${T('Succès')}: ${T(n)}${/[!?]$/.test(T(n))?'':'.'} +${BJ.pl(st,'étoile')}${sk?`, ${T('skin')}: ${T(sk[1])}`:''}`);xp(100)}BJ.save()};BJ.check=check;
 BJ.count=(k,n=1)=>{if(!n)return;S().cnt[k]=C(k)+n};BJ.top=(k,v)=>{if(v>C(k))S().cnt[k]=v};
-const old=BJ.round;BJ.round=o=>{old(o);const{hands,d,net,online,mode,risk,spec}=o,s=S(),c=BJ.count,win=hands.filter(h=>h.res==='win');
+const old=BJ.round;BJ.round=o=>{old(o);const{hands,d,net,online,mode,risk,own}=o,s=S(),c=BJ.count,win=hands.filter(h=>h.res==='win');
   c('rounds');if(net>0)c('wins');c('bj',hands.filter(natural).length);c('dbl',win.filter(h=>h.dbl).length);if(hands.length>3)c('split4');if(hands.some(h=>h.c.length>4&&total(h.c).t===21))c('five');if(online)c('online');
-  if(net>0){c('cur');BJ.top('streakTop',C('cur'));if(!online)BJ.top('bigTop',net);if(risk&&mode!=='daily'&&mode!=='redemption')c('risk')}else if(net<0)s.cnt.cur=0;
-  if(mode==='solo'){BJ.top('bankTop',s.bank-(s.debt||0));s.hist.push(s.bank);if(s.hist.length>240)s.hist=s.hist.filter((_,i)=>i%2);}
-  if(net>0&&mode!=='redemption'&&!online){s.best.push({n:net,b:hands.reduce((a,h)=>a+h.bet,0),t:Date.now(),p:hands.map(h=>total(h.c).t).slice(0,4),d:total(d).t,m:online?'online':mode});s.best.sort((a,b)=>b.n-a.n);s.best.length=Math.min(8,s.best.length)}
+  if(net>0){c('cur');BJ.top('streakTop',C('cur'));if(!online||own)BJ.top('bigTop',net);if(risk&&mode!=='daily'&&mode!=='redemption')c('risk')}else if(net<0)s.cnt.cur=0;
+  if(mode==='solo'||own){BJ.top('bankTop',s.bank-(s.debt||0));s.hist.push(s.bank);if(s.hist.length>240)s.hist=s.hist.filter((_,i)=>i%2);}
+  if(net>0&&mode!=='redemption'&&(!online||own)){s.best.push({n:net,b:hands.reduce((a,h)=>a+h.bet,0),t:Date.now(),p:hands.map(h=>total(h.c).t).slice(0,4),d:total(d).t,m:online?'online':mode});s.best.sort((a,b)=>b.n-a.n);s.best.length=Math.min(8,s.best.length)}
   xp(10+(net>0?5:0)+(hands.some(natural)?15:0));check()};
 /* écran Profil */
 let tab='r';const pc=(a,b)=>Math.max(0,Math.min(100,a/b*100));

@@ -146,4 +146,11 @@ body>header{pointer-events:none}body>header>*{pointer-events:auto}
 @media(max-height:480px){#majBtn{top:calc(var(--st) + 6px)}}
 /* iPhone: la barre et le titre du menu gardent leur propre calque */
 #home .bar{z-index:3}#home h1{z-index:2}
-.loans.two{grid-template-columns:1fr 1fr}.owe{font-weight:800;font-size:14px;color:#ff7a7f}
+.owe{font-weight:800;font-size:14px;color:#ff7a7f}
+.v3d #game .seat:has(.hs)>span.bv{display:block;opacity:1}
+/* une main qui dépasse */
+.bst{position:absolute;left:50%;bottom:calc(100% + 26px);z-index:3;transform:translateX(-50%) rotate(-9deg);padding:4px 9px;border:3px solid #ff3b46;border-radius:8px;background:#12071fe6;color:#ff6b72;font:800 15px/1 var(--fb);white-space:nowrap;text-shadow:none}.hand{position:relative}.bst.new{animation:bst .42s .75s both cubic-bezier(.5,0,.9,.5)}@keyframes bst{from{opacity:0;transform:translateX(-50%) rotate(6deg) scale(2.3)}70%{opacity:1;transform:translateX(-50%) rotate(-9deg) scale(.92)}}
+#n-me .bst{font-size:24px;bottom:calc(100% + 4px);padding:8px 14px}.hand.bust .tag{background:#7a0f1c!important;color:#ffe4e6!important}body:not(.v3d) .bst{bottom:auto;top:26%}.seat.many .bst{font-size:11px;padding:3px 5px}
+@media(prefers-reduced-motion:reduce){.bst.new{animation:none}}
+#o-spot{display:grid;gap:8px}#o-spot[hidden],#o-mus[hidden]{display:none}#spotUrl{width:100%;font-size:14px}#o-spot .fine{margin:0}
+#settings #spotUrl{min-height:46px;padding:0 12px;border-radius:10px;border:0;background:rgb(var(--tint)/.1);color:inherit;font-family:var(--fb)}
