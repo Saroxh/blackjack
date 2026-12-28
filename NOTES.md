@@ -1,11 +1,10 @@
-**Blackjack 3.4: la salle entière sur PC, plus léger sur téléphone**
+**Blackjack 3.4.1: une salle plus calme sur PC**
 
-- Sur PC, une vraie table arrondie au milieu d'une salle vivante, différente dans les huit décors: machines à sous, roulette, bar, danseurs, stands de ramen, source chaude, robots, fontaines…
-- Toujours sur PC: ombres dans toute la salle, halo autour des néons, serveurs qui circulent, lasers et confettis.
-- Sur téléphone, le jeu demande beaucoup moins à la puce graphique.
-- En qualité automatique, le jeu s'ajuste seul si l'appareil ralentit, sur téléphone comme sur PC. La qualité ultra garde le rendu complet.
+- Fini les lumières qui clignotent: le sol, les lasers, les enseignes et les lampes changent maintenant tout en douceur.
+- Moins de lasers, les confettis ont disparu, et des danseurs, des roulettes et des machines à sous plus tranquilles.
+- Les couleurs s'adoucissent vers les bords de l'écran, pour que la table reste le centre.
 
-Nouveautés de la 3.3: les mains du croupier, miser en glissant un jeton, soulever ses cartes, sons placés dans l'espace.
+Nouveautés de la 3.4: la salle entière autour de la table sur PC, et un jeu bien plus léger sur téléphone.
 
 Ta progression est gardée: installe par-dessus la version précédente.
 

@@ -54,7 +54,7 @@ const PAIR=[[25,'Paire parfaite'],[12,'Paire de couleur'],[6,'Paire mixte']],TRI
 const sidePair=(a,b)=>{if(a%13!==b%13)return null;const s=suitOf(a),t=suitOf(b);return s===t?PAIR[0]:s%2===t%2?PAIR[1]:PAIR[2]};
 const sideTrio=c=>{const r=c.map(n=>n%13).sort((a,b)=>a-b),fl=c.every(n=>suitOf(n)===suitOf(c[0])),three=r[0]===r[2],st=!three&&(r[1]===r[0]+1&&r[2]===r[1]+1||r[0]===0&&r[1]===11&&r[2]===12);
   return three?TRIO[fl?0:2]:st?TRIO[fl?1:3]:fl?TRIO[4]:null};
-const VERSION='3.4.0';
+const VERSION='3.4.1';
 // Compte Hi-Lo: 2 à 6 valent +1, 7 à 9 valent 0, 10, figures et as valent −1.
 const hilo=n=>{const v=val(n);return v===1||v===10?-1:v<7?1:0};
 // SHA-256 synchrone (crypto.subtle manque dans certaines vues web). Sert à reconnaître un joueur sans divulguer son identifiant.

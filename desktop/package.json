@@ -1,7 +1,7 @@
 {
   "name": "blackjack",
   "productName": "Blackjack",
-  "version": "3.4.0",
+  "version": "3.4.1",
   "private": true,
   "description": "Jeu de blackjack avec jetons fictifs",
   "author": "Saroxh <105607509+Saroxh@users.noreply.github.com>",
