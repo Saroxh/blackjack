@@ -2,9 +2,9 @@
 import * as THREE from 'three';
 import{Reflector}from'three/examples/jsm/objects/Reflector.js';
 export const makeTable=res=>{
-  const shader={name:'Laque',uniforms:{color:{value:null},tDiffuse:{value:null},textureMatrix:{value:null},time:{value:0},hype:{value:0},refl:{value:1},beat:{value:0},ring_:{value:1},dim:{value:1},cloth:{value:0},rain:{value:0},snow:{value:0},pool:{value:1},c1:{value:new THREE.Color()},c2:{value:new THREE.Color()},c3:{value:new THREE.Color()},la_:{value:new THREE.Color()},lb_:{value:new THREE.Color()}},
+  const shader={name:'Laque',uniforms:{color:{value:null},tDiffuse:{value:null},textureMatrix:{value:null},time:{value:0},hype:{value:0},refl:{value:1},beat:{value:0},ring_:{value:1},dim:{value:1},cloth:{value:0},rain:{value:0},snow:{value:0},pool:{value:1},few:{value:0},c1:{value:new THREE.Color()},c2:{value:new THREE.Color()},c3:{value:new THREE.Color()},la_:{value:new THREE.Color()},lb_:{value:new THREE.Color()}},
   vertexShader:`uniform mat4 textureMatrix;varying vec4 vUv;varying vec3 vP;void main(){vUv=textureMatrix*vec4(position,1.);vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-  fragmentShader:`uniform sampler2D tDiffuse;uniform float time,hype,refl,beat,ring_,dim,cloth,rain,snow,pool;uniform vec3 c1,c2,c3,la_,lb_;varying vec4 vUv;varying vec3 vP;
+  fragmentShader:`uniform sampler2D tDiffuse;uniform float time,hype,refl,beat,ring_,dim,cloth,rain,snow,pool,few;uniform vec3 c1,c2,c3,la_,lb_;varying vec4 vUv;varying vec3 vP;
   float ring(vec2 p,float r,float w,float a){float d=abs(length(p)-r);return 1.-smoothstep(w,w+a*1.2,d);}
   // vagues en écailles: la rangée la plus proche cache les autres
   float waves(vec2 p){float R=.62,a=length(fwidth(p));float v=0.;bool hit=false;for(int k=0;k<5&&!hit;k++){float row=floor(p.y/(R*.5))+2.-float(k);float ox=mod(row,2.)*R;vec2 c=vec2((floor((p.x-ox)/(2.*R))+.5)*2.*R+ox,row*R*.5);vec2 q=p-c;if(length(q)<R){hit=true;v=ring(q,R*.95,.010,a)+ring(q,R*.68,.007,a)+ring(q,R*.41,.007,a);}}return clamp(v,0.,1.);}
@@ -22,7 +22,7 @@ export const makeTable=res=>{
       // feutre: fibres croisées, petits poils pris dans la lumière rasante
       float fa=1./(1.+length(fwidth(p))*60.);float w1=noise(p*vec2(210.,34.)),w2=noise(p*vec2(38.,190.)),fz=noise(p*330.);col*=.84+.17*noise(p*90.)+.08*noise(p*vec2(17.,23.))+fa*(.26*(w1+w2-1.)+.12*(fz-.5));col+=c1*(.05+.1*fres)*w1*w2;}
     vec3 dr=rain>.5?drops(p):vec3(0.);
-    float n=2.+refl*0.;vec4 uv=vUv;float bl=(cloth>.5?.004:.0011)+.0008*clamp(p.y+4.2,0.,8.);vec3 r=vec3(0.);if(refl>.5){vec2 q=uv.xy/uv.w+dr.xy*.03;for(int i=-2;i<=2;i++)for(int j=-1;j<=1;j++)r+=texture2D(tDiffuse,q+vec2(float(j)*.7,float(i))*bl*(1.+.0*n)).rgb;r/=15.;}
+    float n=2.+refl*0.;vec4 uv=vUv;float bl=(cloth>.5?.004:.0011)+.0008*clamp(p.y+4.2,0.,8.);vec3 r=vec3(0.);if(refl>.5){vec2 q=uv.xy/uv.w+dr.xy*.03;if(few>.5){for(int i=-1;i<=1;i++)r+=texture2D(tDiffuse,q+vec2(float(i)*.5,float(i)*1.6)*bl).rgb;r/=3.;}else{for(int i=-2;i<=2;i++)for(int j=-1;j<=1;j++)r+=texture2D(tDiffuse,q+vec2(float(j)*.7,float(i))*bl*(1.+.0*n)).rgb;r/=15.;}}
     col+=r*(cloth>.5?.045:.32+.55*fres);col+=(la_+lb_)*.10*dr.z;
     float la=exp(-dot(p-vec2(-2.5,-3.),p-vec2(-2.5,-3.))*.34),lb=exp(-dot(p-vec2(2.5,-3.),p-vec2(2.5,-3.))*.34);
     col+=(acid*la+pink*lb)*(cloth>.5?.05:.085+.05*beat);
