@@ -9,7 +9,7 @@ BJ.moment=(h,d,net,on)=>{fresh=false;if(!h.length||net<=0||h.some(x=>x.c.some(n=
   S().mom={h,d:[...d],net,nat,put,on:on?1:0};fresh=!on};
 const able=()=>!!S().mom&&!!window.V3?.on()&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
 BJ.canReplay=any=>able()&&(any?$('net').hidden:fresh&&S().ph==='done'&&V3.live('solo'));
-const MIME=typeof MediaRecorder==='function'?['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m)):null;
+const MIME=typeof MediaRecorder==='function'?['video/mp4;codecs=avc1.42E028,mp4a.40.2','video/mp4;codecs=avc1.42E028,opus','video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m)):null;
 const title=m=>T(m.nat?'Blackjack!':'Gros coup!'),gain=m=>`+${fmt(m.net)} ${T('jetons')}`;
 // Chaque image de la 3D est recopiée sur une toile plus petite, avec le titre par-dessus.
 function recorder(m){const W=innerWidth,H=innerHeight,up=Math.min(2,1280/Math.max(W,H)),w=Math.round(W*up/2)*2,h=Math.round(H*up/2)*2,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{alpha:false}),st=c.captureStream(30),a=SFX.stream?.();a?.getAudioTracks().forEach(t=>st.addTrack(t));

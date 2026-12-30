@@ -186,7 +186,7 @@ body[data-efx=calme] .beam,body[data-efx=calme] .laser{animation:none!important}
 /* la salle jouable */
 .lbl3{position:absolute!important;left:0;top:0;z-index:4;min-height:0!important;padding:6px 12px!important;border-radius:99px!important;font:800 13px/1 var(--fb)!important;background:#0d0812d9!important;color:#fff4e6!important;box-shadow:inset 0 0 0 1.5px #c8ff2e!important;cursor:pointer;white-space:nowrap}.lbl3:hover{background:#c8ff2e!important;color:#0d0812!important}
 .visit>main>*,.visit>header,.visit>footer{visibility:hidden!important}.visit .lbl3{display:none}
-#visit{position:fixed;z-index:6;left:50%;bottom:16px;transform:translateX(-50%);width:min(96vw,760px);background:#150a20ed;border-radius:20px;padding:12px 16px 16px;box-shadow:inset 0 3px 0 #ff3d8b,0 14px 50px #0009;color:#fff4e6}#visit[data-k=slot]{width:min(94vw,560px)}#visit[hidden]{display:none}
+#visit{position:fixed;z-index:6;left:50%;bottom:16px;transform:translateX(-50%);width:min(96vw,760px);background:#150a20ed;border-radius:20px;padding:12px 16px 16px;box-shadow:inset 0 3px 0 #ff3d8b,0 14px 50px #0009;color:#fff4e6}#visit[data-k=slot]{width:min(94vw,660px)}#visit[hidden]{display:none}
 #visit .vt{display:flex;align-items:center;gap:12px}#visit .vt>b{font:400 20px/1 var(--fd);margin-right:auto}#visit .vt i{font-style:normal}#visit .ib{background:#ffffff1a}
 #v-msg{margin:2px 0 8px;text-align:center;font:400 20px/1.2 var(--fd);min-height:24px;color:#c8ff2e}
 .vp{display:flex;justify-content:center;gap:14px;font-size:14px;font-weight:700;margin-bottom:12px;flex-wrap:wrap}.vp span{display:flex;align-items:center;gap:5px;background:#fff4e6;color:#1c0f2b;border-radius:99px;padding:4px 10px 4px 6px}.vp svg{width:18px;height:18px}
@@ -203,3 +203,4 @@ body[data-efx=calme] .beam,body[data-efx=calme] .laser{animation:none!important}
 
 @media (min-aspect-ratio:11/10){.rt{justify-items:start;text-align:left;padding-left:28px}}
 #n-say .fb{font-size:13px}
+
