@@ -70,7 +70,9 @@ Version PC (Electron), dans `desktop/`:
     npm install
     npm start              # ou npm run win / npm run linux
 
-Au clavier: T tirer, R rester, D doubler, S séparer, C conseil, Entrée distribuer, F11 plein écran.
+Au clavier: T tirer, R rester, D doubler, S séparer, C conseil, Entrée distribuer, 1 à 9 poser un jeton, Retour arrière en reprendre un, flèches pour les boutons, F11 plein écran. À la manette: A tirer, B rester, X doubler, Y séparer.
+
+Sur PC, la machine à sous et la roulette de la salle se jouent en cliquant dessus. Après un blackjack ou un gros gain, « Revoir le coup » rejoue la manche au ralenti et peut en faire une vidéo (`www/revoir.js`).
 
 ## Crédits
 
