@@ -12,6 +12,9 @@ await A.evaluate(L=>{const o=crypto.getRandomValues.bind(crypto);crypto.getRando
 const code=(await A.innerText('#n-title')).split(' ')[1];for(const n of['Léa','Samuel','Zoé','Maximilien'].slice(0,N-1)){const p=await open(n,0,360,640);await p.fill('#n-code',code);await p.click('#n-join');await p.waitForSelector('#game:not([hidden])').catch(async e=>{throw new Error(n+' n\'entre pas: '+await p.innerText('#n-err'))});G.push(p)}
 await until(A,`document.querySelectorAll('#n-seats .seat strong').length===${N-1}`);for(const p of G.slice(0,-1))await press(p,'ready');await calm();await A.waitForTimeout(700);await shot('mises');
 {const P=await K(()=>V3.peek().piles);assert.equal(P.length,N-1,'une pile par joueur prêt, plus la mienne');assert(P.every(x=>x[1]===x[2]&&x[1]===25))}step(N+' joueurs assis');
+// paris sur un ami: une pile à côté de la mise de l'autre
+const side=async(p,i,x)=>{await p.evaluate(i=>document.querySelectorAll('#n-seats [data-fb]')[i].click(),i);await p.waitForSelector('#n-fb[open]');await p.evaluate(x=>document.querySelector(`#fb-c [data-fc="${x}"]`).click(),x);await p.evaluate(()=>[...document.querySelectorAll('#fb-b button')].pop().click())};
+await side(A,0,25);await side(G.at(-1),0,100);await until(A,()=>V3.peek().piles.filter(x=>x[0][0]==='f').length===2);await calm();await A.waitForTimeout(400);await shot('paris');{const P=await K(()=>V3.peek().piles.filter(x=>x[0][0]==='f'));assert(P.every(x=>x[1]===x[2]),JSON.stringify(P))}
 const all=[A,...G],deal=async()=>{await all.reduce((q,p)=>q.then(async()=>{if(!/attente|mélange/.test(await p.innerText('#n-msg')))await press(p,'ready')}),Promise.resolve())};
 const cards=()=>K(()=>V3.peek().cards.length),table=()=>K(()=>document.querySelectorAll('#game main .row svg:not(.ph)').length);
 const agree=async()=>{await calm();assert.equal(await cards(),await table(),'cartes en scène')};

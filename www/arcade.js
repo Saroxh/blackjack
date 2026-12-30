@@ -8,7 +8,7 @@ const suit=(i,c)=>`<path d="${ART.SUIT[i]}" fill="${c}"/>`;
 const SYM=[[suit(2,'#23694f'),6,5],[suit(3,'#e08a00'),5,8],[suit(1,'#c4162f'),4,15],[suit(0,'#1b2238'),2,50],[CROWN,2,100],[SEVEN,1,500]].map(([a,w,x])=>[a.replace(/(\.\d*?[1-9])0+(?=\D)/g,'$1'),w,x]);
 const ic=i=>`<svg viewBox="0 0 20 20">${SYM[i][0]}</svg>`,pick=()=>{let n=R(20);for(let i=0;;i++)if((n-=SYM[i][1])<0)return i};
 const slotPay=r=>r[0]===r[1]&&r[1]===r[2]?SYM[r[0]][2]:r.filter(x=>x===0).length===2?2:0;
-BJ.slotRTP=()=>{let e=0;for(let a=0;a<6;a++)for(let b=0;b<6;b++)for(let c=0;c<6;c++)e+=SYM[a][1]*SYM[b][1]*SYM[c][1]*slotPay([a,b,c]);return e/8000};
+BJ.SLOT={sym:SYM,pick,pay:slotPay};BJ.slotRTP=()=>{let e=0;for(let a=0;a<6;a++)for(let b=0;b<6;b++)for(let c=0;c<6;c++)e+=SYM[a][1]*SYM[b][1]*SYM[c][1]*slotPay([a,b,c]);return e/8000};
 let tab='s',busy=false,bet=25,reels=[4,5,4],scr=null,hl=null;
 const EVERY=2*36e5,PRIZE=[[25,35],[50,30],[100,20],[250,10],[500,4],[2000,1]];
 const bank=()=>$('a-bank').innerHTML=window.ic('chip')+fmt(BJ.S.bank),out=t=>$('a-out').textContent=t;

@@ -30,11 +30,11 @@ const adviseOpen=(c,d,canD,canS)=>{const{t,soft}=total(c),{t:q,soft:qs}=total(d)
   if(!qs&&q>=12){if(canS&&v!==5&&!(v===10&&q<13))return'split';if(canD&&(soft?t<20:t<=11&&t>=(q>=14?5:8)))return'double';return t>=(soft?18:12)?'stand':'hit'}
   return advise(c,q>=10||q<7?9:q-1,canD&&q!==10&&q!==11,canS&&(v===8||v===1),{})};
 // X: règle spéciale d'un duel. bj: blackjack payé autrement. tie: le croupier gagne les égalités sous ce total. five: cinq cartes sans dépasser gagnent.
-// seven: une main gagnante avec un 7 paie 3 pour 2. p22: 22 est une égalité. d22: le croupier qui finit à 22 fait égalité.
+// seven: une main gagnante avec un 7 paie 3 pour 2. p22: 22 est une égalité. s5: une main avec un 5 qui dépasse rend la mise. dbl: une main doublée paie 2 pour 1. win: paiement d'une victoire. d22: le croupier qui finit à 22 fait égalité.
 const payout=(h,d,X={})=>{const p=total(h.c).t,q=total(d).t;
-  if(p>21)return X.p22&&p===22?h.bet:0;if(natural(h))return bj(d)?X.tie>21?0:h.bet:h.bet*(X.bj||2.5);if(bj(d))return 0;
+  if(p>21)return X.p22&&p===22||X.s5&&h.c.some(n=>val(n)===5)?h.bet:0;if(natural(h))return bj(d)?X.tie>21?0:h.bet:h.bet*(X.bj||2.5);if(bj(d))return 0;
   if(X.five&&h.c.length>4)return h.bet*2;if(X.d22&&q===22)return h.bet;
-  return q>21||p>q?h.bet*(X.seven&&h.c.some(n=>val(n)===7)?2.5:2):p===q&&!(p<X.tie)?h.bet:0};
+  return q>21||p>q?h.bet*(X.seven&&h.c.some(n=>val(n)===7)?2.5:X.dbl&&h.dbl?3:X.win||2):p===q&&!(p<X.tie)?h.bet:0};
 /* carrière: dix duels. d: croupier, t: salle, res: réserve à vider, x: règle spéciale, pw: pouvoir gagné */
 const CAREER=[
   {d:7,t:6,res:500,min:5,max:100,chips:[5,25,50,100],x:{seven:1},r:'Une main gagnante avec un 7 paie 3 pour 2.'},
@@ -47,6 +47,12 @@ const CAREER=[
   {d:2,t:0,res:12000,min:100,max:3000,chips:[100,500,1000],h17:1,gift:5,x:{},r:'Toutes les cinq manches, il t\'offre une mise minimum. Il tire sur 17 souple.',pw:'undo'},
   {d:9,t:6,res:20000,min:500,max:5000,chips:[500,1000,5000],x:{d22:1,bj:3.5},r:'Si elle finit à 22, c\'est une égalité. Un blackjack paie 5 pour 2.'},
   {d:6,t:7,res:40000,min:500,max:10000,chips:[500,1000,5000,10000],expo:1,x:{tie:22},r:'Il montre ses deux cartes, mais il gagne toutes les égalités.'}].map((c,i)=>({decks:6,i,...c}));
+/* boss: un tous les dix niveaux. Mêmes jetons à part que la carrière. */
+const BOSS=[{d:10,t:6,bank:2000,res:1500,min:50,max:1000,chips:[50,100,500,1000],x:{tie:20},hot:1,r:'Chaque victoire de suite paie 25 % de plus, jusqu\'au double. Il gagne les égalités à 17, 18 et 19.'},
+  {d:11,t:4,bank:4000,res:2500,min:100,max:2000,chips:[100,500,1000],x:{s5:1,tie:19},r:'Une main avec un 5 qui dépasse te rend ta mise. Il gagne les égalités à 17 et 18.'},
+  {d:12,t:7,bank:8000,res:10000,min:100,max:5000,chips:[100,500,1000,5000],x:{dbl:1},h17:1,tide:3,r:'Une main doublée paie 2 pour 1. Toutes les trois manches, la mise minimum monte. Il tire sur 17 souple.'}];
+// Après les trois premiers, ils reviennent en colère, avec le double de jetons à chaque tour. streak: victoires de suite, rd: manche en cours.
+const bossRule=(k,streak=0,rd=0)=>{const B=BOSS[k%3],m=2**Math.min(10,Math.floor(k/3)),min=B.min*m*(B.tide?1+Math.floor(Math.max(0,rd)/B.tide):1);return{decks:6,...B,k,angry:k>2,bank:B.bank*m,res:B.res*m,min,max:Math.max(min,B.max*m),chips:B.chips.map(c=>c*m),x:{...B.x,...(B.hot&&streak>0?{win:2+Math.min(4,streak)*.25}:{})}}};
 const DAILY_R={decks:6,min:5,max:500,chips:[5,25,50,100,500],x:{},hands10:10},POWER_R={decks:6,min:5,max:1000,chips:[5,25,50,100,500],x:{}};
 /* mises spéciales: multiplicateur du gain (0: perdu) */
 const suitOf=n=>Math.floor(n/13)%4;
@@ -54,7 +60,7 @@ const PAIR=[[25,'Paire parfaite'],[12,'Paire de couleur'],[6,'Paire mixte']],TRI
 const sidePair=(a,b)=>{if(a%13!==b%13)return null;const s=suitOf(a),t=suitOf(b);return s===t?PAIR[0]:s%2===t%2?PAIR[1]:PAIR[2]};
 const sideTrio=c=>{const r=c.map(n=>n%13).sort((a,b)=>a-b),fl=c.every(n=>suitOf(n)===suitOf(c[0])),three=r[0]===r[2],st=!three&&(r[1]===r[0]+1&&r[2]===r[1]+1||r[0]===0&&r[1]===11&&r[2]===12);
   return three?TRIO[fl?0:2]:st?TRIO[fl?1:3]:fl?TRIO[4]:null};
-const VERSION='3.4.1';
+const VERSION='3.5.0';
 // Compte Hi-Lo: 2 à 6 valent +1, 7 à 9 valent 0, 10, figures et as valent −1.
 const hilo=n=>{const v=val(n);return v===1||v===10?-1:v<7?1:0};
 // SHA-256 synchrone (crypto.subtle manque dans certaines vues web). Sert à reconnaître un joueur sans divulguer son identifiant.

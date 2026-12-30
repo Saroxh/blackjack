@@ -1,7 +1,7 @@
 // Table à plusieurs. Seul l'appareil de l'hôte exécute ce moteur; les autres reçoivent view().
 // Si l'hôte part, un invité reprend la table avec Table.restore() à partir de sa dernière view().
 'use strict';
-const DELAY={bet:25000,ins:15000,turn:30000,dealer:1000,sus:3800,bust:2400,done:6000,away:120000,grace:15000};
+const DELAY={bet:25000,ins:15000,turn:30000,dealer:1000,sus:3800,bust:2400,done:6000,away:120000,grace:20000,back:20000};
 // Niveaux de mise: jetons de départ, mise minimum et jetons proposés. Le niveau 0 est celui des versions 3.0 et avant.
 const STAKES=[{min:5,bank:1000,chips:[5,25,100,500,1000]},{min:25,bank:5000,chips:[25,50,100,500,1000]},{min:100,bank:20000,chips:[100,500,1000,5000,10000]},{min:500,bank:100000,chips:[500,1000,5000,10000,25000]}];
 class Table{
@@ -11,7 +11,7 @@ class Table{
   get max(){return this.tour?.duel?2:5}
   tag(id){return sha256(this.code+':'+id).slice(0,24)}
   find(id){return this.players.find(p=>p.id===id)}
-  present(p,now){return p.on||(!p.id&&now<this.grace)} // après une reprise, on laisse le temps de revenir
+  present(p,now){return p.on||(!p.id&&now<this.grace)||p.off>0&&now-p.off<DELAY.back} // connexion perdue ou reprise de table: on laisse le temps de revenir. Parti pour de bon: off vaut -Infinity.
   join(id,name,now,av,w){
     let p=this.find(id);
     if(!p){const t=this.tag(id);p=this.players.find(x=>!x.id&&x.tag===t);if(p)p.id=id}
@@ -22,14 +22,18 @@ class Table{
       p={id,tag:this.tag(id),...this.start,ready:false,hands:[],ins:0,asked:true,net:0};this.players.push(p);
     }
     if(!this.tour&&w&&Number.isFinite(w.bank)&&w.bank>=0&&w.bank<=1e12){ // mise en cours: déjà sortie du porte-jetons, sauf si le joueur l'a abandonnée en partant
-      const put=['ins','play','dealer'].includes(this.ph)&&!w.left?p.hands.reduce((a,h)=>a+h.bet,p.ins||0):0;Object.assign(p,{own:true,sum:0,bank:Math.max(0,Math.round(w.bank*2)/2-put),debt:w.debt>0&&w.debt<1e6?Math.round(w.debt):0});p.bet=Math.min(Math.max(p.bet,this.min),Math.floor(p.bank/5)*5)}
+      // led: total gagné à cette table. got: ce que son appareil a déjà compté. La différence s'est jouée pendant son absence.
+      const put=['ins','play','dealer'].includes(this.ph)&&!w.left?p.hands.reduce((a,h)=>a+h.bet,(p.ins||0)+(p.fb?.live?p.fb.v:0)):0,
+        miss=Number.isFinite(w.got)&&!w.left?(p.led||0)-w.got:0;Object.assign(p,{own:true,sum:0,bank:Math.max(0,Math.round((w.bank+miss)*2)/2-put),debt:w.debt>0&&w.debt<1e6?Math.round(w.debt):0});p.bet=Math.min(Math.max(p.bet,this.min),Math.floor(p.bank/5)*5)}
     this.host??=id;p.name=name;if(Number.isInteger(av)&&av>=0&&av<12)p.av=av;p.on=true;p.off=0;return p;
   }
   drop(id,now,bye){const p=this.find(id);if(!p)return;p.on=false;p.off=bye?-Infinity:now;if(this.ph==='bet'){p.ready=false;this.check(now)}}
-  bet(id,v){const p=this.find(id);if(!p||this.ph!=='bet'||p.ready||!Number.isInteger(v)||v<0||v%5||v>p.bank)return;p.bet=v}
+  bet(id,v){const p=this.find(id);if(!p||this.ph!=='bet'||p.ready||!Number.isInteger(v)||v<0||v%5||v>p.bank-(p.fb?.v||0))return;p.bet=v}
+  // Pari sur la manche d'un ami: payé 1 pour 1 si l'ensemble de ses mains gagne, rendu en cas d'égalité.
+  side(id,tag,v){const p=this.find(id),q=this.players.find(x=>x.tag===tag);if(!p||!q||p===q||this.tour||this.ph!=='bet'||!Number.isInteger(v)||v<0||v%5||v>p.bank-p.bet)return;p.fb=v?{t:tag,v}:null}
   refill(id){const p=this.find(id);if(p&&!p.own&&!this.tour&&this.ph==='bet'&&p.bank<this.min)Object.assign(p,this.start)}
   // En partie libre, chacun joue avec les jetons de son solo. Son appareil les annonce, puis envoie le total de ce qu'il gagne ou dépense ailleurs (bonus, prêt).
-  purse(id,sum,debt){const p=this.find(id);if(!p?.own||!Number.isFinite(sum)||Math.abs(sum)>1e12)return;p.bank=Math.max(0,p.bank+sum-(p.sum||0));p.sum=sum;p.debt=debt>0&&debt<1e6?Math.round(debt):0;if(p.bet>p.bank){p.bet=Math.floor(p.bank/5)*5;p.ready=false}}
+  purse(id,sum,debt){const p=this.find(id);if(!p?.own||!Number.isFinite(sum)||Math.abs(sum)>1e12)return;p.bank=Math.max(0,p.bank+sum-(p.sum||0));p.sum=sum;p.debt=debt>0&&debt<1e6?Math.round(debt):0;if(p.fb&&!p.fb.live&&p.bet+p.fb.v>p.bank)p.fb=null;if(p.bet>p.bank){p.bet=Math.floor(p.bank/5)*5;p.ready=false}}
   ready(id,now){const p=this.find(id);if(!p||this.shuf||this.ph!=='bet'||p.bet<this.min||p.bet>p.bank)return;p.ready=!p.ready;this.check(now)}
   check(now){ // départ quand tout le monde est prêt, sinon au bout du délai
     if(this.shuf)return;
@@ -43,6 +47,7 @@ class Table{
     const n=()=>this.shoe.pop();this.d=[n(),n()];this.open=false;if(this.tour)this.tour.r++;
     for(const p of this.players){p.ins=0;p.net=0;p.asked=true;p.hands=[];
       if(p.ready){p.bank-=p.bet;p.hands=[{c:[n(),n()],bet:p.bet}]}p.ready=false}
+    for(const p of this.players){if(!p.fb)continue;const q=this.players.find(x=>x.tag===p.fb.t);if(q?.hands.length&&p.on&&p.bank>=p.fb.v){p.bank-=p.fb.v;p.fb.live=true}else p.fb=null} // l'ami ne joue pas: le pari n'a jamais été prélevé
     if(val(this.d[0])===1){this.ph='ins';this.at=now+DELAY.ins;for(const p of this.players)p.asked=!p.hands.length||!p.on||p.bank<p.bet/2;this.insCheck(now)}
     else this.peek(now);
   }
@@ -78,12 +83,13 @@ class Table{
     const dbj=bj(this.d);
     for(const p of this.players){if(!p.hands.length)continue;let back=p.ins&&dbj?p.ins*3:0,put=p.ins;
       for(const h of p.hands){const w=payout(h,this.d);back+=w;put+=h.bet;h.res=w>h.bet?'win':w===h.bet?'push':'lose'}
-      p.bank+=back;p.net=back-put}
+      p.bank+=back;p.net=back-put;p.led=(p.led||0)+p.net}
+    for(const p of this.players){if(!p.fb?.live)continue;const n=this.players.find(x=>x.tag===p.fb.t)?.net||0,b=n>0?2*p.fb.v:n<0?0:p.fb.v;p.bank+=b;p.fb={...p.fb,live:false,n:b-p.fb.v};p.led=(p.led||0)+p.fb.n}
     this.ph='done';this.at=now+DELAY.done;
   }
   clear(now){
     this.at=0;this.d=[];this.open=false;this.cur=null;
-    for(const p of this.players){p.hands=[];p.ins=0;p.net=0;p.ready=false;p.bet=Math.min(p.bet,Math.floor(p.bank/5)*5)}
+    for(const p of this.players){p.hands=[];p.ins=0;p.net=0;p.fb=null;p.ready=false;p.bet=Math.min(p.bet,Math.floor(p.bank/5)*5)}
     const T=this.tour;
     if(T&&(T.r>=T.n||!this.players.some(p=>p.bank>=this.min&&(p.on||now-p.off<DELAY.away))))this.ph='over';
     else{this.ph='bet';if(T&&T.r)this.at=now+DELAY.bet}
@@ -112,10 +118,10 @@ class Table{
     return true;
   }
   view(id,now){ // la carte cachée, le sabot et les identifiants ne quittent jamais l'hôte
-    return{ph:this.ph,stake:this.stake,sus:!!this.sus&&this.ph==='dealer',left:this.at?Math.max(0,this.at-now):0,open:this.open,cur:this.cur,tour:this.tour,ver:VERSION,shuf:!!this.shuf,deck:this.shoe.length,
+    return{ph:this.ph,stake:this.stake,sus:!!this.sus&&this.ph==='dealer',left:this.at?Math.max(0,this.at-now):0,open:this.open,cur:this.cur,tour:this.tour,ver:VERSION,f:1,shuf:!!this.shuf,deck:this.shoe.length,
       me:this.players.findIndex(p=>p.id===id),host:this.players.findIndex(p=>p.id===this.host),
       d:this.d.map((n,i)=>i===1&&!this.open?-1:n),
-      ps:this.players.map(({tag,name,bank,bet,ready,on,hands,ins,asked,net,av,debt,own,sum})=>({tag,name,av,debt:debt||0,own:!!own,sum:sum||0,bank,bet,ready,on,ins,asked,net,
+      ps:this.players.map(({tag,name,bank,bet,ready,on,hands,ins,asked,net,av,debt,own,sum,led,fb,ver,off})=>({led:led||0,fb:fb?{...fb}:null,ver,bk:!on&&off>0&&now-off<DELAY.back,tag,name,av,debt:debt||0,own:!!own,sum:sum||0,bank,bet,ready,on,ins,asked,net,
         hands:hands.map(({c,bet,done,res,split,ace,dbl})=>({c,bet,done,res,split,ace,dbl}))}))}}
   static restore(v,code,id,now){
     v=JSON.parse(JSON.stringify(v));const t=new Table(code,0,v.stake);

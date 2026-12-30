@@ -62,11 +62,11 @@ const ping=(x,y)=>mark(`left:${x-30}px;top:${y-30}px;width:60px;height:60px;bord
 const trail=(x,y,dx)=>mark(`left:${dx>0?x:x+dx}px;top:${y-5}px;width:${Math.abs(dx)}px;height:10px;border-radius:9px;background:#fff7;transform-origin:${dx>0?0:100}% 50%`,[{transform:'scaleX(.1)',opacity:1},{transform:'none',opacity:0}],460);
 
 /* grands moments */
-function party(main){if(calm())return;const g=document.createElement('div');g.className='glory';main.append(g);g.animate([{opacity:0},{opacity:1,offset:.15},{opacity:.8,offset:.6},{opacity:0}],{duration:2600}).onfinish=()=>g.remove();
+function party(main){const fx=BJ.fxv().party;if(calm()||!fx)return;const g=document.createElement('div');g.className='glory';main.append(g);g.animate([{opacity:0},{opacity:Math.min(1,fx),offset:.3},{opacity:.8*Math.min(1,fx),offset:.6},{opacity:0}],{duration:2600}).onfinish=()=>g.remove();
   const W=innerWidth,H=innerHeight,cols=BJ.CHIPS[BJ.S.chips][2];
-  for(let i=0;i<(BJ.lite?10:34);i++){const d=document.createElement('div');d.className='coin';d.innerHTML=`<div class="chip" style="--c:${cols[i%5]};width:100%;height:100%"></div>`;const s=22+Math.random()*24;d.style.cssText=`left:${Math.random()*W}px;top:0;width:${s}px;height:${s}px`;document.body.append(d);
+  for(let i=0;i<(BJ.lite?10:34*fx);i++){const d=document.createElement('div');d.className='coin';d.innerHTML=`<div class="chip" style="--c:${cols[i%5]};width:100%;height:100%"></div>`;const s=22+Math.random()*24;d.style.cssText=`left:${Math.random()*W}px;top:0;width:${s}px;height:${s}px`;document.body.append(d);
     const x=(Math.random()-.5)*120,sp=360+Math.random()*900;d.animate([{transform:`translate(0,-60px) rotateX(0) rotateZ(0)`},{transform:`translate(${x}px,${H+60}px) rotateX(${sp}deg) rotateZ(${sp/3}deg)`}],{duration:1300+Math.random()*1300,delay:Math.random()*700,easing:'cubic-bezier(.4,.1,.8,.7)',fill:'both'}).onfinish=()=>d.remove()}}
-const shake=main=>{if(!calm())main.animate([0,-5,5,-3,3,0].map(x=>({transform:`translateX(${x}px)`})),{duration:300})};
+const shake=main=>{const k=BJ.fxv().shake;if(!calm()&&k)main.animate([0,-5*k,5*k,-3*k,3*k,0].map(x=>({transform:`translateX(${x}px)`})),{duration:300})};
 
 /* reflets des cartes dorées et holographiques: suivent l'inclinaison, sinon la souris, sinon une dérive lente */
 let tilt=0,tx=0,seen=0,asked=false;const grads=document.querySelectorAll('#sheens linearGradient');

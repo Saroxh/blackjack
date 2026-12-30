@@ -5,10 +5,10 @@ const Croupier=(root,id)=>{
   const dress=k=>{if(k===skin)return;skin=k;svg?.remove();root.querySelector('.live').insertAdjacentHTML('afterend',ART.dealer(id,k));svg=root.querySelector('.dealer')};dress(0);
   const q=c=>svg.querySelector(c),bub=root.querySelector('.say'),calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
   let gen=0,sayT,moodT;const air=new Set();
-  const go=(el,frames,o)=>calm()?null:el.animate(frames,{fill:'none',...o});
+  const go=(el,frames,o)=>calm()||!el?null:el.animate(frames,{fill:'none',...o});
   const rot=(...a)=>a.map(([d,offset,easing])=>({transform:`rotate(${d}deg)`,offset,...(easing?{easing}:{})}));
   const toss=()=>{go(q('.foreR'),rot([0,0],[-20,.22],[24,.62,'ease-out'],[0,1]),{duration:430,easing:'ease-in-out'});go(q('.armR'),rot([0,0],[-3,.22],[8,.62],[0,1]),{duration:430})};
-  const look=(x=0,y=0)=>q('.eyes').style.transform=`translate(${x}px,${y}px)`;
+  const look=(x=0,y=0)=>{const e=q('.eyes');if(e)e.style.transform=`translate(${x}px,${y}px)`}; // certains masques n'ont pas de regard mobile
   const mood=(m='',ms=0)=>{svg.dataset.mood=m;clearTimeout(moodT);if(ms)moodT=setTimeout(()=>svg.dataset.mood='',ms)};
   const say=(t,ms=1900)=>{clearTimeout(sayT);bub.textContent=t?T(t):'';bub.hidden=!t;if(!t)return;SFX.say(t);bub.style.animation='none';bub.offsetWidth;bub.style.animation='';if(!svg.dataset.mood)mood('talk',420);sayT=setTimeout(()=>bub.hidden=true,ms)};
   // Réplique propre au croupier (repliques.js), avec sa voix.
