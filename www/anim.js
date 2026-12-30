@@ -15,9 +15,9 @@ const light=main=>{const d=veil(main);if(!d)return false;d.classList.remove('dar
 // Retourne au ralenti la dernière carte cachée d'une main; le dessin de la face prend le relais.
 async function unveil(root){const c=[...root.querySelectorAll('[data-back="1"]')].pop();if(!c)return;
   await run(c.animate([{transform:'none'},{transform:'translateY(-7%) scale(1.06)',offset:.45},{transform:'translateY(-7%) scale(0,1.06)'}],{duration:620*BJ.pace(),easing:'ease-in-out',fill:'forwards'}))}
-async function natural(main,hand,open){await nap(1750);dark(main);MUSIC.hush(2600);SFX.thump();await nap(620);await unveil(hand);open()}
+async function natural(main,hand,open){await nap(1750);if(BJ.fxv().dim<.7)dark(main);MUSIC.hush(2600);SFX.thump();await nap(620);await unveil(hand);open()}
 // Sans carte à retourner (en ligne, après une assurance): la salle s'éteint, puis se rallume.
-async function flash(main,then){if(!full())return then();dark(main);await nap(620);light(main);then()}
+async function flash(main,then){if(!full()||BJ.fxv().dim>.7)return then();dark(main);await nap(620);light(main);then()}
 
 /* suspense: la foule se fige */
 const still=(scene,on)=>scene.classList.toggle('still',!!on&&!calm());
@@ -25,7 +25,7 @@ const still=(scene,on)=>scene.classList.toggle('still',!!on&&!calm());
 /* série de victoires */
 let level=0;
 const hype=n=>{level=n;for(const s of['scene','n-scene'])$(s)?.querySelectorAll('.lan').forEach((e,i)=>e.classList.toggle('lit',i<n*2));document.body.dataset.hype=n};
-const jump=()=>{if(level<1||!full())return;const s=$($('net').hidden?'scene':'n-scene');if(!$('home').hidden||!s||s.classList.contains('still'))return;const h=4+level*3.4;
+const jump=()=>{if(level<1||!full())return;const s=$($('net').hidden?'scene':'n-scene');if(!$('home').hidden||!s||s.classList.contains('still'))return;const h=(4+level*3.4)*BJ.fxv().beat;
   const up=(e,k)=>e.animate([{transform:'none'},{transform:`translateY(${-k}px)`,easing:'ease-in',offset:.42},{transform:'none'}],{duration:460,easing:'ease-out',delay:Math.random()*60});
   if(BJ.S.theme!=='yokai')return s.querySelectorAll('.folk').forEach((e,i)=>up(e,h*(i?.5:.35)));
   s.querySelectorAll('.man').forEach(e=>{if(Math.random()<.25+level*.15)up(e,h*(.7+Math.random()*.6))})};

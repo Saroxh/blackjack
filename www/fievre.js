@@ -18,7 +18,7 @@ const show=()=>{const s=S(),on=solo()&&$('home').hidden,f=on?heat(s.streak||0):[
 BJ.fever=show;
 /* le jackpot tombe: la salle s'éteint, les rouleaux s'arrêtent un à un */
 async function jackpot(v){
-  if(!Anim.full()){BJ.toast(`${T('Jackpot')}! +${fmt(v)}`,true);SFX.big();return}
+  if(!Anim.full()||!BJ.fxv().party){BJ.toast(`${T('Jackpot')}! +${fmt(v)}`,true);SFX.big();return}
   const d=document.createElement('div');d.id='jp';d.setAttribute('role','status');const digits=[...String(Math.round(v))];
   d.innerHTML=`<i></i><i></i><i></i><div class="fox">${ART.dealer('jp1',6)}</div><p class="neon">${T('Jackpot')}</p><div class="reels">${digits.map((x,i)=>`<span><u>${Array.from({length:21+i*4},(_,k)=>`<b>${k===20+i*4?x:(+x+k*3+1)%10}</b>`).join('')}</u></span>`).join('')}</div><p class="sub">${T('jetons')}</p>`;
   document.body.append(d);const K=BJ.pace();let end;const over=new Promise(r=>end=r),all=[],an=(e,k,o)=>{const a=e.animate(k,{fill:'both',easing:'cubic-bezier(.2,.8,.25,1)',...o,duration:o.duration*K,delay:(o.delay||0)*K});all.push(a);return a},at=(ms,f)=>{const t=setTimeout(f,ms*K);over.then(()=>clearTimeout(t))};

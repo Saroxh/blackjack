@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, shell } = require('electron');
+const { app, BrowserWindow, Menu, shell, screen } = require('electron');
 const path = require('path');
 
 require('./maj');
@@ -6,8 +6,9 @@ const page = path.join(__dirname, app.isPackaged ? 'www' : '../www', 'index.html
 let win;
 
 function open() {
+  const area = screen.getPrimaryDisplay().workAreaSize; // assez large pour montrer la salle autour de la table
   win = new BrowserWindow({
-    width: 1000, height: 820, minWidth: 380, minHeight: 600,
+    width: Math.min(1480, Math.round(area.width * .92)), height: Math.min(900, Math.round(area.height * .92)), minWidth: 380, minHeight: 600,
     title: 'Blackjack', backgroundColor: '#0d0812', show: false,
     icon: path.join(__dirname, 'build', 'icon.png'),
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, preload: path.join(__dirname, 'preload.js') }

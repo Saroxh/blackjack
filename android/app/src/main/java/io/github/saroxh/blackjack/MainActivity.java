@@ -7,6 +7,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle state) {
         registerPlugin(Updater.class);
+        registerPlugin(Partage.class);
         super.onCreate(state);
     }
 }
