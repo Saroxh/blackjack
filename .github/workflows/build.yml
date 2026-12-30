@@ -2,7 +2,7 @@ name: Compiler les apps
 
 on:
   push:
-    branches: [main]
+    branches: [essai-3.5]
   workflow_dispatch:
 
 permissions:
@@ -61,29 +61,6 @@ jobs:
       - uses: actions/upload-artifact@v7
         with: { name: apk, path: Blackjack.apk, if-no-files-found: error }
 
-  ios:
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with: { node-version: 22 }
-      - run: npm ci
-      - name: Table 3D
-        run: npm run build && test -s www/lib/table3d.js
-      - run: npx cap sync ios
-      - name: IPA non signé
-        run: |
-          VERSION=$(node -p "require('./package.json').version")
-          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
-            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
-            MARKETING_VERSION=$VERSION CURRENT_PROJECT_VERSION=$BUILD_NUMBER \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
-          mkdir Payload
-          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
-          zip -qry Blackjack-non-signe.ipa Payload
-      - uses: actions/upload-artifact@v7
-        with: { name: ipa, path: Blackjack-non-signe.ipa, if-no-files-found: error }
-
   pc:
     strategy:
       matrix:
@@ -121,39 +98,3 @@ jobs:
             desktop/dist/Blackjack-*.AppImage
           if-no-files-found: error
 
-  release:
-    needs: [essais, android, pc] # sans attendre l'iPhone: les Mac de GitHub sont parfois saturés
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
-        with: { path: dist, merge-multiple: true, pattern: '{apk,pc-*}' }
-      - name: Publier si la version est nouvelle
-        run: |
-          TAG="v$(node -p "require('./package.json').version")"
-          if gh release view "$TAG" >/dev/null 2>&1; then echo "$TAG existe déjà"; exit 0; fi
-          gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "Blackjack $TAG" \
-            --notes-file NOTES.md
-
-  release-ios:
-    needs: [ios, release]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
-        with: { path: dist, name: ipa }
-      - name: Ajouter l'IPA s'il manque
-        run: |
-          TAG="v$(node -p "require('./package.json').version")"
-          if gh release view "$TAG" --json assets --jq '.assets[].name' | grep -q '\.ipa$'; then echo "déjà là"; exit 0; fi
-          gh release upload "$TAG" dist/*.ipa
